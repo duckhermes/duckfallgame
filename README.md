@@ -26,4 +26,4 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 
 ## Writing scenes
 
-Use the scene editor in the game. A scene can be for any woman, one personality, or one character. Put `---` on its own line to start a new page, and use tags such as `{name}`, `{you}` and `{partner}`. Your scenes are stored with your saves, not in this repository, unless you add them to `js/scenes.js`.
+The scene editor is hidden for now. Set `SCENE_EDITOR` to `true` in `js/ui.js` to bring it back. A scene can be for any woman, one personality, or one character. Put `---` on its own line to start a new page, and use tags such as `{name}`, `{you}` and `{partner}`. Your scenes are stored with your saves, not in this repository, unless you add them to `js/scenes.js`.

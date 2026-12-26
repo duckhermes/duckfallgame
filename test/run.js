@@ -1,7 +1,7 @@
 // node test/run.js : checks the generator and rules, then plays random games.
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
 const src = ['names', 'people', 'gen', 'scenes', 'sim', 'play'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
-const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,fullName,prefMult,tick,rentDue,setLib:l=>{LIB=l}})', { console, Math });
+const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,fullName,prefMult,ageRange,tick,rentDue,setLib:l=>{LIB=l}})', { console, Math });
 const all = S => Object.values(S.npcs), ok = (n, m) => assert(n, m);
 
 ok(G.WOMEN.length === 20 && G.MEN.length === 11, 'cast size');
@@ -13,7 +13,7 @@ for (const country in G.COUNTRIES) for (const wealth in G.WEALTH) {
   const s = G.defaultSetup(); Object.assign(s, { country, wealth }); const S = G.newGame(s, 11), l = all(S);
   ok(S.apts.length === 50 && S.apts.every(a => a.you || a.res.length), 'apartments filled'); ok(l.filter(n => !n.apt).length === 50, 'fifty outsiders');
   ok(new Set(l.map(G.fullName)).size > l.length * 0.98, 'names mostly unique ' + country);
-  for (const n of l) { ok(n.age >= 21, 'age'); for (const k in G.BODY[n.g]) ok(n[k] >= G.BODY[n.g][k].min && n[k] <= G.BODY[n.g][k].max, k); ok(n.likes.length >= 2 && n.dislikes.length === 1); if (n.rel) ok(S.npcs[n.rel.id].rel.id === n.id && S.npcs[n.rel.id].g !== n.g, 'couple'); const ap = G.P[n.per]; if (ap.st === 'single') ok(!n.rel || n.rel.kind === 'dating', ap.id); }
+  for (const n of l) { ok(n.age >= G.ADULT, 'age'); for (const k in G.BODY[n.g]) ok(n[k] >= G.BODY[n.g][k].min && n[k] <= G.BODY[n.g][k].max, k); ok(n.likes.length >= 2 && n.dislikes.length === 1); if (n.rel) ok(S.npcs[n.rel.id].rel.id === n.id && S.npcs[n.rel.id].g !== n.g, 'couple'); const ap = G.P[n.per]; if (ap.st === 'single') ok(!n.rel || n.rel.kind === 'dating', ap.id); }
   if (country === 'singapore') foreign[wealth] = l.filter(n => n.apt && n.foreign).length / l.filter(n => n.apt).length;
 }
 ok(foreign.rich > foreign.working, 'rich areas are more international');
@@ -21,6 +21,11 @@ ok(foreign.rich > foreign.working, 'rich areas are more international');
 // Turned-off personalities stay out
 { const s = G.defaultSetup(); for (const id in s.odds) s.odds[id] = ['party', 'newlywed', 'widow', 'goodnatured'].includes(id) ? 2 : 0; const used = new Set(all(G.newGame(s, 5)).map(n => n.per)); ok(used.size === 4, 'odds of Never are respected: ' + [...used]); }
 
+// Age settings: 18 is the floor however low they go, and ages stay inside the chosen range
+for (const [avg, vary] of [[18, 0], [18, 100], [-5, 100], [25, 20], [45, 0], [65, 30], [80, 100]]) for (const country of ['usa', 'japan']) {
+  const s = G.defaultSetup(); s.country = country; s.age = { f: { avg, vary }, m: { avg, vary } }; const l = all(G.newGame(s, 9)), [lo, mid, hi] = G.ageRange(s.age.f), mean = l.reduce((t, n) => t + n.age, 0) / l.length;
+  ok(lo >= G.ADULT && l.every(n => n.age >= lo && n.age <= hi), `ages for ${avg}/${vary}`); console.log(`  average ${avg}, spread ${vary}: ${lo} to ${hi}, mean ${mean.toFixed(0)}`);
+}
 // Consent: arousal alone never counts, and a no holds against cheated meters until the next day
 { const S = G.newGame(G.defaultSetup(), 3), n = all(S).find(n => n.g === 'f' && !n.rel);
   Object.assign(n, { att: 10, tr: 10, aro: 100, lib: 100 }); ok(!G.wants(S, n, 'sex') && !G.wants(S, n, 'kiss'), 'arousal alone');

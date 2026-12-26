@@ -63,7 +63,7 @@ function defaultSetup() {
   for (const g of ['f', 'm']) { body[g] = {}; for (const k in BODY[g]) body[g][k] = { avg: BODY[g][k].avg, vary: 65 }; }
   const odds = {}; for (const id in P) odds[id] = 2;
   const pl = {}; for (const k in BODY.m) pl[k] = BODY.m[k].avg;
-  return { country: 'singapore', wealth: 'middle', job: 'remote', size: 1, women: 60, outsiders: 50, body, odds,
+  return { country: 'singapore', wealth: 'middle', job: 'remote', size: 1, women: 60, outsiders: 50, age: { f: { avg: 42, vary: 75 }, m: { avg: 42, vary: 75 } }, body, odds,
     player: { name: 'Alex', age: 30, manner: 'charming', ...pl } };
 }
 const spread = (d, vary) => (d.max - d.min) * 0.45 * vary / 100;
@@ -127,19 +127,23 @@ function fullName(n) {
 function pickPersonality(ctx, g, age, stat) {
   const odds = ctx.setup.odds, all = g === 'f' ? WOMEN : MEN;
   const stFits = p => p.st === 'any' || (p.st === 'single' ? stat === 'single' : stat === 'partnered'), ageFits = p => age >= p.age[0] && age <= p.age[1], on = p => odds[p.id] > 0;
-  // Prefer an exact match, then a wanted personality of another age (the age moves to suit), then anything that fits.
-  const list = [p => on(p) && stFits(p) && ageFits(p), p => on(p) && stFits(p), p => on(p) && p.st !== 'single', stFits].map(f => all.filter(f)).find(l => l.length);
+  const gap = p => Math.max(p.age[0] - age, age - p.age[1], 0);
+  // Age is the player's setting and never moves: take a wanted personality of that age, or failing that the nearest in age.
+  let list = [p => on(p) && stFits(p) && ageFits(p), p => on(p) && stFits(p), p => on(p) && p.st !== 'single', stFits].map(f => all.filter(f)).find(l => l.length);
+  const best = Math.min(...list.map(gap)); list = list.filter(p => gap(p) === best);
   return weighted(list.map(p => [p, (odds[p.id] || 1) / Math.sqrt(1 + (ctx.used[p.id] || 0))]));
 }
-function rollAge(ctx, g) {   // follows the personality odds, so turning a group off really removes it
-  const p = weighted((g === 'f' ? WOMEN : MEN).map(p => [p, ctx.setup.odds[p.id]])); return int(p.age[0], Math.min(p.age[1], 70));
-}
+const AGE = { min: ADULT, max: 80 };
+function ageRange(s) { const avg = clamp(+s.avg || 40, AGE.min, AGE.max), w = spread(AGE, clamp(+s.vary || 0, 0, 100)); return [Math.round(clamp(avg - w, AGE.min, avg)), Math.round(avg), Math.round(clamp(avg + w, avg, AGE.max))]; }
+// Half fall below the average and half above, so a low average doesn't pile everyone up at the minimum.
+function rollAge(ctx, g) { const [lo, avg, hi] = ageRange(ctx.setup.age[g]); return chance(0.5) ? int(lo, avg) : int(avg, hi); }
+function fitAge(ctx, g, age) { const [lo, , hi] = ageRange(ctx.setup.age[g]); return clamp(age, lo, hi); }
 function makePerson(ctx, g, o = {}) {
   const s = ctx.setup, W = WEALTH[s.wealth], C = COUNTRIES[s.country];
   const foreign = o.foreign ?? chance(clamp(W.intl * C.open, 0, 0.7));
   const culture = o.culture || weighted(Object.entries(foreign ? C.intl : C.mix));
-  let age = Math.max(ADULT, o.age || rollAge(ctx, g)); const stat = o.stat || 'single';
-  const p = o.per ? P[o.per] : pickPersonality(ctx, g, age, stat); age = clamp(age, p.age[0], p.age[1]); ctx.used[p.id] = (ctx.used[p.id] || 0) + 1;
+  const age = Math.max(ADULT, o.age ? fitAge(ctx, g, o.age) : rollAge(ctx, g)), stat = o.stat || 'single';
+  const p = o.per ? P[o.per] : pickPersonality(ctx, g, age, stat); ctx.used[p.id] = (ctx.used[p.id] || 0) + 1;
   const h = NAMES[culture].hair, nm = rollName(ctx, culture, g, o.last);
   let hair = pick(HAIR[h]); if (age >= 50 && chance(0.55)) hair = pick(['silver', 'greying', 'white']);
   const job = o.job || p.job || (age >= 63 ? 'retired' : age <= 24 && chance(0.4) ? 'university student' : chance(0.08) ? 'between jobs' : pick(W.jobs));
@@ -158,12 +162,11 @@ const link = (a, b, kind, open) => { a.rel = { id: b.id, kind, open: !!open }; b
 const KIDS = ['one child of nursery age', 'one child of primary-school age', 'two children of primary-school age', 'two children of schooling age', 'three children of schooling age', 'one grown-up child who lives abroad'];
 
 function makeCouple(ctx, kids) {
-  const s = ctx.setup, first = weighted(WOMEN.filter(p => p.st !== 'single').map(p => [p, s.odds[p.id]]));
-  const w = makePerson(ctx, 'f', { age: int(Math.max(22, first.age[0]), first.age[1]), stat: 'partnered', per: first.id });
-  const same = chance(0.85), age = clamp(w.age + int(-4, 9), 22, 74);
+  const w = makePerson(ctx, 'f', { stat: 'partnered' });
+  const same = chance(0.85), age = w.age + int(-4, 9);
   const m = makePerson(ctx, 'm', { age, stat: 'partnered', culture: same ? w.culture : undefined, foreign: same ? w.foreign : undefined, last: same && NAMES[w.culture].share ? w.last : undefined });
   if (P[w.per].st === 'open' || P[m.per].st === 'open') link(w, m, 'married', true); else link(w, m, 'married');
-  if (kids) { const k = w.age > 50 ? KIDS[5] : w.age < 30 ? KIDS[0] : pick(KIDS.slice(0, 5)); w.kids = m.kids = k; }
+  if (kids && w.age >= 23) { const k = w.age > 50 ? KIDS[5] : w.age < 30 ? KIDS[0] : pick(KIDS.slice(0, 5)); w.kids = m.kids = k; }
   return [w, m];
 }
 function household(ctx, size) {
@@ -199,11 +202,11 @@ function newGame(setup, seed) {
   for (const [g, job] of SERVICE) add(g, { role: 'service', job, stat: 'single' });
   const shuffled = res.map(n => [rnd(), n]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   let dating = 0;
-  for (const n of shuffled) if (!n.rel && dating < 13 && P[n.per].st !== 'single' && chance(0.4)) { const b = add(n.g === 'f' ? 'm' : 'f', { role: 'partner', age: clamp(n.age + int(-4, 6), 21, 72), stat: 'single' }); if (b) { b.host = n.id; link(n, b, 'dating'); dating++; } }
+  for (const n of shuffled) if (!n.rel && dating < 13 && P[n.per].st !== 'single' && chance(0.4)) { const b = add(n.g === 'f' ? 'm' : 'f', { role: 'partner', age: n.age + int(-4, 6), stat: 'single' }); if (b) { b.host = n.id; link(n, b, 'dating'); dating++; } }
   let lovers = 0;
   for (const n of shuffled) if (n.rel && n.rel.kind === 'married' && !n.affair && lovers < 8 && (n.loy < 38 || n.rel.open) && chance(0.6)) {
-    const b = add(n.g === 'f' ? 'm' : 'f', { role: 'lover', age: clamp(n.age + int(-10, 6), 21, 72), stat: 'single' }); if (b) { b.host = n.id; n.affair = b.id; b.affair = n.id; lovers++; } }
-  while (out.length < max) { const h = pick(res); const b = add(chance(setup.women / 100) ? 'f' : 'm', { role: 'friend', age: clamp(h.age + int(-5, 5), 21, 72), stat: 'single' }); b.host = h.id; }
+    const b = add(n.g === 'f' ? 'm' : 'f', { role: 'lover', age: n.age + int(-10, 6), stat: 'single' }); if (b) { b.host = n.id; n.affair = b.id; b.affair = n.id; lovers++; } }
+  while (out.length < max) { const h = pick(res); const b = add(chance(setup.women / 100) ? 'f' : 'm', { role: 'friend', age: h.age + int(-5, 5), stat: 'single' }); b.host = h.id; }
 
   const S = { v: 1, seed, setup, day: 1, block: 1, money: 0, owed: 0, npcs: ctx.npcs, apts, home: mine.no, player: { g: 'm', vibe: setup.player.manner, ...setup.player, age: Math.max(ADULT, setup.player.age) },
     loc: 'home', guest: null, msgs: [], news: [], text: [], talked: {}, did: {}, set: { numbers: false, cheats: false }, convo: null, scene: null };

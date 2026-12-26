@@ -3,6 +3,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const $ = s => document.querySelector(s), app = $('#app');
 let S = null, U = { screen: 'title', tab: 'here', sheet: null, back: [], open: {}, apt: null, setup: defaultSetup(), draft: null, note: '', edit: false, find: '', slots: {} };
 
+const SCENE_EDITOR = false;   // hidden for now; set to true to bring the editor back. Scenes already written still play.
 const btn = (a, label, v = '', cls = '') => `<button class="${cls}" data-a="${a}" data-v="${esc(v)}">${label}</button>`;
 const nameBtn = (id, full) => { const n = S && S.npcs[id]; return n ? `<button class="nm" data-a="sheet" data-v="${esc(id)}">${esc(full ? fullName(n) : n.first)}</button>` : 'someone'; };
 const rich = t => esc(t).replace(/\[\[(n\d+)\]\]/g, (m, id) => nameBtn(id));
@@ -19,6 +20,7 @@ const PCT = { min: 0, max: 100 }, ODDS = ['Never', 'Rare', 'Normal', 'Often'];
 function live(bind, d, v) {
   const p = bind.split('.');
   if (p[1] === 'odds') return ODDS[v]; if (p[1] === 'women') return v + '% women'; if (p[1] === 'outsiders') return String(v);
+  if (p[1] === 'age') { const a = ageRange(U.setup.age[p[2]]); return p[3] === 'vary' ? `${a[0]} to ${a[2]}` : 'around ' + a[1]; }
   if (p[1] === 'body') { const k = p[3], b = BODY[p[2]][k], r = rangeOf(p[2], k, U.setup.body[p[2]][k]); return p[4] === 'vary' ? `${showVal(b, r[0])} to ${showVal(b, r[1])}` : 'average ' + showVal(b, v); }
   return showVal(d, v);
 }
@@ -28,7 +30,7 @@ function facade(lit) { let h = ''; for (let f = 10; f >= 1; f--) for (let u = 1;
 function vTitle() {
   const L = U.slots, has = L.auto;
   return `<main class="title"><div class="front" aria-hidden="true">${facade(n => hash(n, 7) < 0.42)}</div><div class="door"><h1>Duckfall</h1><p>Fifty apartments, thin walls, and you’ve just moved in.</p>
-  ${has ? btn('continue', `Continue<small>${esc(has.label)}</small>`, '', 'main') : ''}${btn('setup', 'New game', '', has ? '' : 'main')}${btn('saves', 'Saves and import')}${btn('scenes', 'Scene editor')}<p class="fine">Every character is an adult, 18 or older.</p></div></main>`;
+  ${has ? btn('continue', `Continue<small>${esc(has.label)}</small>`, '', 'main') : ''}${btn('setup', 'New game', '', has ? '' : 'main')}${btn('saves', 'Saves and import')}${SCENE_EDITOR ? btn('scenes', 'Scene editor') : ''}<p class="fine">Every character is an adult, 18 or older.</p></div></main>`;
 }
 function vSetup() {
   const s = U.setup, p = s.player;
@@ -43,6 +45,7 @@ function vSetup() {
   ${field('Manner', select('setup.player.manner', Object.entries(MANNERS), p.manner), 'setup.player.manner')}${slider('setup.player.age', { min: ADULT, max: 75 }, p.age, 'Age')}
   ${fold('you', 'Your body', Object.keys(BODY.m).map(k => slider('setup.player.' + k, BODY.m[k], p[k])).join(''))}</section>
   <section><h3>Everyone else</h3>${slider('setup.women', { min: 40, max: 85 }, s.women, 'Singles and flatmates')}${slider('setup.outsiders', { min: 14, max: 50 }, s.outsiders, 'People from outside the building')}
+  ${[['f', 'Women’s ages'], ['m', 'Men’s ages']].map(([g, t]) => `<fieldset><legend>${t}</legend>${slider(`setup.age.${g}.avg`, AGE, s.age[g].avg, 'Average')}${slider(`setup.age.${g}.vary`, PCT, s.age[g].vary, 'Range')}</fieldset>`).join('')}<p class="fine">Personalities follow age, so a young building has fewer widows and retired performers.</p>
   ${fold('bf', 'Women’s bodies', body('f'))}${fold('bm', 'Men’s bodies', body('m'))}${fold('of', `Women’s personalities (${WOMEN.length})`, odds(WOMEN))}${fold('om', `Men’s personalities (${MEN.length})`, odds(MEN))}</section>
   <div class="stick">${btn('start', 'Move in', '', 'main')}</div></main>`;
 }
@@ -114,7 +117,7 @@ function vMenu() {
   return `<h2>Menu</h2><section>${toggle('S.set.numbers', 'Show exact numbers', S.set.numbers, 'Meters instead of hints')}${toggle('S.set.cheats', 'Cheat mode', c, 'Edit anyone from their character sheet, plus the tools below')}</section>
   ${c ? `<section><h3>Cheats</h3><div class="acts">${btn('cheat', `Add ${money(baseRent(S.setup) * 5)}`, 'money')}${btn('cheat', 'Clear unpaid rent', 'rent')}${btn('cheat', 'Skip ahead one day', 'day')}${btn('cheat', 'Skip to the weekend', 'weekend')}${btn('cheat', 'Meet everyone', 'meet', '')}${btn('cheat', 'Get every number', 'phones')}${btn('cheat', 'Reveal all secrets', 'reveal')}${btn('cheat', 'Clear all suspicion', 'calm')}</div>${fold('meb', 'Edit yourself', slider('S.player.age', { min: ADULT, max: 75 }, S.player.age, 'Age') + field('Manner', select('S.player.vibe', Object.entries(MANNERS), S.player.vibe), 'S.player.vibe') + Object.keys(BODY.m).map(k => slider('S.player.' + k, BODY.m[k], S.player[k])).join(''))}</section>` : ''}
   <section><h3>You</h3><p>${esc(S.player.name)}, ${S.player.age}, ${JOBS[S.setup.job].name.toLowerCase()}. ${cap(figure(S.player))}.</p><p>Rent is ${money(rentDue(S))} a week, due in ${nextRent(S)} ${nextRent(S) === 1 ? 'day' : 'days'}.${S.owed ? ` You also owe ${money(S.owed)}.` : ''}</p></section>
-  <div class="acts one">${btn('saves', 'Save, load and export')}${btn('scenes', 'Scene editor')}${btn('title', 'Title screen')}</div>`;
+  <div class="acts one">${btn('saves', 'Save, load and export')}${SCENE_EDITOR ? btn('scenes', 'Scene editor') : ''}${btn('title', 'Title screen')}</div>`;
 }
 
 // ---------- character sheet ----------
@@ -147,7 +150,7 @@ const label = () => `Day ${S.day}, ${BLOCKS[S.block].toLowerCase()}, ${COUNTRIES
 function vSaves() {
   const cl = { on: 'Saves are kept on this device and in your private Claude storage, so they follow you between devices.', none: 'Saves are kept in this browser only. Export now and then to be safe.', checking: 'Checking for saves from your other devices.', failed: 'The last online save didn’t go through. It’s safe on this device, so export a copy to be sure.' }[Store.cloud];
   return `<main class="page">${btn('leave', 'Back', '', 'quiet')}<h2>Saves</h2><p class="fine">${cl} The game also saves itself as you play.</p><ul class="ppl">${SLOT.map(([k, t]) => `<li><div><b>${t}</b><span>${U.slots[k] ? esc(U.slots[k].label) : 'Empty'}</span></div>${S ? btn('save', 'Save', k) : ''}${U.slots[k] ? btn('load', 'Load', k) : ''}</li>`).join('')}</ul>
-  <section><h3>Export</h3><p class="fine">Includes your scenes${S ? ' and the current game' : ''}.</p><div class="acts">${Store.downloads || !window.claude ? btn('export', 'Save as a file') : ''}${btn('copy', 'Copy as text')}</div></section>
+  <section><h3>Export</h3><p class="fine">${S ? 'Saves a copy of the current game.' : 'Start or continue a game to export it.'}${LIB.length ? ' Your scenes are included.' : ''}</p><div class="acts">${Store.downloads || !window.claude ? btn('export', 'Save as a file') : ''}${btn('copy', 'Copy as text')}</div></section>
   <section><h3>Import</h3>${field('From a file', '<input type="file" id="impfile" accept=".json,.txt,application/json,text/plain">', 'impfile')}${field('Or paste the text', '<textarea id="imptext" rows="3"></textarea>', 'imptext')}<div class="acts one">${btn('import', 'Import pasted text')}</div></section></main>`;
 }
 
@@ -184,7 +187,7 @@ function validGame(d) { return d && d.v === 1 && d.npcs && d.apts && d.setup && 
 function begin(d) { S = d; S.player.age = Math.max(ADULT, S.player.age); for (const n of Object.values(S.npcs)) for (const k in BODY[n.g]) n[k] = clamp(+n[k] || BODY[n.g][k].avg, BODY[n.g][k].min, BODY[n.g][k].max); _seed = (Date.now() ^ d.seed) >>> 0; dirty(); Object.assign(U, { screen: 'game', tab: 'here', sheet: null, back: [], apt: null }); }
 function takeImport(t) {
   try { const d = JSON.parse(t); if (d.app !== 'duckfall') throw 0; let got = [];
-    if (Array.isArray(d.scenes)) { const ok = d.scenes.filter(s => s && SLOTS[s.slot] && typeof s.text === 'string' && typeof s.who === 'string' && (s.who === 'any' || /^n:/.test(s.who) || P[s.who.slice(2)])).map(s => ({ id: String(s.id), slot: s.slot, who: s.who, text: s.text })); LIB = [...LIB.filter(x => !ok.some(s => s.id === x.id)), ...ok]; saveLib(); got.push(`${ok.length} ${ok.length === 1 ? 'scene' : 'scenes'}`); }
+    if (Array.isArray(d.scenes)) { const ok = d.scenes.filter(s => s && SLOTS[s.slot] && typeof s.text === 'string' && typeof s.who === 'string' && (s.who === 'any' || /^n:/.test(s.who) || P[s.who.slice(2)])).map(s => ({ id: String(s.id), slot: s.slot, who: s.who, text: s.text })); LIB = [...LIB.filter(x => !ok.some(s => s.id === x.id)), ...ok]; saveLib(); if (ok.length) got.push(`${ok.length} ${ok.length === 1 ? 'scene' : 'scenes'}`); }
     if (validGame(d.game)) { begin(d.game); persist(); got.push('the game'); } flash('Imported ' + (got.join(' and ') || 'nothing') + '.');
   } catch { flash('That doesn’t look like a Duckfall export.'); } render(true);
 }
@@ -240,7 +243,7 @@ function setBound(path, el) {
 }
 document.addEventListener('input', e => {
   const t = e.target, b = t.dataset && t.dataset.b; if (!b) return; setBound(b, t);
-  if (t.type === 'range') { const q = b.split('.'), show = id => { const x = document.getElementById(id), o = document.getElementById('o-' + id); if (!x || !o) return; const g = q[0] === 'n' ? S.npcs[q[1]].g : 'm', k = q.at(-1); o.textContent = live(id, (q[0] === 'n' || q.includes('player')) && BODY[g][k] || PCT, +x.value); }; show(b); if (q[1] === 'body') show(q.slice(0, 4).join('.') + '.' + (q[4] === 'avg' ? 'vary' : 'avg')); }
+  if (t.type === 'range') { const q = b.split('.'), show = id => { const x = document.getElementById(id), o = document.getElementById('o-' + id); if (!x || !o) return; const g = q[0] === 'n' ? S.npcs[q[1]].g : 'm', k = q.at(-1); o.textContent = live(id, (q[0] === 'n' || q.includes('player')) && BODY[g][k] || PCT, +x.value); }; show(b); if (q[1] === 'body' || q[1] === 'age') show(q.slice(0, -1).join('.') + '.' + (q.at(-1) === 'avg' ? 'vary' : 'avg')); }
   if (b === 'find') { const at = t.selectionStart; render(); const f = document.getElementById('find'); f.focus(); try { f.setSelectionRange(at, at); } catch {} }
 });
 document.addEventListener('change', e => {
@@ -255,6 +258,7 @@ async function boot(d) {
   const old = Store.get('setup'); if (old && old.body && old.odds) U.setup = { ...defaultSetup(), ...old };
   LIB = (Store.get('scenes') || {}).data || []; for (const k of ['auto', 's1', 's2', 's3']) { const b = Store.get(k); if (b) U.slots[k] = { label: b.label, at: b.at }; }
   if (d && d.U) { Object.assign(U, d.U, { note: '' }); if (d.S && validGame(d.S)) { const keep = { ...U }; begin(d.S); Object.assign(U, keep); } else if (U.screen === 'game') U.screen = 'title'; }
+  if (U.screen === 'scenes' && !SCENE_EDITOR) U.screen = S ? 'game' : 'title';
   render(); Store.onchange = () => { if (U.screen === 'saves' && !($('#imptext') || {}).value) render(); };
   await Store.init(); if (!Store.db) return;
   try {   // offer anything newer from another device
