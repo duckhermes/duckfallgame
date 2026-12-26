@@ -1,0 +1,47 @@
+// node test/run.js : checks the generator and rules, then plays random games.
+const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
+const src = ['names', 'people', 'gen', 'scenes', 'sim', 'play'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
+const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,fullName,prefMult,tick,rentDue,setLib:l=>{LIB=l}})', { console, Math });
+const all = S => Object.values(S.npcs), ok = (n, m) => assert(n, m);
+
+ok(G.WOMEN.length === 20 && G.MEN.length === 11, 'cast size');
+for (const c in G.COUNTRIES) for (const k of [...Object.keys(G.COUNTRIES[c].mix), ...Object.keys(G.COUNTRIES[c].intl)]) ok(G.NAMES[k], `${c}: ${k}`);
+for (const p of Object.values(G.P)) { ok(p.age[0] >= 21, p.id); for (const s of p.spots) ok(G.PLACES[s], p.id + s); ok(p.hi.length && p.talk.length && p.secret, p.id); }
+
+let foreign = {};
+for (const country in G.COUNTRIES) for (const wealth in G.WEALTH) {
+  const s = G.defaultSetup(); Object.assign(s, { country, wealth }); const S = G.newGame(s, 11), l = all(S);
+  ok(S.apts.length === 50 && S.apts.every(a => a.you || a.res.length), 'apartments filled'); ok(l.filter(n => !n.apt).length === 50, 'fifty outsiders');
+  ok(new Set(l.map(G.fullName)).size > l.length * 0.98, 'names mostly unique ' + country);
+  for (const n of l) { ok(n.age >= 21, 'age'); for (const k in G.BODY[n.g]) ok(n[k] >= G.BODY[n.g][k].min && n[k] <= G.BODY[n.g][k].max, k); ok(n.likes.length >= 2 && n.dislikes.length === 1); if (n.rel) ok(S.npcs[n.rel.id].rel.id === n.id && S.npcs[n.rel.id].g !== n.g, 'couple'); const ap = G.P[n.per]; if (ap.st === 'single') ok(!n.rel || n.rel.kind === 'dating', ap.id); }
+  if (country === 'singapore') foreign[wealth] = l.filter(n => n.apt && n.foreign).length / l.filter(n => n.apt).length;
+}
+ok(foreign.rich > foreign.working, 'rich areas are more international');
+
+// Turned-off personalities stay out
+{ const s = G.defaultSetup(); for (const id in s.odds) s.odds[id] = ['party', 'newlywed', 'widow', 'goodnatured'].includes(id) ? 2 : 0; const used = new Set(all(G.newGame(s, 5)).map(n => n.per)); ok(used.size === 4, 'odds of Never are respected: ' + [...used]); }
+
+// Consent: arousal alone never counts, and a no holds against cheated meters until the next day
+{ const S = G.newGame(G.defaultSetup(), 3), n = all(S).find(n => n.g === 'f' && !n.rel);
+  Object.assign(n, { att: 10, tr: 10, aro: 100, lib: 100 }); ok(!G.wants(S, n, 'sex') && !G.wants(S, n, 'kiss'), 'arousal alone');
+  Object.assign(n, { att: 100, tr: 100 }); ok(G.wants(S, n, 'sex'), 'wants'); n.noDay = S.day; ok(!G.wants(S, n, 'sex'), 'no holds'); G.advance(S, 6); ok(G.wants(S, n, 'sex'), 'asks again tomorrow');
+  n.age = 17; ok(!G.wants(S, n, 'sex'), 'adult only'); }
+
+// Random play
+let st = { kissed: 0, nights: 0, scenes: 0, news: 0, msgs: 0, owed: 0 };
+const some = a => a[Math.floor(Math.random() * a.length)];
+for (let g = 0; g < 24; g++) {
+  const s = G.defaultSetup(); s.job = some(Object.keys(G.JOBS)); s.country = some(Object.keys(G.COUNTRIES)); s.wealth = some(Object.keys(G.WEALTH)); const S = G.newGame(s, 100 + g); let last = G.tick(S);
+  for (let i = 0; i < 2500; i++) {
+    if (S.scene) { ok(S.scene.pages.length && S.scene.pages.every(p => !/undefined|\{\w+\}/.test(p)), S.scene.pages.join()); const n = S.npcs[S.scene.id]; if (S.scene.then === 'sex' && S.scene.i === 0) ok(G.wants(S, n, 'sex'), 'scene needs consent'); st.scenes++; G.nextPage(S); }
+    else if (S.convo) { const a = S.convo.offer ? some(['yes', 'no']) : S.convo.beats < 1 ? 'bye' : some(['topic', 'topic', 'ask', 'gossip', 'compliment', 'flirt', 'flirt', 'gift', 'number', 'favour', 'hang', 'kiss', 'home', 'bed', 'bye']); G.act(S, a, a === 'topic' ? some(S.convo.topics) : undefined); if (S.convo) ok(S.convo.lines.length, 'silent: ' + a); }
+    else { const friends = all(S).filter(n => n.phone), r = Math.random(), inv = S.msgs.findIndex(m => m.invite && m.t === G.tick(S));
+      if (inv >= 0) G.accept(S, inv); else if (friends.length && r < 0.4) G.invite(S, some(friends)); else if (r < 0.55) G.lift(S); else if (r < 0.7) { const a = some(S.apts.filter(a => !a.you)).no; G.knock(S, a); const l = G.answerDoor(S, a); if (l.length) G.meet(S, some(l), 'apt'); }
+      else if (r < 0.85) { const p = some(Object.keys(G.PLACES).filter(p => G.PLACES[p].open.includes(S.block))); if (p) { G.go(S, p); const l = G.whoAt(S, p); if (l.length) G.meet(S, some(l), 'place'); } } else if (r < 0.92) G.work(S); else G.sleep(S); }
+    const txt = JSON.stringify([S.text, S.convo && S.convo.lines, S.news[0], S.msgs[0]].filter(Boolean)); ok(!/undefined|NaN|\[null|,null|\[object/.test(txt), txt); ok(G.tick(S) >= last); last = G.tick(S);
+    for (const m of txt.matchAll(/\[\[(n\d+)\]\]/g)) ok(S.npcs[m[1]], 'name link');
+  }
+  for (const n of all(S)) for (const k of ['att', 'tr', 'aro', 'loy', 'sus']) ok(n[k] >= 0 && n[k] <= 100, k);
+  st.kissed += all(S).filter(n => n.kissed).length; st.nights += all(S).reduce((x, n) => x + n.times, 0); st.news += S.news.length; st.msgs += S.msgs.length; st.owed += S.owed > 0 ? 1 : 0; st.days = S.day; st.size = JSON.stringify(S).length; ok(JSON.stringify(JSON.parse(JSON.stringify(S))).length === st.size);
+}
+console.log('  24 random games:', JSON.stringify(st)); console.log('All checks passed.');
