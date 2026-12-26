@@ -1,7 +1,7 @@
 // node test/run.js : checks the generator and rules, then plays random games.
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
 const src = ['names', 'people', 'gen', 'scenes', 'sim', 'play'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
-const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,fullName,prefMult,ageRange,tick,rentDue,setLib:l=>{LIB=l}})', { console, Math });
+const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,fullName,prefMult,ageRange,isKin,kinOf,ageLimits,tick,rentDue,setLib:l=>{LIB=l}})', { console, Math });
 const all = S => Object.values(S.npcs), ok = (n, m) => assert(n, m);
 
 ok(G.WOMEN.length === 20 && G.MEN.length === 11, 'cast size');
@@ -26,6 +26,14 @@ for (const [avg, vary] of [[18, 0], [18, 100], [-5, 100], [25, 20], [45, 0], [65
   const s = G.defaultSetup(); s.country = country; s.age = { f: { avg, vary }, m: { avg, vary } }; const l = all(G.newGame(s, 9)), [lo, mid, hi] = G.ageRange(s.age.f), mean = l.reduce((t, n) => t + n.age, 0) / l.length;
   ok(lo >= G.ADULT && l.every(n => n.age >= lo && n.age <= hi), `ages for ${avg}/${vary}`); console.log(`  average ${avg}, spread ${vary}: ${lo} to ${hi}, mean ${mean.toFixed(0)}`);
 }
+// Grown-up children: adults, believable gaps, real residents, and never paired with family
+{ let grown = 0, homes = 0, both = 0;
+  for (let i = 0; i < 60; i++) { const s = G.defaultSetup(); s.country = Object.keys(G.COUNTRIES)[i % 15]; if (i % 3 === 0) s.age = { f: { avg: 18 + i, vary: 80 }, m: { avg: 18 + i, vary: 80 } }; const S = G.newGame(s, 300 + i);
+    const check = () => { for (const n of all(S)) { ok(n.age >= G.ADULT); for (const k of G.kinOf(n)) { const o = S.npcs[k.id], back = G.kinOf(o).find(x => x.id === n.id); ok(back && back.as === { parent: 'child', child: 'parent', sibling: 'sibling' }[k.as], 'mutual'); if (k.as === 'parent') { ok(o.age - n.age >= 20, 'age gap'); } ok(n.affair !== o.id && (!n.rel || n.rel.id !== o.id), 'relatives paired'); } } };
+    check(); for (const n of all(S)) if (G.kinOf(n).some(k => k.as === 'parent')) { grown++; ok(n.apt && S.apts.find(a => a.no === n.apt).res.includes(n.id)); ok(!n.kids); }
+    const before = all(S).length; if (i < 12) { for (const n of all(S)) n.loy = n.loyBase = 5; for (let d = 0; d < 120; d++) { G.advance(S, 6); check(); } ok(all(S).length === before, 'nobody ages into the cast'); }
+  }
+  ok(grown > 60, 'grown-up children appear'); const s = G.defaultSetup(); s.grown = 0; ok(!all(G.newGame(s, 4)).some(n => G.kinOf(n).length), 'can be turned off'); console.log('  grown-up children per building:', (grown / 60).toFixed(1)); }
 // Consent: arousal alone never counts, and a no holds against cheated meters until the next day
 { const S = G.newGame(G.defaultSetup(), 3), n = all(S).find(n => n.g === 'f' && !n.rel);
   Object.assign(n, { att: 10, tr: 10, aro: 100, lib: 100 }); ok(!G.wants(S, n, 'sex') && !G.wants(S, n, 'kiss'), 'arousal alone');

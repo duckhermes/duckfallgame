@@ -19,7 +19,7 @@ function slider(bind, d, v, label) {
 const PCT = { min: 0, max: 100 }, ODDS = ['Never', 'Rare', 'Normal', 'Often'];
 function live(bind, d, v) {
   const p = bind.split('.');
-  if (p[1] === 'odds') return ODDS[v]; if (p[1] === 'women') return v + '% women'; if (p[1] === 'outsiders') return String(v);
+  if (p[1] === 'odds') return ODDS[v]; if (p[1] === 'grown') return v + '%'; if (p[1] === 'women') return v + '% women'; if (p[1] === 'outsiders') return String(v);
   if (p[1] === 'age') { const a = ageRange(U.setup.age[p[2]]); return p[3] === 'vary' ? `${a[0]} to ${a[2]}` : 'around ' + a[1]; }
   if (p[1] === 'body') { const k = p[3], b = BODY[p[2]][k], r = rangeOf(p[2], k, U.setup.body[p[2]][k]); return p[4] === 'vary' ? `${showVal(b, r[0])} to ${showVal(b, r[1])}` : 'average ' + showVal(b, v); }
   return showVal(d, v);
@@ -44,7 +44,7 @@ function vSetup() {
   <section><h3>You</h3>${field('Name', `<input id="setup.player.name" data-b="setup.player.name" maxlength="24" value="${esc(p.name)}">`, 'setup.player.name')}
   ${field('Manner', select('setup.player.manner', Object.entries(MANNERS), p.manner), 'setup.player.manner')}${slider('setup.player.age', { min: ADULT, max: 75 }, p.age, 'Age')}
   ${fold('you', 'Your body', Object.keys(BODY.m).map(k => slider('setup.player.' + k, BODY.m[k], p[k])).join(''))}</section>
-  <section><h3>Everyone else</h3>${slider('setup.women', { min: 40, max: 85 }, s.women, 'Singles and flatmates')}${slider('setup.outsiders', { min: 14, max: 50 }, s.outsiders, 'People from outside the building')}
+  <section><h3>Everyone else</h3>${slider('setup.women', { min: 40, max: 85 }, s.women, 'Singles and flatmates')}${slider('setup.grown', PCT, s.grown, 'Older families with grown-up children at home')}${slider('setup.outsiders', { min: 14, max: 50 }, s.outsiders, 'People from outside the building')}
   ${[['f', 'Women’s ages'], ['m', 'Men’s ages']].map(([g, t]) => `<fieldset><legend>${t}</legend>${slider(`setup.age.${g}.avg`, AGE, s.age[g].avg, 'Average')}${slider(`setup.age.${g}.vary`, PCT, s.age[g].vary, 'Range')}</fieldset>`).join('')}<p class="fine">Personalities follow age, so a young building has fewer widows and retired performers.</p>
   ${fold('bf', 'Women’s bodies', body('f'))}${fold('bm', 'Men’s bodies', body('m'))}${fold('of', `Women’s personalities (${WOMEN.length})`, odds(WOMEN))}${fold('om', `Men’s personalities (${MEN.length})`, odds(MEN))}</section>
   <div class="stick">${btn('start', 'Move in', '', 'main')}</div></main>`;
@@ -86,7 +86,7 @@ function vConvo() {
     if (f && n.kissed && priv && !said) a += btn('do', 'Ask her to bed', 'bed', 'warm');
   }
   const m = f ? ['att', 'tr', 'aro'] : ['tr'];
-  return `<h2>${nameBtn(n.id, true)}</h2><p class="fine">${esc(P[n.per].name)}${n.rel && (n.knowRel || S.set.cheats) ? `, ${n.rel.kind === 'married' ? 'married to' : 'dating'} ${nameBtn(n.rel.id)}${isOpen(n) ? ', open' : ''}` : ''}${q ? `. ${nameBtn(q.id)} is here too.` : ''}</p>
+  return `<h2>${nameBtn(n.id, true)}</h2><p class="fine">${esc(P[n.per].name)}${n.rel && (n.knowRel || S.set.cheats) ? `, ${n.rel.kind === 'married' ? 'married to' : 'dating'} ${nameBtn(n.rel.id)}${isOpen(n) ? ', open' : ''}` : ''}${q ? `. ${nameBtn(q.id)} is here too.` : c.where === 'apt' && familyIn(S, n) ? `. ${hers(n) === 'her' ? 'Her' : 'His'} family is home.` : ''}</p>
   <div class="story">${paras(c.lines)}</div><div class="hints">${m.map(k => S.set.numbers ? meter(n, k) : `<p>${esc(hint(n, k))}</p>`).join('')}${said && f ? '<p>She’s said no for now. Leave it for another day.</p>' : ''}</div><div class="acts">${a}${c.offer ? '' : btn('do', 'Say goodbye', 'bye', 'quiet')}</div>`;
 }
 const MET = { att: 'Attraction', tr: 'Trust', aro: 'Arousal', loy: 'Loyalty', sus: 'Suspicion', lib: 'Libido' };
@@ -131,17 +131,18 @@ function vSheet() {
   if (ch) edit = `<section class="cheat"><h3>Cheats</h3>${['att', 'tr', 'aro', 'lib', 'loy', 'sus'].filter(x => f || x !== 'att').map(x => slider(b + x, PCT, Math.round(n[x]), MET[x])).join('')}
     <p class="fine">Raising a meter changes how ${they(n)} feels. ${cap(they(n))} still decides for ${them(n)}self, and a no stands until tomorrow.</p>
     <div class="acts">${btn('meetnow', 'Talk now', n.id)}${n.phone ? '' : btn('getphone', 'Get number', n.id)}${n.sus > 0 ? btn('calm1', 'Clear suspicion', n.id) : ''}</div>
-    ${fold('look', 'Change appearance', slider(b + 'age', { min: ADULT, max: 80 }, n.age, 'Age') + Object.keys(BODY[n.g]).map(x => slider(b + x, BODY[n.g][x], n[x])).join('') + field('Hair colour', select(b + 'hair', opts([...HAIR.dark, ...HAIR.mixed, 'silver', 'greying', 'white', 'dyed pink', 'dyed blue'], n.hair), n.hair), b + 'hair') + field('Hairstyle', select(b + 'cut', opts(CUT[n.g], n.cut), n.cut), b + 'cut') + field('Eyes', select(b + 'eyes', opts([...EYES.dark, ...EYES.mixed], n.eyes), n.eyes), b + 'eyes') + field('Skin', select(b + 'skin', opts(['fair', 'freckled', 'light', 'olive', 'light tan', 'tan', 'warm brown', 'brown', 'deep brown', 'dark brown'], n.skin), n.skin), b + 'skin'))}
+    ${fold('look', 'Change appearance', slider(b + 'age', { min: ageLimits(S, n)[0], max: ageLimits(S, n)[1] }, n.age, 'Age') + Object.keys(BODY[n.g]).map(x => slider(b + x, BODY[n.g][x], n[x])).join('') + field('Hair colour', select(b + 'hair', opts([...HAIR.dark, ...HAIR.mixed, 'silver', 'greying', 'white', 'dyed pink', 'dyed blue'], n.hair), n.hair), b + 'hair') + field('Hairstyle', select(b + 'cut', opts(CUT[n.g], n.cut), n.cut), b + 'cut') + field('Eyes', select(b + 'eyes', opts([...EYES.dark, ...EYES.mixed], n.eyes), n.eyes), b + 'eyes') + field('Skin', select(b + 'skin', opts(['fair', 'freckled', 'light', 'olive', 'light tan', 'tan', 'warm brown', 'brown', 'deep brown', 'dark brown'], n.skin), n.skin), b + 'skin'))}
     ${fold('who', 'Name and personality', field('First name', `<input id="${b}first" data-b="${b}first" maxlength="24" value="${esc(n.first)}">`, b + 'first') + field('Family name', `<input id="${b}last" data-b="${b}last" maxlength="24" value="${esc(n.last)}">`, b + 'last') + field('Personality', select(b + 'per', (f ? WOMEN : MEN).map(x => [x.id, x.name]), n.per), b + 'per'))}
     ${fold('pref', 'Likes and dislikes', `<p class="fine">Tap to switch between neutral, likes and dislikes.</p><div class="chips">${Object.keys(PREFS).filter(x => !PREFS[x].by || PREFS[x].by === n.g).map(x => btn('pref', cap(PREFS[x].label), x, n.likes.includes(x) ? 'like' : n.dislikes.includes(x) ? 'dis' : '')).join('')}</div>`)}</section>`;
   return `<div class="shade" data-a="close"></div><aside class="sheet" role="dialog" aria-label="Character sheet"><div class="bar">${U.back.length ? btn('back', 'Back', '', 'quiet') : '<span></span>'}${btn('close', 'Close', '', 'quiet')}</div>
   <h2>${esc(fullName(n))}</h2><p class="lead">${k ? `${esc(p.name)}. ${esc(p.blurb)}.` : 'You haven’t met yet.'}</p>
   ${k ? `<p>${cap(they(n))}’s ${figure(n)}, with ${esc(n.cut)} ${esc(n.hair)} hair, ${esc(n.eyes)} eyes and ${esc(n.skin)} skin.${f ? ` ${cap(they(n))} has ${curves(n)}.` : ''} Usually in ${esc(p.style)}.</p>` : ''}
   <dl>${row('Age', k ? n.age : '')}${row('Lives', n.apt ? `Apartment ${n.apt}` : 'Outside the building')}${row('Here as', !n.apt && k ? cap(rich(roleText(S, n))) : '')}${row('Work', k && (n.knowJob || ch) ? esc(cap(n.job)) : '')}${row('Background', k ? CULTURE_LABEL[n.culture] + (n.foreign ? `, moved to ${COUNTRIES[S.setup.country].name}` : '') : '')}
-  ${row('Partner', q && (n.knowRel || q.apt === n.apt && n.apt || ch) ? `${nameBtn(q.id, true)}, ${n.rel.kind}${isOpen(n) && (n.knowRel || ch) ? ', open' : ''}` : k && (ch || n.knowRel) ? 'Single' : '')}${row('Children', (n.knowJob || ch) && n.kids ? cap(n.kids) : '')}${row('Seeing', aff ? nameBtn(aff.id, true) + ', quietly' : '')}${row('Routine', n.knowRoutine || ch ? esc(routineText(n)) : '')}${row('Right now', ch || (n.knowRoutine && n.phone) ? esc(cap(whereText(S, n))) : '')}${row('Private', n.knowBody || ch ? cap(intimate(n)) : '')}${row('Together', n.times ? `${n.times} ${n.times === 1 ? 'night' : 'nights'}` : '')}</dl>
+  ${row('Partner', q && (n.knowRel || q.apt === n.apt && n.apt || ch) ? `${nameBtn(q.id, true)}, ${n.rel.kind}${isOpen(n) && (n.knowRel || ch) ? ', open' : ''}` : k && (ch || n.knowRel) ? 'Single' : '')}${row('Children', (n.knowJob || ch) && n.kids ? cap(n.kids) : '')}${row('Family', k ? kin(n) : '')}${row('Seeing', aff ? nameBtn(aff.id, true) + ', quietly' : '')}${row('Routine', n.knowRoutine || ch ? esc(routineText(n)) : '')}${row('Right now', ch || (n.knowRoutine && n.phone) ? esc(cap(whereText(S, n))) : '')}${row('Private', n.knowBody || ch ? cap(intimate(n)) : '')}${row('Together', n.times ? `${n.times} ${n.times === 1 ? 'night' : 'nights'}` : '')}</dl>
   ${k ? `<h3>How ${they(n)} feels</h3><div class="hints">${ch ? '<p class="fine">Use the sliders below.</p>' : ms.map(x => S.set.numbers ? meter(n, x) : `<p>${esc(hint(n, x))}</p>`).join('')}</div><h3>What ${they(n)} likes</h3><p>${likes.length ? `Drawn to ${likes.join(', ')}.` : 'You don’t know yet.'}${dis.length ? ` Not keen on ${dis.join(', ')}.` : ''}${left && likes.length + dis.length ? ' There’s more to find out.' : ''}</p>${n.knowSecret || ch ? `<h3>Secret</h3><p>${esc(p.secret)}</p>` : ''}` : ''}
   ${edit}${field('Your notes', `<textarea id="${b}note" data-b="${b}note" rows="2" maxlength="600">${esc(n.note)}</textarea>`, b + 'note')}</aside>`;
 }
+const kin = n => [['parent', 'Lives with parents ', 'Lives with parent '], ['child', 'Grown-up children: ', 'Grown-up child: '], ['sibling', 'Siblings: ', 'Sibling: ']].map(([as, many, one]) => { const l = kinAs(n, as); return l.length ? (l.length > 1 ? many : one) + l.map(i => nameBtn(i, true)).join(' and ') : ''; }).filter(Boolean).join('. ');
 const opts = (l, cur) => [...new Set([cur, ...l])].map(x => [x, cap(x)]);
 
 // ---------- saves ----------
@@ -184,7 +185,11 @@ function flush() { if (S && dirtyCloud && Store.db) { dirtyCloud = false; Store.
 function saveLib() { Store.save('scenes', LIB, `${LIB.length} scenes`); }
 
 function validGame(d) { return d && d.v === 1 && d.npcs && d.apts && d.setup && COUNTRIES[d.setup.country] && WEALTH[d.setup.wealth] && JOBS[d.setup.job] && d.player && Object.entries(d.npcs).every(([id, n]) => /^n\d+$/.test(id) && n.id === id && P[n.per] && P[n.per].g === n.g && Number(n.age) >= ADULT && Array.isArray(n.likes)); }
-function begin(d) { S = d; S.player.age = Math.max(ADULT, S.player.age); for (const n of Object.values(S.npcs)) for (const k in BODY[n.g]) n[k] = clamp(+n[k] || BODY[n.g][k].avg, BODY[n.g][k].min, BODY[n.g][k].max); _seed = (Date.now() ^ d.seed) >>> 0; dirty(); Object.assign(U, { screen: 'game', tab: 'here', sheet: null, back: [], apt: null }); }
+function cleanFamily(d) {   // an edited or damaged save can't pair up relatives or point at missing people
+  const all = Object.values(d.npcs); for (const n of all) if (n.kin) n.kin = Array.isArray(n.kin) ? n.kin.filter(k => k && d.npcs[k.id] && ['parent', 'child', 'sibling'].includes(k.as)) : [];
+  for (const n of all) { const a = n.affair && d.npcs[n.affair], r = n.rel && d.npcs[n.rel.id]; if (a && isKin(n, a)) n.affair = a.affair = null; if (r && isKin(n, r)) n.rel = r.rel = null; }
+}
+function begin(d) { cleanFamily(d); S = d; S.player.age = Math.max(ADULT, S.player.age); for (const n of Object.values(S.npcs)) for (const k in BODY[n.g]) n[k] = clamp(+n[k] || BODY[n.g][k].avg, BODY[n.g][k].min, BODY[n.g][k].max); _seed = (Date.now() ^ d.seed) >>> 0; dirty(); Object.assign(U, { screen: 'game', tab: 'here', sheet: null, back: [], apt: null }); }
 function takeImport(t) {
   try { const d = JSON.parse(t); if (d.app !== 'duckfall') throw 0; let got = [];
     if (Array.isArray(d.scenes)) { const ok = d.scenes.filter(s => s && SLOTS[s.slot] && typeof s.text === 'string' && typeof s.who === 'string' && (s.who === 'any' || /^n:/.test(s.who) || P[s.who.slice(2)])).map(s => ({ id: String(s.id), slot: s.slot, who: s.who, text: s.text })); LIB = [...LIB.filter(x => !ok.some(s => s.id === x.id)), ...ok]; saveLib(); if (ok.length) got.push(`${ok.length} ${ok.length === 1 ? 'scene' : 'scenes'}`); }
@@ -237,7 +242,7 @@ document.addEventListener('click', async e => {
 function setBound(path, el) {
   const p = path.split('.'); let v = el.type === 'checkbox' ? el.checked : el.type === 'range' ? clamp(+el.value, +el.min, +el.max) : el.value, o;
   if (p[0] === 'find') { U.find = v; return; }
-  if (p[0] === 'n') { o = S.npcs[p[1]]; p.splice(0, 2); if (p[0] === 'age') v = Math.max(ADULT, v); if (p[0] === 'first' && !v.trim()) return; if (p[0] === 'loy') o.loyBase = v; if (p[0] === 'per') dirty(); }
+  if (p[0] === 'n') { o = S.npcs[p[1]]; p.splice(0, 2); if (p[0] === 'age') v = clamp(v, ...ageLimits(S, o)); if (p[0] === 'first' && !v.trim()) return; if (p[0] === 'loy') o.loyBase = v; if (p[0] === 'per') dirty(); }
   else if (p[0] === 'S') { o = S; p.shift(); if (p.at(-1) === 'age') v = Math.max(ADULT, v); } else { o = U; if (path === 'setup.size') v = +v; }
   const k = p.pop(); for (const x of p) o = o[x]; o[k] = v;
 }

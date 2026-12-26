@@ -63,7 +63,7 @@ function defaultSetup() {
   for (const g of ['f', 'm']) { body[g] = {}; for (const k in BODY[g]) body[g][k] = { avg: BODY[g][k].avg, vary: 65 }; }
   const odds = {}; for (const id in P) odds[id] = 2;
   const pl = {}; for (const k in BODY.m) pl[k] = BODY.m[k].avg;
-  return { country: 'singapore', wealth: 'middle', job: 'remote', size: 1, women: 60, outsiders: 50, age: { f: { avg: 42, vary: 75 }, m: { avg: 42, vary: 75 } }, body, odds,
+  return { country: 'singapore', wealth: 'middle', job: 'remote', size: 1, women: 60, grown: 60, outsiders: 50, age: { f: { avg: 42, vary: 75 }, m: { avg: 42, vary: 75 } }, body, odds,
     player: { name: 'Alex', age: 30, manner: 'charming', ...pl } };
 }
 const spread = (d, vary) => (d.max - d.min) * 0.45 * vary / 100;
@@ -161,11 +161,34 @@ function makePerson(ctx, g, o = {}) {
 const link = (a, b, kind, open) => { a.rel = { id: b.id, kind, open: !!open }; b.rel = { id: a.id, kind, open: !!open }; };
 const KIDS = ['one child of nursery age', 'one child of primary-school age', 'two children of primary-school age', 'two children of schooling age', 'three children of schooling age', 'one grown-up child who lives abroad'];
 
-function makeCouple(ctx, kids) {
+// ---------- family ----------
+// Grown-up children who live at home are ordinary residents, 18 or older when the game starts. Under-18s are only the KIDS line above and never join the cast.
+const GAP = 20;   // smallest age gap between parent and child when generated
+const kinOf = n => n.kin || [];
+const isKin = (a, b) => kinOf(a).some(k => k.id === b.id) || kinOf(b).some(k => k.id === a.id);
+const kinAs = (n, as) => kinOf(n).filter(k => k.as === as).map(k => k.id);
+function grownChildren(ctx, parents, most) {
+  const out = [], [a, b] = parents, dad = parents.find(p => p.g === 'm') || a, top = Math.min(...parents.map(p => p.age)) - GAP;
+  if (!chance((ctx.setup.grown ?? 60) / 100)) return out;
+  for (let i = 0; i < most && (!i || chance(0.35)); i++) {
+    const g = chance(0.5) ? 'f' : 'm', [lo, , hi] = ageRange(ctx.setup.age[g]), from = Math.max(ADULT, lo), to = Math.min(top, hi, 34); if (to < from) continue;
+    const c = makePerson(ctx, g, { age: int(from, to), stat: 'single', culture: dad.culture, foreign: dad.foreign, last: dad.culture === 'malay' && dad.g === 'm' ? dad.first : dad.last });
+    c.kin = [...parents.map(p => ({ id: p.id, as: 'parent' })), ...out.map(s => ({ id: s.id, as: 'sibling' }))];
+    for (const s of out) s.kin.push({ id: c.id, as: 'sibling' }); for (const p of parents) (p.kin = p.kin || []).push({ id: c.id, as: 'child' });
+    out.push(c);
+  }
+  return out;
+}
+function ageLimits(S, n) {   // keeps edited ages believable within a family
+  const ages = as => kinAs(n, as).map(i => S.npcs[i].age); return [Math.max(ADULT, ...ages('child').map(a => a + 18)), Math.max(ADULT, Math.min(80, ...ages('parent').map(a => a - 18)))];
+}
+
+function makeCouple(ctx, kids, room = 1) {
   const w = makePerson(ctx, 'f', { stat: 'partnered' });
   const same = chance(0.85), age = w.age + int(-4, 9);
   const m = makePerson(ctx, 'm', { age, stat: 'partnered', culture: same ? w.culture : undefined, foreign: same ? w.foreign : undefined, last: same && NAMES[w.culture].share ? w.last : undefined });
   if (P[w.per].st === 'open' || P[m.per].st === 'open') link(w, m, 'married', true); else link(w, m, 'married');
+  const grown = kids ? grownChildren(ctx, [w, m], room) : []; if (grown.length) return [w, m, ...grown];
   if (kids && w.age >= 23) { const k = w.age > 50 ? KIDS[5] : w.age < 30 ? KIDS[0] : pick(KIDS.slice(0, 5)); w.kids = m.kids = k; }
   return [w, m];
 }
@@ -174,9 +197,9 @@ function household(ctx, size) {
   const kind = weighted([
     [['one', 1]], [['one', 6], ['couple', 4]], [['one', 1], ['couple', 4], ['family', 4], ['mates', 2]], [['couple', 3], ['family', 7], ['mates', 2]], [['one', 3], ['couple', 5], ['family', 2]],
   ][size]);
-  if (kind === 'one') { const [n] = one(); if (size === 2 && n.age > 30 && chance(0.5)) n.kids = n.age > 50 ? KIDS[5] : pick(KIDS.slice(1, 4)); return [n]; }
+  if (kind === 'one') { const [n] = one(), grown = size === 2 && chance(0.6) ? grownChildren(ctx, [n], 1) : []; if (grown.length) return [n, ...grown]; if (size === 2 && n.age > 30 && chance(0.5)) n.kids = n.age > 50 ? KIDS[5] : pick(KIDS.slice(1, 4)); return [n]; }
   if (kind === 'couple') return makeCouple(ctx, false);
-  if (kind === 'family') return makeCouple(ctx, true);
+  if (kind === 'family') return makeCouple(ctx, true, size >= 3 ? 2 : 1);
   return Array.from({ length: size === 3 ? 3 : 2 }, () => makePerson(ctx, sex()));
 }
 const SERVICE = [['m', 'plumber'], ['m', 'electrician'], ['f', 'cleaner'], ['m', 'courier'], ['f', 'courier'], ['f', 'grocery delivery rider'], ['m', 'takeaway delivery rider'], ['f', 'massage therapist'], ['m', 'night porter'], ['f', 'building manager'], ['f', 'locksmith'], ['f', 'internet technician'], ['m', 'window cleaner'], ['f', 'florist']];

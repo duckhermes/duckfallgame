@@ -3,7 +3,9 @@ const other = (a, last) => { const o = a.filter(x => x !== last); return pick(o.
 const giftCost = S => roundMoney(baseRent(S.setup) * 0.06, baseRent(S.setup));
 const shiftPay = S => { const b = baseRent(S.setup), j = JOBS[S.setup.job]; return roundMoney(b * 0.45 * j.pay * (j.vary ? 0.5 + Math.random() * 1.1 : 1), b); };
 const tell = (S, ...t) => { S.text = t.filter(Boolean); };
-const isPrivate = (S, n) => ['home', 'apt'].includes(S.convo && S.convo.where) && !withPartner(S, n);
+const isPrivate = (S, n) => ['home', 'apt'].includes(S.convo && S.convo.where) && !withPartner(S, n) && !(S.convo.where === 'apt' && familyIn(S, n));
+const list = (S, ids) => ids.map(i => nm(S.npcs[i])).join(' and ');
+function familyLine(S, n) { const p = kinAs(n, 'parent'), c = kinAs(n, 'child'); return p.length ? `, and shares a place with ${hers(n)} ${p.length > 1 ? 'parents' : S.npcs[p[0]].g === 'f' ? 'mother' : 'father'}, ${list(S, p)}` : c.length ? `, and shares the place with ${list(S, c)}, ${hers(n)} grown-up ${c.length > 1 ? 'children' : S.npcs[c[0]].g === 'f' ? 'daughter' : 'son'}` : ''; }
 
 // ---------- moving and passing time ----------
 function go(S, loc) { S.convo = null; if (loc !== 'home') S.guest = null; S.loc = loc; dirty(); tell(S); }
@@ -65,7 +67,7 @@ function act(S, a, arg) {
   }
   if (a === 'ask') {
     used(); up(n, 'tr', 2); const q = partnerOf(S, n), o = [];
-    if (!n.knowJob) { n.knowJob = true; say(`You ask what ${they(n)} does. ${/^(retired|between jobs)$/.test(n.job) ? `${cap(they(n))}’s ${n.job}` : `${cap(they(n))} works as ${/^[aeiou]/.test(n.job) ? 'an' : 'a'} ${n.job.replace('your ', '')}`}${n.kids ? `, and has ${n.kids}` : ''}.`.replace('works as a university student', 'is a university student')); }
+    if (!n.knowJob) { n.knowJob = true; say(`You ask what ${they(n)} does. ${/^(retired|between jobs)$/.test(n.job) ? `${cap(they(n))}’s ${n.job}` : `${cap(they(n))} works as ${/^[aeiou]/.test(n.job) ? 'an' : 'a'} ${n.job.replace('your ', '')}`}${familyLine(S, n) || (n.kids ? `, and has ${n.kids}` : '')}.`.replace('works as a university student', 'is a university student')); }
     else if (q && !n.knowRel) { n.knowRel = true; say(`${cap(they(n))} tells you about ${nm(q)}, ${n.rel.kind === 'married' ? `${hers(n)} ${q.g === 'm' ? 'husband' : 'wife'}` : `who ${they(n)}’s seeing`}. ${isOpen(n) ? 'They keep things open, and are happy to say so.' : hint(n, 'loy')}`); }
     else if (!n.knowRoutine && n.tr >= 12) { n.knowRoutine = true; say(`You ask about ${hers(n)} week. ${routineText(n)}`); }
     else { const k = n.tr >= 20 && learnPref(n); if (k) say(k.like ? `The talk turns to types. ${cap(they(n))} admits a weakness for ${PREFS[k.k].label}.` : `The talk turns to types. ${cap(PREFS[k.k].label)} does nothing for ${them(n)}, ${they(n)} says.`); else if (!n.knowSecret && n.tr >= 65) { n.knowSecret = true; say(`${cap(they(n))} goes quiet, then tells you something ${they(n)} doesn’t tell people.`, p.secret); } else say(n.tr < 65 ? `${cap(they(n))} smiles and changes the subject. ${cap(they(n))} doesn’t know you well enough yet.` : `There isn’t much left about ${them(n)} you don’t know.`); }

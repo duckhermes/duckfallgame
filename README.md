@@ -19,7 +19,8 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 
 ## Fixed rules
 
-- Every character is 18 or older. The generator, cheats, sliders and imports can't go below that. Children are only a line in an adult's profile.
+- Every character is 18 or older. The generator, cheats, sliders and imports can't go below that. Under-18s are only a line in a parent's profile and never join the cast, however much time passes.
+- Grown-up sons and daughters who live at home are ordinary adult residents. Relatives are never paired with each other (`isKin()` in `js/gen.js`).
 - Intimate scenes play only when `wants()` in `js/sim.js` says yes. Arousal never replaces attraction and trust, cheats don't skip the check, and a no lasts until the next day.
 - Rent is never traded for sex.
 - Personality is generated independently of nationality.

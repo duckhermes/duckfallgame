@@ -135,7 +135,7 @@ function advance(S, blocks = 1) {
     }
     for (const p of all) if (p.sus >= 100 && p.rel) discover(S, p, S.npcs[p.rel.id]);
     for (const n of all) if (n.g === 'f' && n.phone && n.noDay < S.day && !S.msgs.some(m => m.from === n.id && tick(S) - m.t < 12)) {
-      const at = pos[n.id], alone = n.apt && at.k === 'home' && !at.asleep && at.apt === n.apt && !withPartner(S, n);
+      const at = pos[n.id], alone = n.apt && at.k === 'home' && !at.asleep && at.apt === n.apt && !withPartner(S, n) && !familyIn(S, n);
       if (alone && wants(S, n, 'sex') && n.aro > 45 && Math.random() < 0.35) message(S, n, n.times ? 'I’m home, and I’m on my own. Come over?' : 'I can’t stop thinking about you. Come over tonight? You know what I mean by it.', 'sex');
       else if (alone && n.att > 35 && Math.random() < 0.08) message(S, n, 'Bored. Entertain me? Door’s open.', 'visit');
       else if (n.tr > 30 && Math.random() < 0.03) message(S, n, pick(['Saw something today that made me think of you. It was a very stupid hat.', 'You were right about that film, by the way.', 'Are you around this week? You’re easy company.']));
@@ -145,11 +145,13 @@ function advance(S, blocks = 1) {
 }
 const withPartner = (S, n) => { const p = partnerOf(S, n); if (!p) return false; const a = positions(S)[n.id], b = positions(S)[p.id]; return a.k === b.k && (a.k === 'home' ? a.apt === b.apt : a.k === 'place' && a.id === b.id); };
 
+const familyIn = (S, n) => { const p = positions(S), a = p[n.id]; return kinOf(n).some(k => { const b = p[k.id]; return a.k === 'home' && b.k === 'home' && a.apt === b.apt; }); };
+
 function newDay(S, out) {
   S.did = {}; const all = Object.values(S.npcs);
   for (const n of all) { n.loy += clamp(n.loyBase - n.loy, -0.5, 0.5); up(n, 'sus', -1.5); }
   for (const n of all) if (n.apt && n.rel && !n.affair && !n.times && n.loy < 42 && n.aro > 60 && Math.random() < 0.04) {
-    const l = all.filter(x => x.g !== n.g && x.id !== n.rel.id && !x.affair && x.apt && x.apt !== n.apt && !x.times && (!x.rel || x.loy < 55 || isOpen(x))), o = l.length ? weighted(l.map(x => [x, compatible(n, x) ** 3])) : null;
+    const l = all.filter(x => x.g !== n.g && !isKin(n, x) && x.id !== n.rel.id && !x.affair && x.apt && x.apt !== n.apt && !x.times && (!x.rel || x.loy < 55 || isOpen(x))), o = l.length ? weighted(l.map(x => [x, compatible(n, x) ** 3])) : null;
     if (o) { n.affair = o.id; o.affair = n.id; }
   }
   if (weekday(S) === 0) {
