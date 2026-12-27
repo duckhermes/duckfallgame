@@ -38,7 +38,7 @@ function startSex(S, n, opts = {}) {
     done: false,
     orgasms: { player: 0, partner: 0 },
   };
-  // ensure skills exist
+  // saves from before skills were generated with the character
   if (!n.skills) n.skills = rollSexSkills(n.lib);
   if (!S.player.skills) S.player.skills = rollSexSkills(55);
   return true;

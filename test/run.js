@@ -13,7 +13,7 @@ for (const country in G.COUNTRIES) for (const wealth in G.WEALTH) {
   const s = G.defaultSetup(); Object.assign(s, { country, wealth }); const S = G.newGame(s, 11), l = all(S);
   ok(S.apts.length === 50 && S.apts.every(a => a.you || a.res.length), 'apartments filled'); ok(l.filter(n => !n.apt).length === 50, 'fifty outsiders');
   ok(new Set(l.map(G.fullName)).size > l.length * 0.98, 'names mostly unique ' + country);
-  for (const n of l) { ok(n.age >= G.ADULT, 'age'); for (const k in G.BODY[n.g]) ok(n[k] >= G.BODY[n.g][k].min && n[k] <= G.BODY[n.g][k].max, k); ok(n.likes.length >= 2 && n.dislikes.length === 1); if (n.rel) ok(S.npcs[n.rel.id].rel.id === n.id && S.npcs[n.rel.id].g !== n.g, 'couple'); const ap = G.P[n.per]; if (ap.st === 'single') ok(!n.rel || n.rel.kind === 'dating', ap.id); }
+  for (const n of l) { ok(n.age >= G.ADULT, 'age'); ok(Object.keys(n.skills).length === 5 && Object.values(n.skills).every(v => v >= 5 && v <= 98), 'skills'); for (const k in G.BODY[n.g]) ok(n[k] >= G.BODY[n.g][k].min && n[k] <= G.BODY[n.g][k].max, k); ok(n.likes.length >= 2 && n.dislikes.length === 1); if (n.rel) ok(S.npcs[n.rel.id].rel.id === n.id && S.npcs[n.rel.id].g !== n.g, 'couple'); const ap = G.P[n.per]; if (ap.st === 'single') ok(!n.rel || n.rel.kind === 'dating', ap.id); }
   if (country === 'singapore') foreign[wealth] = l.filter(n => n.apt && n.foreign).length / l.filter(n => n.apt).length;
 }
 ok(foreign.rich > foreign.working, 'rich areas are more international');

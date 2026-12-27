@@ -155,7 +155,7 @@ function makePerson(ctx, g, o = {}) {
   n.loyBase = n.loy;
   for (const k in BODY[g]) n[k] = rollBody(g, k, s.body[g][k]);
   if (age >= 60) n.muscle = Math.round(n.muscle * 0.85);
-  Object.assign(n, rollPrefs(g));
+  Object.assign(n, rollPrefs(g)); n.skills = rollSexSkills(n.lib);
   ctx.npcs[n.id] = n; return n;
 }
 const link = (a, b, kind, open) => { a.rel = { id: b.id, kind, open: !!open }; b.rel = { id: a.id, kind, open: !!open }; };
@@ -231,7 +231,7 @@ function newGame(setup, seed) {
     const b = add(n.g === 'f' ? 'm' : 'f', { role: 'lover', age: n.age + int(-10, 6), stat: 'single' }); if (b) { b.host = n.id; n.affair = b.id; b.affair = n.id; lovers++; } }
   while (out.length < max) { const h = pick(res); const b = add(chance(setup.women / 100) ? 'f' : 'm', { role: 'friend', age: h.age + int(-5, 5), stat: 'single' }); b.host = h.id; }
 
-  const S = { v: 1, seed, setup, day: 1, block: 1, money: 0, owed: 0, npcs: ctx.npcs, apts, home: mine.no, player: { g: 'm', vibe: setup.player.manner, ...setup.player, age: Math.max(ADULT, setup.player.age) },
+  const S = { v: 1, seed, setup, day: 1, block: 1, money: 0, owed: 0, npcs: ctx.npcs, apts, home: mine.no, player: { g: 'm', vibe: setup.player.manner, ...setup.player, age: Math.max(ADULT, setup.player.age), skills: rollSexSkills(55) },
     loc: 'home', guest: null, msgs: [], news: [], text: [], talked: {}, did: {}, set: { numbers: false, cheats: false }, convo: null, scene: null };
   S.money = rentDue(S);
   return S;
