@@ -12,21 +12,33 @@ const ACTS = { lh: HAND, rh: HAND,
 const GAIN = { breasts: [2, 6, 'hands'], ass: [2, 4, 'hands'], rub: [1, 9, 'hands'], finger: [2, 12, 'hands'], hair: [1, 2], hold: [1, 2], stroke: [9, 2], kiss: [4, 5, 'oral'], neck: [2, 5, 'oral'], tits: [3, 8, 'oral'], oral: [3, 15, 'oral'], grind: [5, 4], thighs: [9, 6], vaginal: [13, 12, 'vaginal'], anal: [13, 8, 'anal'], blow: [14, 3] };
 
 // ---------- places and positions ----------
-const SURFACES = { room: ['bed', 'wall', 'chair', 'floor'], toilet: ['toilet', 'wall', 'floor'], lift: ['wall', 'floor'], laundry: ['machine', 'wall', 'floor'], gym: ['bench', 'mirror', 'floor'], garden: ['bench', 'tree', 'grass'], rooftop: ['deckchair', 'wall', 'floor'] };
+const SURFACES = { room: ['bed', 'sofa', 'wall', 'chair', 'counter', 'shower', 'floor'], lobby: ['sofa', 'wall', 'floor'], cafe: ['table', 'chair', 'wall'], bar: ['bartop', 'booth', 'wall'], toilet: ['toilet', 'wall', 'floor'], lift: ['wall', 'floor'], laundry: ['machine', 'wall', 'floor'], gym: ['bench', 'mirror', 'floor'], garden: ['bench', 'tree', 'grass'], rooftop: ['deckchair', 'wall', 'floor'] };
 const SURF = {
   bed: { kind: 'flat', name: 'Bed', at: 'on the bed' }, floor: { kind: 'flat', name: 'Floor', at: 'on the floor' }, grass: { kind: 'flat', name: 'Grass', at: 'on the grass' },
   wall: { kind: 'wall', name: 'Wall', at: 'against the wall' }, mirror: { kind: 'wall', name: 'Mirror', at: 'against the mirror' }, tree: { kind: 'wall', name: 'Tree', at: 'against the tree' },
   chair: { kind: 'seat', name: 'Chair', at: 'on the chair', the: 'the chair' }, toilet: { kind: 'seat', name: 'Toilet', at: 'on the toilet', the: 'the toilet' }, bench: { kind: 'seat', name: 'Bench', at: 'on the bench', the: 'the bench' },
-  deckchair: { kind: 'seat', name: 'Deckchair', at: 'on the deckchair', the: 'the deckchair' }, machine: { kind: 'seat', name: 'Washing machine', at: 'on the washing machine', the: 'the washing machine', no: ['lap', 'lapback', 'sitblow'] },
+  deckchair: { kind: 'seat', name: 'Deckchair', at: 'on the deckchair', the: 'the deckchair' }, machine: { kind: 'seat', name: 'Washing machine', at: 'on the washing machine', the: 'the washing machine', no: ['lap', 'lapback', 'lapside', 'sitblow', 'kneelup'] },
+  sofa: { kind: 'seat', name: 'Sofa', at: 'on the sofa', the: 'the arm of the sofa' }, booth: { kind: 'seat', name: 'Booth', at: 'in the booth', the: 'the back of the booth' }, shower: { kind: 'wall', name: 'Shower', at: 'against the shower wall' },
+  counter: { kind: 'seat', name: 'Kitchen counter', at: 'on the kitchen counter', the: 'the kitchen counter', no: ['lap', 'lapback', 'lapside', 'sitblow', 'kneelup'] }, table: { kind: 'seat', name: 'Table', at: 'on the table', the: 'the table', no: ['lap', 'lapback', 'lapside', 'sitblow', 'kneelup'] }, bartop: { kind: 'seat', name: 'Bar', at: 'on the bar', the: 'the bar', no: ['lap', 'lapback', 'lapside', 'sitblow', 'kneelup'] },
 };
 // role is the player's. no: what can't be reached. face: she can see and hold you. reach: her hands can get to your penis. down: your mouth is on her. up: hers is on you.
 const NOCOCK = 'grind thighs vaginal anal blow stroke', POS = {
   standing: { kind: 'wall', role: 'top', go: 'press her {at}', now: 'You have her {at}, face to face.', no: 'oral blow', face: 1, reach: 1 },
   behind: { kind: 'wall', role: 'top', go: 'turn her round {at}', now: 'She’s braced {at} with her back to you.', no: 'kiss tits oral blow', reach: 1 },
   lifted: { kind: 'wall', role: 'top', go: 'lift her up {at}', now: 'You’re holding her up {at}, her legs round your waist.', no: 'oral blow anal hair hold', face: 1, hands: ['ass'] },
+  leg: { kind: 'wall', role: 'top', go: 'hook her leg over your hip {at}', now: 'She’s {at} on one foot, her other leg hooked over your hip.', no: 'oral blow anal', face: 1, reach: 1 },
+  squatwall: { kind: 'wall', role: 'bottom', go: 'lean back {at} and let her back onto you', now: 'You’re leaning {at}, and she’s backed up against you, bent forward, doing the moving.', no: 'kiss neck tits oral blow', reach: 1 },
   knees: { kind: 'wall', role: 'top', go: 'have her kneel for you', now: 'She’s on her knees in front of you.', no: 'kiss neck tits oral grind thighs vaginal anal ass pussy', up: 1 },
   kneel: { kind: 'wall', role: 'bottom', go: 'kneel in front of her', now: 'You’re on your knees in front of her, her back {at}.', no: 'kiss neck tits hair ' + NOCOCK, down: 1 },
   mission: { kind: 'flat', role: 'top', go: 'move into missionary {at}', now: 'She’s on her back {at}, and you’re between her legs.', no: 'oral blow', face: 1 },
+  press: { kind: 'flat', role: 'top', go: 'fold her into a mating press {at}', now: 'She’s on her back {at}, knees folded up to her chest, with your weight on top of her.', no: 'oral blow tits', face: 1 },
+  ankles: { kind: 'flat', role: 'top', go: 'put her ankles on your shoulders {at}', now: 'She’s on her back {at}, her ankles on your shoulders.', no: 'kiss neck tits oral blow', reach: 1 },
+  sides: { kind: 'flat', role: 'top', go: 'lie face to face on your sides {at}', now: 'You’re face to face on your sides {at}, her leg thrown over yours.', no: 'oral blow anal', face: 1, reach: 1 },
+  low: { kind: 'flat', role: 'top', go: 'press her chest down and lift her hips {at}', now: 'Her chest is down {at} and her hips are high, and you’re kneeling behind her.', no: 'kiss neck tits oral blow hold' },
+  lotus: { kind: 'flat', role: 'bottom', go: 'sit up into the lotus {at}', now: 'You’re sitting cross-legged {at}, and she’s wrapped round you, arms and legs.', no: 'oral blow anal', face: 1 },
+  squat: { kind: 'flat', role: 'bottom', go: 'let her squat over you {at}', now: 'You’re on your back {at}, and she’s squatting over you, feet planted, hands on your chest.', no: 'kiss neck tits oral blow', face: 1, reach: 1 },
+  scissor: { kind: 'flat', role: 'bottom', go: 'let her scissor her legs through yours {at}', now: 'You’re lying {at} at angles, her legs scissored through yours.', no: 'kiss neck tits oral blow breasts hair', reach: 1 },
+  facesit: { kind: 'flat', role: 'bottom', go: 'have her sit on your face {at}', now: 'You’re on your back {at}, and she’s kneeling astride your face.', no: 'kiss neck tits hair ' + NOCOCK, down: 1 },
   prone: { kind: 'flat', role: 'top', go: 'move into prone bone {at}', now: 'She’s flat on her front {at}, and you’re stretched along her back.', no: 'kiss tits oral blow' },
   doggy: { kind: 'flat', role: 'top', go: 'move into doggy style {at}', now: 'She’s on her hands and knees {at}, and you’re behind her.', no: 'kiss neck tits oral blow hold' },
   spoon: { kind: 'flat', role: 'top', go: 'spoon her {at}', now: 'You’re on your sides {at}, her back against your chest.', no: 'kiss tits oral blow', reach: 1 },
@@ -38,6 +50,9 @@ const NOCOCK = 'grind thighs vaginal anal blow stroke', POS = {
   lap: { kind: 'seat', role: 'bottom', go: 'pull her into your lap {at}', now: 'You’re sitting {at}, and she’s in your lap, facing you.', no: 'oral blow', face: 1, reach: 1 },
   lapback: { kind: 'seat', role: 'bottom', go: 'pull her into your lap {at}, facing away', now: 'You’re sitting {at}, and she’s in your lap with her back against you.', no: 'kiss tits oral blow', reach: 1 },
   edge: { kind: 'seat', role: 'top', go: 'sit her {at} and stand between her legs', now: 'She’s sitting {at}, and you’re standing between her legs.', no: 'oral blow', face: 1, reach: 1 },
+  laidback: { kind: 'seat', role: 'top', go: 'lay her back {at}, legs up', now: 'She’s laid back {at} with her legs up against your chest, and you’re standing over her.', no: 'kiss neck tits oral blow', reach: 1 },
+  kneelup: { kind: 'seat', role: 'top', go: 'have her kneel up {at}, facing away', now: 'She’s kneeling up {at} with her back to you, holding on.', no: 'kiss tits oral blow' },
+  lapside: { kind: 'seat', role: 'bottom', go: 'pull her sideways into your lap {at}', now: 'You’re sitting {at}, and she’s sideways across your lap, one arm round your neck.', no: 'oral blow anal', face: 1 },
   bent: { kind: 'seat', role: 'top', go: 'bend her over {the}', now: 'She’s bent over {the}, and you’re behind her.', no: 'kiss neck tits oral blow hold' },
   sitblow: { kind: 'seat', role: 'top', go: 'sit {at} and have her kneel', now: 'You’re sitting {at}, and she’s kneeling between your knees.', no: 'kiss neck tits oral ass pussy grind thighs vaginal anal', up: 1 },
   serve: { kind: 'seat', role: 'bottom', go: 'sit her {at} and kneel for her', now: 'She’s sitting {at}, and you’re kneeling between her knees.', no: 'kiss neck tits hair ' + NOCOCK, down: 1 },
@@ -79,14 +94,22 @@ function rollSexSkills(lib) {
   const base = 35 + lib * 0.25 + bell() * 20, r = (b, w, lo, hi) => clamp(Math.round(b + bell() * w), lo, hi);
   return { oral: r(base, 18, 10, 95), hands: r(base, 15, 10, 95), vaginal: r(base, 20, 15, 98), anal: r(base * 0.7, 22, 5, 90), control: r(40 + lib * 0.15, 25, 15, 95) };
 }
-const boldHere = n => n.exhib >= 35 || n.aro >= 60;   // willing to risk somewhere they could be seen
+// Where she'd do it. dare (exhibitionism, and how worked up she is) has to reach how exposed the place is: base, plus everyone who'd see.
+const EXPOSED = { toilet: 22, lift: 30, laundry: 32, rooftop: 32, gym: 36, garden: 38, lobby: 46, bar: 46, cafe: 50 };
+const spotOf = S => { const c = S.convo; return !c ? '' : c.where === 'lift' || c.where === 'toilet' ? c.where : c.where === 'place' && SURFACES[S.loc] ? S.loc : ''; };
+const onlookers = (S, n) => S.convo && S.convo.where === 'place' ? whoAt(S, S.loc).filter(o => o.id !== n.id) : [];
+const dare = n => n.exhib * 0.6 + n.aro * 0.4;
+function exposure(S, n, spot = spotOf(S)) { const l = spot === S.loc ? onlookers(S, n) : []; return l.some(o => isKin(o, n) || (n.rel && o.id === n.rel.id && !isOpen(n))) ? 999 : EXPOSED[spot] + Math.min(36, l.length * 7); }   // never in front of family, or a partner who doesn't know
+const willing = (S, n, spot = spotOf(S)) => !!spot && dare(n) >= exposure(S, n, spot);
+const elsewhere = (S, n) => S.convo.where === 'place' && TOILETS.includes(S.loc) && willing(S, n, 'toilet') ? 'toilet' : S.convo.where === 'place' && willing(S, n, 'lift') ? 'lift' : 'home';
 function startSex(S, n, opts = {}) {
-  if (!n || !wants(S, n, 'sex')) return false; const priv = isPrivate(S, n), spot = priv ? '' : nook(S, n); if (!priv && !(spot && boldHere(n))) return false;
+  if (!n || !wants(S, n, 'sex')) return false; const priv = isPrivate(S, n), spot = priv ? '' : spotOf(S); if (!priv && !willing(S, n)) return false;
   if (!n.skills) n.skills = rollSexSkills(n.lib); if (!S.player.skills) S.player.skills = rollSexSkills(55);   // saves from before skills
   const place = priv ? 'room' : spot;
   S.sex = { id: n.id, turn: 0, playerAro: opts.fromKiss ? 25 : 10, partnerAro: opts.fromKiss ? 20 + n.aro * 0.3 : 15, place, spot, pos: 'standing', surf: SURFACES[place].find(s => SURF[s].kind === 'wall'),
-    wear: outfitFor(S, n), you: playerWear(S), act: { lh: 'none', rh: 'none', mouth: 'kiss', cock: 'none' }, held: '', holder: '', condom: null, no: [], used: [], touched: false, done: false, orgasms: { player: 0, partner: 0 }, text: [] };
-  S.sex.text = [`${posNow(S.sex)} She’s wearing ${wearText(S.sex.wear)}.`]; return true;
+    wear: outfitFor(S, n), you: playerWear(S), act: { lh: 'none', rh: 'none', mouth: 'kiss', cock: 'none' }, held: '', holder: '', condom: null, no: [], used: [], touched: false, done: false, orgasms: { player: 0, partner: 0 }, text: [], plea: null, crowd: spot === S.loc ? onlookers(S, n).map(o => o.id) : [] };
+  S.sex.seen = S.sex.crowd.length > 0;
+  S.sex.text = [`${posNow(S.sex)} She’s wearing ${wearText(S.sex.wear)}.`]; if (spot && spot !== 'toilet') S.sex.text.unshift(pick(PLACE_TALK[P[n.per].vibe].yes)); return true;
 }
 const cockOut = x => !on(x.you.bottom);
 const isIn = x => x.act.cock === 'vaginal' || x.act.cock === 'anal';
@@ -98,7 +121,7 @@ function actLock(S, part, act) {
   const x = S.sex, pos = POS[x.pos], w = x.wear, hand = part === 'lh' || part === 'rh', a = ACTS[part] && ACTS[part][act]; if (!a) return null; const need = a[1], g = coverG(w), no = pos.no.split(' ');
   if (hand && x.held === part) return act === 'hold' || act === 'free' ? '' : null; if (act === 'free') return null;
   if (hand && pos.hands) return pos.hands.includes(act) ? '' : null; if (act === 'none') return ''; if (no.includes(need)) return null;
-  if (hand && ['pussy', 'hair', 'hold', 'stroke'].includes(need) && (HAND[x.act[OTHER[part]]] || [])[1] === need) return 'Your other hand is busy with that';
+  if (hand && ['pussy', 'hair', 'hold', 'stroke'].includes(need) && ((HAND[x.act[OTHER[part]]] || [])[1] === need || (need === 'hold' && x.held))) return 'Your other hand is busy with that';
   const mine = `Not with your ${x.you.bottom.s} done up`, hersOn = i => `Not with her ${i.s} on`;
   if (act === 'finger' && x.act.cock === 'vaginal') return 'Not while you’re inside her';
   if (act === 'finger' || act === 'oral') return g.lvl ? hersOn(g.item) : '';
@@ -179,11 +202,11 @@ function gain(S, n, x, act, g) {
   if (act === 'stroke' && n.voy >= KINKY) n.knowVoy = true; if (skill && !x.used.includes(skill)) x.used.push(skill); if (!['kiss', 'neck', 'hold', 'hair', 'grind'].includes(act)) x.touched = true;
 }
 function yourTurn(S, n, x, g, skip) {
-  const out = []; let first = true; const who = () => { const w = first ? `${nm(n)}’s` : 'her'; first = false; return w; }, a = x.act, l = a.lh, r = a.rh;
-  if (l === r && ['breasts', 'ass'].includes(l) && !skip) { const [, many, obj] = touchText(S, n, x, l, who()); out.push(`Both your hands ${many} ${obj}${reaction(n, x, l)}.`); gain(S, n, x, l, g); gain(S, n, x, l, g); }
-  else for (const h of ['lh', 'rh']) if (h !== skip && a[h] !== 'none' && a[h] !== 'free' && x.held !== h) { const [one, , obj] = touchText(S, n, x, a[h], who()); out.push(`Your ${SIDE[h]} hand ${one} ${obj}${reaction(n, x, a[h])}.`); gain(S, n, x, a[h], g); }
-  if (a.mouth !== 'none') { out.push(`${mouthText(S, n, x, a.mouth, who())}${reaction(n, x, a.mouth)}.`); gain(S, n, x, a.mouth, g); }
-  if (a.cock !== 'none') { out.push(`${cockText(S, n, x, a.cock, who())}${reaction(n, x, a.cock)}.`); gain(S, n, x, a.cock, g); }
+  const out = [], most = sexTier(S) + 1; let first = true, said = 0; const rx = act => said++ < most ? reaction(n, x, act) : ''; const who = () => { const w = first ? `${nm(n)}’s` : 'her'; first = false; return w; }, a = x.act, l = a.lh, r = a.rh;
+  if (l === r && ['breasts', 'ass'].includes(l) && !skip) { const [, many, obj] = touchText(S, n, x, l, who()); out.push(`Both your hands ${many} ${obj}${rx(l)}.`); gain(S, n, x, l, g); gain(S, n, x, l, g); }
+  else for (const h of ['lh', 'rh']) if (h !== skip && a[h] !== 'none' && a[h] !== 'free' && x.held !== h) { const [one, , obj] = touchText(S, n, x, a[h], who()); out.push(`Your ${SIDE[h]} hand ${one} ${obj}${rx(a[h])}.`); gain(S, n, x, a[h], g); }
+  if (a.mouth !== 'none') { out.push(`${mouthText(S, n, x, a.mouth, who())}${rx(a.mouth)}.`); gain(S, n, x, a.mouth, g); }
+  if (a.cock !== 'none') { out.push(`${cockText(S, n, x, a.cock, who())}${rx(a.cock)}.`); gain(S, n, x, a.cock, g); }
   x.inside = isIn(x) ? a.cock : ''; return out;
 }
 
@@ -201,11 +224,11 @@ function herTurn(S, n, x, g, fresh, self) {
     else { taken.push(x.holder); if (!fresh) out.push(`Her ${SIDE[x.holder]} hand still has your ${SIDE[x.held]} one, fingers locked${pos.role === 'top' ? '' : ', pressed down beside you'}.`); }
   } else if (yours.includes('hold')) taken.push('lh');
   const used = []; for (const h of ['rh', 'lh']) if (!taken.includes(h)) {
-    const o = [['rest', 1.5]], add = (k, v) => { if (!used.includes(k)) o.push([k, v]); }, me = `Her ${SIDE[h]} hand`, touched = yours.findIndex(y => ['breasts', 'ass', 'rub'].includes(y));
+    const o = [['rest', Math.max(0.2, 1.9 - st * 0.7 - n.dom / 110)]], add = (k, v) => { if (!used.includes(k)) o.push([k, v]); }, me = `Her ${SIDE[h]} hand`, touched = yours.findIndex(y => ['breasts', 'ass', 'rub'].includes(y));
     if (pos.up) { add('thigh', 2); if (a.cock === 'blow') add('base', 2.5); } else if (pos.down) { add('yourhair', 3); add('grip', 1); } else if (pos.face) { add('back', 1.5); add('yourhair', 1); } else add('grip', 2);
     if (pos.reach && !isIn(x) && !yours.includes('stroke')) add('cock', 1 + st * 1.5); if (touched >= 0 && !pos.up) add('guide', 0.6 + n.dom / 60);
     if (coverG(w).lvl < 2 && (self ? true : !(yours.some(y => ['rub', 'finger'].includes(y)) || a.mouth === 'oral'))) add('self', self ? 50 : 0.3 + n.exhib / 50 + (isIn(x) && !pos.face ? 1 : 0));
-    if (yourNext(x) && !pos.down) add('undress', 1.6); if (herNext(x) && x.turn > 1 && !pos.hands) add('strip', 0.4 + n.exhib / 60);
+    if (yourNext(x) && !pos.down) add('undress', 1.4 + st); if (herNext(x) && x.turn > 1 && !pos.hands) add('strip', 0.4 + n.exhib / 60);
     const k = weighted(o); used.push(k); if (k === 'rest') continue;
     if (k === 'strip') { out.push(strip(S, n, x, herNext(x), true)); continue; }
     if (k === 'undress') { const i = x.you[yourNext(x)]; out.push(yourNext(x) === 'top' ? `${me} works your ${i.s} up and off.` : `${me} undoes your ${i.s}, pushes them down, and frees your cock.`); i.on = false; g.p += 3; continue; }
@@ -221,8 +244,22 @@ function herTurn(S, n, x, g, fresh, self) {
   return out;
 }
 function herMove(S, n, x) {   // someone who likes to lead sometimes rearranges you
-  if (n.dom < 55 || x.turn < 3 || isIn(x) && POS[x.pos].role === 'bottom' || Math.random() > 0.14) return ''; const o = sexMoves(S).filter(m => m.kind === 'pos').map(m => m.arg.split('.')).filter(([k]) => POS[k].role === 'bottom' && (!POS[k].up || cockOut(x))); if (!o.length) return '';
+  const st = stageOf(x.partnerAro); if (n.dom < 60 - st * 10 || x.turn < 3 || isIn(x) && POS[x.pos].role === 'bottom' || Math.random() > 0.05 + st * 0.05 + n.dom / 1200) return ''; const o = sexMoves(S).filter(m => m.kind === 'pos').map(m => m.arg.split('.')).filter(([k]) => POS[k].role === 'bottom' && (!POS[k].up || cockOut(x))); if (!o.length) return '';
   if (leads(S, n)) return 'She tries to turn you over. You hold her where she is, and she grins about it.'; const [k, s] = pick(o); setPos(S, k, s); return `She’s had enough of being led, and moves you both. ${posNow(x)}`;
+}
+// She says, or shows, what she wants next. The player can go along with it or not; x.plea lasts one turn.
+function herPlea(S, n, x) {
+  const st = stageOf(x.partnerAro); if (Math.random() > 0.06 + st * 0.11 + n.dom / 800 + (n.lib - 50) / 500) return ''; const o = [], idle = ['lh', 'rh'].filter(h => x.held !== h).sort((a, b) => (x.act[a] !== 'none') - (x.act[b] !== 'none'))[0], doing = Object.values(x.act);
+  for (const [part, act, from, w] of [['mouth', 'neck', 0, 1], [idle, 'breasts', 0, 1], ['mouth', 'tits', 1, 1.5], [idle, 'finger', 1, 2], ['mouth', 'oral', 1, 2], ['cock', 'vaginal', 1, 1 + st * 2]]) if (part && st >= from && !doing.includes(act) && actLock(S, part, act) === '') o.push([{ kind: 'act', part, act, key: act, label: ACTS[part][act][0] }, w]);
+  if (x.condom === null && st && cockOut(x)) o.push([{ kind: 'condom', arg: 'ask', key: 'condom', label: 'Talk about a condom' }, 3]);
+  if (st && x.turn > 2) { const role = n.dom >= 55 ? 'bottom' : 'top', l = sexMoves(S).filter(m => m.kind === 'pos' && POS[m.arg.split('.')[0]].role === role && !POS[m.arg.split('.')[0]].up); if (l.length) { const near = l.filter(m => m.arg.endsWith('.' + x.surf)), m = pick(near.length ? near : l); o.push([{ kind: 'pos', arg: m.arg, key: role, label: m.label }, 1.5]); } }
+  const news = o.filter(i => i[0].key !== x.lastPlea); if (!news.length) return ''; x.plea = weighted(news); x.lastPlea = x.plea.key; const hush = x.act.cock === 'blow' || x.act.mouth === 'kiss'; return PLEA[x.plea.key][!hush && speaks(n) ? 0 : 1];
+}
+const pleaOpen = S => { const x = S.sex, q = x && !x.done && x.plea; return !!q && (q.kind === 'act' ? actLock(S, q.part, q.act) === '' : sexMoves(S).some(m => m.kind === q.kind && m.arg === q.arg && !m.lock)); };   // you may have changed something since she asked
+function crowdTurn(S, n, x) {   // people nearby notice, and it does something to her
+  if (Math.random() < 0.03 && ['cafe', 'bar', 'lobby'].includes(x.spot)) { x.done = x.caught = true; return 'A hand comes down on your shoulder. “Not in here,” says whoever’s in charge, looking hard at a spot above your heads. “Out. Both of you.”'; }
+  if (!x.crowd.length || Math.random() > 0.55) return ''; const w = S.npcs[pick(x.crowd)], k = w.voy >= KINKY ? 'watch' : Math.random() < 0.45 ? 'leave' : 'stay'; if (k === 'watch') w.knowVoy = true; if (k === 'leave') x.crowd = x.crowd.filter(i => i !== w.id);
+  x.partnerAro = Math.min(99, x.partnerAro + n.exhib / 25); if (n.exhib >= KINKY) n.knowExhib = true; return pick(ONLOOKER[k])(w) + (k !== 'leave' && Math.random() < 0.6 ? ' ' + pick(PLACE_TALK[P[n.per].vibe].seen) : '');
 }
 function sexReact(n, x) {   // a personal touch to end on, wordless if her mouth is busy
   const said = { party: ['“Fuck, yes—”', '“Don’t you dare stop.”'], freespirit: ['“Mmm, like that.”', '“Harder is fine.”'], neglected: ['“Please…”', 'A quiet, desperate sound.'], devout: ['She bites her own lip hard.', '“Don’t stop,” she says, very quietly.'], shark: ['“Good.”', '“More.”'], artist: ['She goes quiet except for her breathing.', 'A soft, surprised sound.'] }[n.per] || ['Her breath hitches.', 'She pulls you closer.'];
@@ -236,8 +273,13 @@ function condomTalk(S, n, x, ask) {
   return 'You tell her you’d rather not use one. She thinks about it, then nods. “Okay. Just this once.”';
 }
 function sexTurn(S, kind = 'go', arg = '') {
+  if (kind === 'plea') {
+    if (!pleaOpen(S)) return false; const x = S.sex, q = x.plea; if (q.kind === 'act') sexPick(S, q.part, q.act); x.partnerAro = Math.min(99, x.partnerAro + 4);
+    return q.kind === 'act' ? sexTurn(S) : sexTurn(S, q.kind, q.arg);
+  }
   const x = S.sex; if (!x || x.done || (kind !== 'go' && !sexMoves(S).some(m => m.kind === kind && m.arg === arg && !m.lock))) return false;
-  const n = S.npcs[x.id], g = { p: 0, n: 0 }, you = [], her = [], end = []; let skip = '', fresh = false, act = true, where = '';
+  const n = S.npcs[x.id], g = { p: 0, n: 0 }, you = [], her = [], end = []; let around = '', skip = '', fresh = false, act = true, where = '';
+  x.plea = null;
   if (kind === 'condom') { x.text = [condomTalk(S, n, x, arg === 'ask')]; return true; }
   x.turn++;
   if (kind === 'pos') {
@@ -260,12 +302,15 @@ function sexTurn(S, kind = 'go', arg = '') {
   }
   if (act && kind !== 'cum') { you.push(...yourTurn(S, n, x, g, skip)); if (!you.length) you.push('You hold still for a moment, and just look at her.'); }
   if (kind !== 'cum') { const m = kind === 'go' ? herMove(S, n, x) : ''; if (m) her.push(m); else her.push(...herTurn(S, n, x, g, fresh, arg === 'self')); }
-  if (kind !== 'hold') x.playerAro += g.p * 0.45; x.partnerAro += g.n * 0.45; x.playerAro = clamp(x.playerAro, 0, 100); x.partnerAro = clamp(x.partnerAro, 0, 100);
-  if (x.partnerAro >= 100) { x.orgasms.partner++; x.partnerAro = 60; end.push(speaks(n) && x.act.cock !== 'blow' ? pick([`“Oh God, don’t stop—” ${nm(n)} comes hard, shaking against you.`, `“Yes, there, there—” Her whole body locks, and then lets go.`]) : pick([`${nm(n)} comes without a word, every muscle tight, then loose.`, `Her back bows, her mouth opens, and she comes in long, shaking waves.`]) + (isIn(x) ? ' You feel it all the way along you.' : '')); }
-  else if (x.playerAro < 100 && kind !== 'pos' && Math.random() < 0.6) end.push(sexReact(n, x));
+  if (kind !== 'hold') x.playerAro += g.p * 0.45; x.partnerAro += g.n * 0.45 * (0.85 + (S.player.sex ?? 20) / 250); x.playerAro = clamp(x.playerAro, 0, 100); x.partnerAro = clamp(x.partnerAro, 0, 100);
+  const joy = act && kind !== 'cum' && x.partnerAro < 100 ? enjoy(S, n, x) : '';
+  if (x.partnerAro >= 100) { x.orgasms.partner++; x.partnerAro = 60; end.push(speaks(n) && x.act.cock !== 'blow' ? pick([`“Oh God, don’t stop—” ${nm(n)} comes hard, shaking against you.`, `“Yes, there, there—” Her whole body locks, and then lets go.`]) : pick([`${nm(n)} comes without a word, every muscle tight, then loose.`, `Her back bows, her mouth opens, and she comes in long, shaking waves.`]) + (isIn(x) ? ' You feel it all the way along you.' : '') + (sexTier(S) ? ' ' + pick(AFTERSHOCK) : '')); }
+  else if (x.playerAro < 100 && kind !== 'pos' && Math.random() < (sexTier(S) > 1 ? 0.25 : 0.5)) end.push(sexReact(n, x));
   if (x.playerAro >= 100) end.push(finish(S, n, x, where));
-  if (x.spot && !x.done && !S.convo.watched && Math.random() < NOOKS[x.spot][1] * 0.35) { end.push(walkIn(S, n, x.spot)); if (S.convo.watched) x.partnerAro = Math.min(99, x.partnerAro + 10); if (S.convo.caught) x.done = x.caught = true; }
-  x.text = [you.join(' '), her.join(' '), end.join(' ')].filter(Boolean); return true;
+  if (!x.done && x.playerAro < 100 && kind !== 'cum') { const t = herPlea(S, n, x); if (t) end.push(t); }
+  if (x.spot && x.seen && !x.done) { const t = crowdTurn(S, n, x); if (t) around = t; if (x.caught) x.plea = null; }
+  else if (x.spot && !x.done && !S.convo.watched && Math.random() < (NOOKS[x.spot] || [0, 0.2])[1] * 0.35) { end.push(walkIn(S, n, x.spot)); if (S.convo.watched) x.partnerAro = Math.min(99, x.partnerAro + 10); if (S.convo.caught) x.done = x.caught = true; }
+  x.text = [you.join(' '), joy, her.join(' '), end.join(' '), around].filter(Boolean); return true;
 }
 function finish(S, n, x, where) {
   x.done = true; x.touched = true; x.orgasms.player = 1; const c = cockWord(S), b = coverB(x.wear), g = coverG(x.wear), pos = POS[x.pos]; where = where || (isIn(x) ? 'inside' : x.act.cock === 'blow' ? 'mouth' : 'on');
@@ -277,10 +322,11 @@ function finish(S, n, x, where) {
 
 // Leave the session: on to the "after" scene, or back to the conversation if it never got past kissing.
 function endSex(S) {
-  const x = S.sex, n = S.npcs[x.id]; S.sex = null; S.convo.offer = S.convo.near = false;
+  const x = S.sex, n = S.npcs[x.id]; S.sex = null; S.convo.offer = S.convo.near = false; const p = partnerOf(S, n);
+  if (x.seen && (x.touched || x.done)) { news(S, `You and ${nm(n)} were seen at it ${x.spot === 'rooftop' ? 'on' : 'in'} the ${PLACES[x.spot].name.toLowerCase()}, in front of everyone. Nobody is talking about anything else.`); if (p && !isOpen(n)) up(p, 'sus', 40); }
   if (x.caught) { S.convo.lines = [`You both scramble for your clothes. ${nm(n)} is dressed first.`]; S.convo.beats = 0; return; }
   if (!x.touched && !x.done) { S.convo.lines = [`You slow down, and stop there. ${nm(n)} rests her head on your shoulder for a while.`]; return; }
   for (const k of x.used) S.player.skills[k] = Math.min(95, S.player.skills[k] + 1);
-  if (x.orgasms.partner) charm(S, n, 3);
-  S.scene = { id: n.id, pages: x.spot ? [`${n.first} puts her clothes straight, checks yours, and picks a bit of fluff off your shoulder. Then she kisses you once more and slips out first, so nobody sees you leave together.`] : fillScene(chooseScene(LIB, S, n, 'after'), S, n), i: 0, then: 'sex' };
+  if (x.orgasms.partner) charm(S, n, 3); const was = S.player.sex ?? 20, now = Math.min(100, was + Math.max(1, Math.round((3 + x.orgasms.partner * 2) * (1 - was / 130)))); S.player.sex = now;
+  S.scene = { id: n.id, pages: x.spot ? [`${n.first} puts her clothes straight, checks yours, and picks a bit of fluff off your shoulder. Then she kisses you once more and slips out first, so nobody sees you leave together.`] : fillScene(chooseScene(LIB, S, n, 'after'), S, n), i: 0, then: 'sex', note: now > was ? `Your sex skill is now ${now}.` : '' };
 }

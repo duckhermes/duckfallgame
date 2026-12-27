@@ -63,3 +63,4 @@ h2 .nm{color:inherit;text-decoration-color:var(--lit)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px}.part small{color:var(--soft)}.part.open{background:#4b2f3e}.pick{padding:4px 0 10px}.pick button{min-height:44px;font-size:15px;padding:8px 10px;background:#4b2f3e}.pick .on{background:var(--lit);color:var(--dark)}
 .go{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));padding:10px 0;background:var(--bg);z-index:1}.go button{width:100%}.shut{margin-top:10px}.rows+details{margin-top:8px}
 .end button{flex:none;white-space:nowrap}
+.acts.plea{margin:0 0 12px}
