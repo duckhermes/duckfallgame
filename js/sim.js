@@ -32,7 +32,7 @@ function baseSpot(S, n) {
   return HOME;
 }
 function positions(S) {
-  const key = [S.seed, tick(S), S.guest].join(); if (_pos && key === _key) return _pos;
+  const key = [S.seed, tick(S), S.guest, S.out && S.out.id, S.out && S.out.to].join(); if (_pos && key === _key) return _pos;
   const all = Object.values(S.npcs), pos = {}, away = id => !pos[id] || pos[id].k !== 'home';
   for (const n of all) if (n.apt) pos[n.id] = baseSpot(S, n);
   const visiting = (n, host, p) => { const at = pos[host.id]; return at && at.k === 'home' && !at.asleep && hash(S.seed, n.id, tick(S), 'v') < p; };
@@ -49,6 +49,7 @@ function positions(S) {
       else if (r > 0.93 && b >= 3) pos[n.id] = { k: 'place', id: 'bar' };
     }
   }
+  if (S.out) pos[S.out.id] = S.out.to === 'hers' ? { k: 'home', apt: S.npcs[S.out.id].apt } : { k: 'place', id: S.out.to };   // somewhere you've gone together
   if (S.guest) pos[S.guest] = { k: 'home', apt: S.home, visit: 'you' };
   _pos = pos; _key = key; return pos;
 }
@@ -90,6 +91,7 @@ const HINT = {
   aro: ['Her mind is on other things.', 'There’s a little colour in her cheeks.', 'She’s restless, and standing closer.', 'She’s flushed, and finding excuses to touch your arm.', 'She’s barely hiding how much she wants company.'],
   sus: ['Suspects nothing.', 'Has asked an odd question or two.', 'Is paying closer attention.', 'Is watching the clock, and you.', 'Is one clue away from knowing.'],
 };
+const SHY = ['She’s at ease.', 'She’s glancing about a little.', 'She’s flushed, and checking who might see.', 'She’s squirming, and running out of nerve.', 'She’s about to lose her nerve.'];
 const swap = s => s.replace(/\bShe\b/g, 'He').replace(/\bshe\b/g, 'he').replace(/\bHer\b/g, 'His').replace(/\bher (?=eyes|mind|cheeks|heart)/g, 'his ').replace(/\bmentions him\b/g, 'mentions her');
 const hint = (n, k) => { const t = step(n[k], HINT[k]); return n.g === 'm' ? swap(t) : t; };
 
@@ -132,7 +134,7 @@ function discover(S, p, n) {   // p finds out that n, their partner, has someone
 function advance(S, blocks = 1) {
   const out = [];
   for (; blocks > 0; blocks--) {
-    S.guest = null; S.block++; if (S.block > 5) { S.block = 0; S.day++; newDay(S, out); } dirty();
+    S.guest = S.out = null; S.block++; if (S.block > 5) { S.block = 0; S.day++; newDay(S, out); } dirty();
     const pos = positions(S), all = Object.values(S.npcs);
     for (const n of all) up(n, 'aro', 0.4 + n.lib / 40);
     for (const n of all) if (n.g === 'f') {

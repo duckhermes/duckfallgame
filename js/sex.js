@@ -103,7 +103,11 @@ const onlookers = (S, n) => S.convo && S.convo.where === 'place' ? whoAt(S, S.lo
 const dare = n => n.exhib * 0.6 + n.aro * 0.4 + (anytime(n) ? 20 : 0);
 function exposure(S, n, spot = spotOf(S)) { const l = spot === S.loc ? onlookers(S, n) : []; return l.some(o => isKin(o, n) || (n.rel && o.id === n.rel.id && !isOpen(n))) ? 999 : EXPOSED[spot] + Math.min(36, l.length * 7); }   // never in front of family, or a partner who doesn't know
 const willing = (S, n, spot = spotOf(S)) => !!spot && dare(n) >= exposure(S, n, spot);
-const elsewhere = (S, n) => S.convo.where === 'place' && TOILETS.includes(S.loc) && willing(S, n, 'toilet') ? 'toilet' : S.convo.where === 'place' && willing(S, n, 'lift') ? 'lift' : 'home';
+const herPlaceFree = (S, n) => !!n.apt && S.loc !== 'apt:' + n.apt && whoHome(S, n.apt).every(o => o.id === n.id);
+const emptyNooks = S => Object.keys(NOOKS).filter(k => PLACES[k] && !(S.convo.where === 'place' && k === S.loc) && PLACES[k].open.includes(S.block) && NOOKS[k][0].includes(S.block) && !whoAt(S, k).length);
+function elsewhere(S, n) {   // where she'd rather go: somewhere tucked away that she'd dare, or failing that behind a front door
+  const at = S.convo.where, l = at === 'place' ? ['lift', ...(TOILETS.includes(S.loc) ? ['toilet', 'toilet'] : [])] : [], o = [...l, ...(at === 'place' || at === 'lift' ? emptyNooks(S) : [])].filter(k => willing(S, n, k)); return o.length ? pick(o) : herPlaceFree(S, n) && Math.random() < 0.5 ? 'hers' : 'home';
+}
 function startSex(S, n, opts = {}) {
   if (!n || !wants(S, n, 'sex')) return false; const priv = isPrivate(S, n), spot = priv ? '' : spotOf(S); if (!priv && !willing(S, n)) return false;
   if (!n.skills) n.skills = rollSexSkills(n.lib); if (!S.player.skills) S.player.skills = rollSexSkills(55);   // saves from before skills

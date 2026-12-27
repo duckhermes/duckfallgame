@@ -77,7 +77,7 @@ Fighting back is a contest over who leads, first to two rounds, using strength, 
 
 ## Groping
 
-“Grope her” is in the Romance tab and works anywhere, without moving closer first. You choose her ass, her breasts, between her legs or a spanking, and the text follows what she's wearing. `grope()` in `js/play.js` settles it in this order:
+“Grope her” is in the Romance tab and works anywhere she'd dare, without moving closer first. You choose her ass, her breasts, between her legs or a spanking, and the text follows what she's wearing. `grope()` in `js/play.js` settles it in this order:
 
 1. If she doesn't want it, she stops your hand. If she likes you, she's only not in the mood today. If she doesn't, it costs trust and she's done with you until tomorrow.
 2. If the place is too public for her, she says so and nothing is lost. It takes less nerve than sex would (`gropeHere()`).
@@ -85,9 +85,18 @@ Fighting back is a contest over who leads, first to two rounds, using strength, 
 
 Other people nearby may notice. A gossip puts it on the building news and raises her partner's suspicion. Each woman has her own reactions (`GROPE` in `js/heat.js`).
 
+**It goes on for as long as she can take it.** The first touch uses up one choice, and the rest are free. Each one goes further than the last, and `landed()` raises her arousal and, where she could be seen, her embarrassment (`blush()`). It rises faster if she's shy, conservative, not very worked up yet, or in a busy place. Exhibitionists don't feel it. It ends in one of two ways, in her own words (`LIMIT` in `js/heat.js`):
+
+- **Too turned on** (95 arousal, after at least five touches): she asks for sex, there if she'd dare or somewhere else if not.
+- **Too embarrassed:** she stops, but it isn't a no. From 80 arousal (`KEEN`) she heads somewhere more private, and you can follow her or let her go. Below that she just stops. You can't carry on in that spot, but you can take her somewhere else.
+
 **Pressing up against her** (`pressOn()`) is for tight spots: the lift, a toilet, or anywhere once she's close. Each woman answers in her own way (`PRESS` in `js/heat.js`). The conservative ones say nothing. If one likes you and is at 65 arousal or more, she stays where she is and leans back (`hushed()`), even if she'd turn down a grope. The freer ones grind back. Anyone who doesn't want it slaps you, trusts you less, and is done with you until tomorrow.
 
 **Exhibitionists are more open to advances.** `openness()` in `js/sim.js` combines exhibitionism, personality (`EASY` in `js/people.js`), libido and how loyal she is to a partner. It lowers what she needs to feel before a kiss, a grope or sex. From `ANYTIME` up she says yes to any advance, even from a stranger. That's about one woman in ten, mostly free spirits, performers, party girls and divorcées. She still picks somewhere she'd dare, and she doesn't start things with somebody she doesn't like.
+
+## Going somewhere together
+
+“Go somewhere with her” offers your place, hers if nobody else is in, the lift, the toilets, or any open place in the building, with who's there now (`invites()` in `js/play.js`). `joins()` decides whether she comes: a public place takes a little trust, a quiet one more, and a front door more again, unless she's already in the mood. `moveTo()` takes you both there, and she stays until time moves on or you leave.
 
 ## Kinks
 

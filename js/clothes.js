@@ -17,7 +17,7 @@ const garment = s => { const [n, short, f] = s.split('|'); return { n, s: short,
 const showy = i => i.thin + i.low + i.short + i.tight;
 
 function outfitFor(S, n) {   // the same all day in the same kind of place; exhibitionists pick the more revealing things
-  const c = S.convo, at = c && c.where, b = S.block, kind = (at === 'place' || at === 'toilet') && S.loc === 'gym' ? 'gym' : at === 'apt' ? (b === 0 || b === 5 ? 'night' : 'home') : STYLE[n.per] || 'casual', W = WARDROBE[kind];
+  const c = S.convo, { at, loc } = c && c.from || { at: c && c.where, loc: S.loc }, b = S.block, kind = (at === 'place' || at === 'toilet') && loc === 'gym' ? 'gym' : at === 'apt' ? (b === 0 || b === 5 ? 'night' : 'home') : STYLE[n.per] || 'casual', W = WARDROBE[kind];
   const h = k => hash(S.seed, n.id, S.day, kind, k), choose = (l, k) => { const all = l.map(garment), bold = all.filter(i => showy(i) > 0), plain = all.filter(i => !showy(i)), use = h(k + 'bold') < 0.2 + n.exhib / 140 ? bold : plain, from = use.length ? use : all; return from[Math.floor(h(k) * from.length)]; };
   const dress = W.dress.length && h('dress') < 0.35, w = { top: choose(dress ? W.dress : W.top, 'top'), bottom: dress ? null : choose(W.bottom, 'bottom'), bra: null, under: null };
   if (h('nobra') > 0.08 + n.exhib / 220 + (kind === 'night' ? 0.6 : kind === 'home' ? 0.25 : 0)) w.bra = kind === 'gym' || kind === 'sporty' ? garment('a sports bra|sports bra|') : choose(BRAS, 'bra');
