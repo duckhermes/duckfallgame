@@ -85,7 +85,7 @@ function vHere() {
 const menu = (id, html) => { const l = html.split(/(?=<button class="row1)/), shut = l.filter(r => /^<button class="row1[^>]*disabled>/.test(r)), open = l.filter(r => !shut.includes(r)); return `<div class="rows">${open.join('')}</div>${shut.length ? fold('no-' + id, `Not available yet (${shut.length})`, `<div class="rows">${shut.join('')}</div>`) : ''}`; };
 function vSex() {
   const x = S.sex, n = S.npcs[x.id], o = sexMoves(S), of = t => o.filter(m => m.tab === t), rows = l => l.map(m => row('sex', m.label, m.kind + ':' + m.arg, m.hint, { lock: m.lock })).join('');
-  const story = `<h2>${nameBtn(n.id, true)}</h2><div class="story">${paras(x.text)}</div><div class="duo">${bar('Her arousal', x.partnerAro)}${bar('Your arousal', x.playerAro)}</div>${x.orgasms.partner ? `<p class="fine">She’s come ${x.orgasms.partner === 1 ? 'once' : x.orgasms.partner === 2 ? 'twice' : x.orgasms.partner + ' times'}${x.squirts ? ` and squirted ${x.squirts === 1 ? 'once' : x.squirts === 2 ? 'twice' : x.squirts + ' times'}` : ''}${x.orgasms.partner > EUPHORIC ? ', and she’s euphoric' : ''}.</p>` : ''}`;
+  const story = `<h2>${nameBtn(n.id, true)}</h2><div class="story">${paras(x.text)}</div><div class="now"><img src="${spriteURL(n, x.wear)}" alt=""><div>${bar('Her arousal', x.partnerAro)}${bar('Your arousal', x.playerAro)}<p class="fine">${esc(undressedDesc(n, x.wear))}</p>${x.orgasms.partner ? `<p class="fine">She’s come ${x.orgasms.partner === 1 ? 'once' : x.orgasms.partner === 2 ? 'twice' : x.orgasms.partner + ' times'}${x.squirts ? ` and squirted ${x.squirts === 1 ? 'once' : x.squirts === 2 ? 'twice' : x.squirts + ' times'}` : ''}${x.orgasms.partner > EUPHORIC ? ', and she’s euphoric' : ''}.</p>` : ''}</div></div>`;
   if (x.done) return `${story}<div class="acts one">${btn('endsex', 'Go on', '', 'main')}</div>`;
   if (x.edge) return `${story}<h3>You’re about to come</h3><div class="rows">${rows(of('edge'))}</div><div class="end"><span>${posNow(x)}</span>${btn('endsex', 'Stop here')}</div>`;
   if (x.fight) return `${story}<h3>Who’s in charge?</h3><p class="fine">You ${x.fight.you}, her ${x.fight.her}. First to two.</p><div class="rows">${rows(of('fight'))}</div><div class="end"><span>She’ll stop the moment you say so</span>${btn('endsex', 'Stop')}</div>`;
@@ -300,7 +300,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && U.sheet) {
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
 async function boot(d) {
-  loadSheet(() => { if ($('.look')) render(); });
+  loadSheet(() => { if ($('.look') || $('.now')) render(); });
   const old = Store.get('setup'); if (old && old.body && old.odds) U.setup = { ...defaultSetup(), ...old };
   LIB = (Store.get('scenes') || {}).data || []; for (const k of ['auto', 's1', 's2', 's3']) { const b = Store.get(k); if (b) U.slots[k] = { label: b.label, at: b.at }; }
   if (d && d.U) { Object.assign(U, d.U, { note: '' }); if (d.S && validGame(d.S)) { const keep = { ...U }; begin(d.S); Object.assign(U, keep); } else if (U.screen === 'game') U.screen = 'title'; }
