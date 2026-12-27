@@ -26,9 +26,18 @@ function readSheet(img) {
 }
 function loadSheet(done) { if (typeof Image === 'undefined') return; const img = new Image(); img.onload = () => { try { _sheet = readSheet(img); _sprite = ['', '']; done && done(); } catch {} }; img.src = 'assets/sprites/sheet.png'; }
 
+// Necklines, by garment: a V, a scoop, thin straps with a dipping edge, or bare shoulders. How low it goes and how deep the cleavage is follow the same bust steps as outfitText() in clothes.js.
+function neckline(t) { const name = t.n || t.s; return !t.low ? /wrap/.test(name) ? 'wrap' : '' : /off-the-shoulder/.test(name) ? 'off' : /camisole|slip|strappy|nightdress/.test(name) ? 'straps' : /wrap|gown|fitted|sequinned/.test(name) ? 'v' : 'scoop'; }
+const cleavage = bust => bust >= 60 ? 2 : bust >= 35 ? 1 : 0, middle = y => 17 + (y - 22) * 0.38;   // the line between her breasts slants, because she's turned
+function bareAt(neck, bust, x, y) {   // whether that spot is above the neckline
+  const deep = neck === 'wrap' ? 28 : [32, 35, 37][cleavage(bust)], d = x - middle(y); if (!neck || y > deep) return false; const drop = deep - y;
+  if (neck === 'v' || neck === 'wrap') return d > -Math.min(6.2, 0.6 + drop * (cleavage(bust) > 1 && neck === 'v' ? 0.72 : 0.58)) && d < Math.min(4.6, 0.6 + drop * 0.5);
+  if (neck === 'scoop') { const k = Math.sqrt(Math.max(0, 1 - ((y - 21) / (deep - 20.5)) ** 2)); return d > -6.4 * k - 0.4 && d < 4.8 * k + 0.4; }
+  return y <= deep - Math.min(neck === 'off' ? 3 : 4, Math.abs(d) * (d < 0 ? 0.5 : 0.7));
+}
 const shapeOf = w => {   // how a garment is shaped, from its name and flags
   const t = w.top, name = t.n || t.s, none = /vest|camisole|sundress|slip|strappy|nightdress|gym top|sports top|crochet|scoop/.test(name) || (t.s === 'top' && t.low), long = !/T-shirt/.test(name) && /shirt|blouse|jumper|cardigan|hoodie|polo|gown|sleeved|velvet|shirt dress/.test(name);
-  return { sleeve: none ? 0 : long ? 57 : 37, low: !!t.low, high: /polo|high-neck/.test(name), cropped: /cropped/.test(name) };
+  return { sleeve: none ? 0 : long ? 57 : 37, neck: neckline(t), low: !!t.low, high: /polo|high-neck/.test(name), cropped: /cropped/.test(name) };
 };
 // Underwear keeps the colour its name gives it, softened to sit with the pastels.
 const underColor = (i, plain) => rgb(/black/.test(i.n) ? '#4a4248' : /red/.test(i.n) ? '#c9707a' : /white/.test(i.n) ? '#efe8ea' : /pink/.test(i.n) ? '#f2bccb' : plain);
@@ -65,8 +74,8 @@ function layered(n, w) {   // clothes that are off are left out, down to pasties
   const front = x => 1.07 - 0.15 * ((x - 18) / 8 + 0.35) ** 2;   // her top is lit as one rounded shape, with her bust added over it
   for (let j = 0; j < CW * CH; j++) {
     const p = body.part[j]; if (!p) continue; const y = Math.floor(j / CW) - TOP, x = j % CW - LEFT, c = body.col[j], L = lum(...c), r = p === CLOTH ? L / _sheet[0].mean[CLOTH] : L / BARE_LUM, seam = p === PANTS && [j - 1, j + 1, j + CW].some(k => body.part[k] !== PANTS) ? 0.78 : 1.05, flesh = () => skin.map((v, i) => Math.min(255, v * c[i] / BARE[i])); let out;
-    if (p === CLOTH) out = dye(t, x > (y < 35 ? 11 : 10) && x < 25 && y > 24 ? (g.low && y < 32 && r < 0.9 ? 0.9 : y > 46 ? Math.min(r, front(x)) : front(x)) : r); else if (p === TORSO) out = bra && inBra(x, y, /sports/.test(bra.n), band) ? dye(underColor(bra, trim), y === band ? 0.72 : r) : flesh(); else if (p === PANTS) out = !b.off ? dye(l, 1.04) : thong ? dye(thong, seam) : aside && y < 57 ? dye(underColor(w.under, trim), seam) : flesh(); else if (p === CHEST) out = g.low ? flesh() : dye(t, front(x)); else if (p === NECK) out = !dressed ? flesh() : g.high || (!g.low && y > 23) ? dye(t, r) : flesh();
-    else if (p === MIDRIFF && b.off) out = under && y > 55 && !/thong/.test(under.n) ? dye(thong, r) : flesh(); else if (p === MIDRIFF) out = g.cropped && y < 55 ? flesh() : w.top.dress ? dye(t, r) : dye(l, y < 55 ? 0.86 : 1.04); else if (p === ARM || p === FAR_ARM) out = dressed && y < g.sleeve ? dye(t, y >= g.sleeve - 1 ? r * 0.75 : r) : flesh(); else if (p === LEGS) out = !b.skirt && y < hem ? dye(l, y >= hem - 1 ? r * 0.75 : y < 64 && x > 8 && x < 26 ? Math.max(r, 1.02) : r) : flesh(); else if (p === FEET) out = b.off ? flesh() : dye(shoes, r); else out = flesh();
+    if (p === CLOTH) out = dye(t, x > (y < 35 ? 11 : 10) && x < 25 && y > 24 ? (g.low && y < 32 && r < 0.9 ? 0.9 : y > 46 ? Math.min(r, front(x)) : front(x)) : r); else if (p === TORSO) out = bra && inBra(x, y, /sports/.test(bra.n), band) ? dye(underColor(bra, trim), y === band ? 0.72 : r) : flesh(); else if (p === PANTS) out = !b.off ? dye(l, 1.04) : thong ? dye(thong, seam) : aside && y < 57 ? dye(underColor(w.under, trim), seam) : flesh(); else if (p === CHEST) out = dye(t, front(x)); else if (p === NECK) out = dressed && (g.high || y > 23) ? dye(t, g.high ? r : front(x)) : flesh();
+    else if (p === MIDRIFF && b.off) out = under && y > 55 && !/thong/.test(under.n) ? dye(thong, r) : flesh(); else if (p === MIDRIFF) out = g.cropped && y < 55 ? flesh() : w.top.dress ? dye(t, r) : dye(l, y < 55 ? 0.86 : 1.04); else if (p === ARM || p === FAR_ARM) out = dressed && (g.neck === 'off' ? y > 28 && y < 38 : y < g.sleeve) ? dye(t, y >= (g.neck === 'off' ? 38 : g.sleeve) - 1 ? r * 0.75 : r) : flesh(); else if (p === LEGS) out = !b.skirt && y < hem ? dye(l, y >= hem - 1 ? r * 0.75 : y < 64 && x > 8 && x < 26 ? Math.max(r, 1.02) : r) : flesh(); else if (p === FEET) out = b.off ? flesh() : dye(shoes, r); else out = flesh();
     (p === FAR_ARM ? far : p === ARM ? near : mid)[j] = out;
   }
   if (!dressed) for (let j = 0; j < CW * CH; j++) if (_sheet[0].part[j] === FAR_ARM) far[j] = skin.map((v, i) => Math.min(255, v * _sheet[0].col[j][i] / BARE[i]));
@@ -86,13 +95,23 @@ function layered(n, w) {   // clothes that are off are left out, down to pasties
   const paint = (y, x, mix) => { const j = at(x, y); if (shaped[j]) shaped[j] = shaped[j].map(mix); }, ink = rgb(PATCH_COLOR), by = moved[58](19) - 19;   // after the reshaping, so they keep their size
   for (const [y, x, k] of hairy) paint(y, x + by, (v, i) => v + (ink[i] - v) * k);
   {
-    const dx = moved[36](20) - 20, sports = bra && /sports/.test(bra.n), tone = dressed ? t : bra && underColor(bra, trim), neck = (x, y) => dressed && [CHEST, NECK].includes(body.part[at(x, y)]) && g.low, tint = f => skin.map((s, i) => Math.min(255, s * f ** (f < 1 ? [0.9, 1.15, 1.5] : [0.65, 1, 1.5])[i])), line = 0.84 - Math.min(1, bustSize / 100) * 0.18, get = (x, y) => pair[y * 100 + x];
+    const dx = moved[36](20) - 20, sports = bra && /sports/.test(bra.n), tone = dressed ? t : bra && underColor(bra, trim), tint = f => skin.map((s, i) => Math.min(255, s * f ** (f < 1 ? [0.9, 1.15, 1.5] : [0.65, 1, 1.5])[i])), line = 0.84 - Math.min(1, bustSize / 100) * 0.18, get = (x, y) => pair[y * 100 + x];
     for (const o of Object.values(pair)) {
       const { x, y, e, v, u, solid } = o, j = at(x + dx, y), under = shaped[j], below = get(x, y + 1), beside = get(x + 1, y), left = get(x - 1, y), fold = v > 0 && !below, tip = fold && (!beside || !left), over = e > 0 && ((left && left.e < 0) || (below && below.e < 0)), edge = !beside && !shaped[j + 1], step = Math.round(o.f / 0.05) * 0.05;
-      const f = edge ? 0.55 : dressed ? 1.14 - (1.11 - (fold ? 0.93 : o.f)) * 0.85 : fold ? line + (tip ? 0.07 : 0) : over && v > -0.6 ? line + 0.08 : step, covered = tone && !neck(x, y) && (dressed || sports || v >= -0.8 + 0.6 * Math.max(0, 1 - u) || (v < 0 && STRAPS.includes(x)));
+      const f = edge ? 0.55 : dressed ? 1.14 - (1.11 - (fold ? 0.93 : o.f)) * 0.85 : fold ? line + (tip ? 0.07 : 0) : over && v > -0.6 ? line + 0.08 : step, covered = tone && (dressed || sports || v >= -0.8 + 0.6 * Math.max(0, 1 - u) || (v < 0 && STRAPS.includes(x)));
       shaped[j] = covered ? dressed && under && !edge ? dye(tone, f).map((c, i) => under[i] + (c - under[i]) * solid) : dye(tone, f) : under && !edge && !over && lum(...under) > lum(...skin) * 0.75 ? tint(f).map((c, i) => under[i] + (c - under[i]) * solid) : tint(f);
       if (dressed && fold) for (const [d, k] of [[1, 0.93], [2, 0.97]]) { const c = at(x + dx, y + d); if (shaped[c] && !get(x, y + d)) shaped[c] = shaped[c].map(v => v * k); }   // cloth hangs from there, so the shadow fades out
       if (!dressed && v > 0 && !beside && get(x + 2, y) && shaped[j + 1]) shaped[j + 1] = tone ? dye(tone, line) : tint(line + 0.05);   // her side's outline doesn't show through, and nor does a gap between them
+    }
+    if (g.neck && dressed) {   // cut away what the neckline leaves bare, shade her skin there, and draw the line between her breasts
+      const split = y => { for (let x = 16; x < 27; x++) { const a = get(x, y), b = get(x + 1, y); if (a && a.e < 0 && b && b.e > 0) return x; } return Math.round(middle(Math.min(y, 34)) + 0.4); };   // where one breast meets the other
+      const nude = _sheet[STYLES.length + 1], size = cleavage(bustSize), line = y => Math.round(middle(y) + 4), thin = g.neck === 'straps', strap = (x, y) => thin ? x === 12 || x === line(y) : g.neck !== 'off' && x >= line(y), open = (x, y) => bareAt(g.neck, bustSize, x, y) && !strap(x, y), cut = [];
+      for (let y = 21; y < 38; y++) for (let x = 6; x < 32; x++) { const j = at(x + dx, y), k = at(x, y); if (shaped[j] && open(x, y) && [TORSO, CHEST, NECK, CLOTH].includes(nude.part[k] || body.part[k])) cut.push([x, y, j, k]); }
+      for (const [x, y, j, k] of cut) {
+        const o = get(x, y), base = nude.part[k] ? skin.map((v, i) => Math.min(255, v * nude.col[k][i] / BARE[i])) : skin; let c = o ? tint(Math.round(o.f / 0.05) * 0.05).map((v, i) => base[i] + (v - base[i]) * o.solid) : base;
+        const from = [99, 31, 28][size], gone = x - split(y); if (y >= from && gone > -2 && gone < 2) { const s = Math.min(1, (y - from + 1) / 4) * [0, 0.24, 0.38][size] * [0.25, 1, 0.45][gone + 1]; c = c.map((v, i) => v * (1 - s * [0.85, 1, 1.1][i])); }
+        shaped[j] = c; }
+      for (const [x, y] of cut) for (const [a, b] of [[-1, 0], [1, 0], [0, 1]]) if (!open(x + a, y + b)) { const j = at(x + a + dx, y + b); if (shaped[j] && !shaped[j].hem) { shaped[j] = shaped[j].map(v => v * 0.86); shaped[j].hem = true; } }
     }
     if (!dressed && !bra) for (const p of nipples(bustSize)) { const x = Math.round(p.x) + dx, y = Math.round(p.y); for (const [a, b, k] of [[0, 0, 0.8], [-1, 0, 0.88], [0, -1, 0.88], [-1, -1, 0.92]]) paint(y + b, x + a, (v, i) => v * (i ? k : k + 0.08)); }   // redder as well as darker, or it looks grey
   }
