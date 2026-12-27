@@ -66,6 +66,8 @@ const isOpen = n => !!(n.rel && n.rel.open);
 const barrier = n => n.rel && !isOpen(n) ? n.loy * 0.6 : 0;
 // Arousal only ever adds to attraction and trust that are already there.
 const pull = n => n.att + (n.att >= 40 && n.tr >= 30 ? n.aro * 0.2 : 0) - barrier(n);
+// Women who don't get angry with you over what you do in bed: the less loyal personalities, anyone whose loyalty has worn away, and everyone with the cheat on.
+const mellow = S => !!(S.set && S.set.cheats && S.set.mellow), neverAngry = (S, n) => mellow(S) || P[n.per].loy < 50 || n.loy < 35;
 // How open an exhibitionist is to advances, 0 to 100. It eases what she needs to feel first; from ANYTIME up she says yes to any advance, even from somebody she's just met.
 const ANYTIME = 50, openness = n => n.g !== 'f' || n.exhib < KINKY ? 0 : clamp(n.exhib - 50 + (EASY[n.per] || 0) + (n.lib - 50) * 0.3 - barrier(n) * 0.5, 0, 100), anytime = n => openness(n) >= ANYTIME;
 // A repressed masochist who has given way to a light touch: pliable until time moves on. She needs less persuading, and lets you lead. A no still stands.

@@ -102,7 +102,7 @@ function takesIt(S, n, x, where, w, hot, together) {   // how she is about it af
     const how = minds(S, n, x, hot); if (how === 'stop') { betrayed(S, n, x); return [SNEAK[n.per][2]]; } x.hidden = false; x.raw = true; if (how === 'on') up(n, 'tr', -3);
     out.push(SNEAK[n.per][4]); if (secretly(n) && Math.random() < 0.6) out.push(aboutHim(S, n, PARTNER[v][where === 'inside' && x.act.cock === 'vaginal' && !safely(n, x) ? 'bare' : 'after'])); if (how === 'more' && (x.round || 1) < 4) { x.again = true; out.push(FINALE[n.per].again); } return out;
   }
-  const cross = w === 'torn' && !together && (where === 'mouth' || hot / 100 + x.orgasms.partner * 0.1 + n.lib / 300 + x.roll * 0.4 < 1.15);   // the better a time she's had, the readier she is to forgive it
+  const cross = w === 'torn' && !together && !neverAngry(S, n) && (where === 'mouth' || hot / 100 + x.orgasms.partner * 0.1 + n.lib / 300 + x.roll * 0.4 < 1.15);   // the better a time she's had, the readier she is to forgive it
   if (cross) { x.cross = true; return [where === 'mouth' ? f.mouth[2] : FINALE[n.per].cross]; }
   out.push(where === 'mouth' ? n.lib >= 55 ? 'She swallows, and licks her lips.' : 'She takes it, and wipes her chin, laughing.' : w === 'torn' ? f.thrilled : !x.orgasms.partner ? f.left : pick(f.glad));
   const him = compares(S, n, x) || (secretly(n) && Math.random() < 0.75 ? aboutHim(S, n, PARTNER[v][where === 'inside' && !x.condom && x.act.cock === 'vaginal' && !safely(n, x) ? 'bare' : 'after']) : ''); if (him) out.push(him);
@@ -143,8 +143,8 @@ const kissFirst = x => x.act.mouth === 'kiss' ? 'She breaks the kiss. ' : '';
 // x.hidden: it's off and she doesn't know. Every turn you're inside her she may feel it, sooner if she knows what to look for (a nurse, or somebody you've done it to before) and later if she's lost in it.
 const feelsIt = (n, x) => clamp(0.34 - x.partnerAro / 450 + (n.per === 'nurse' ? 0.15 : 0) + (n.wary ? 0.3 : 0), 0.08, 0.8);
 function betrayed(S, n, x) { x.hidden = false; x.cross = true; x.betrayed = true; n.wary = true; x.plea = null; }
-function minds(S, n, x, hot) {   // 'stop', 'on' or 'more'
-  const likes = clamp(0.68 + (hot - 50) / 160 + (n.lib - 50) / 230 - (secretly(n) ? 0.1 : 0) - (PRIM.includes(n.per) ? 0.08 : 0) - (n.wary ? 0.2 : 0), 0.3, 0.92); return Math.random() > likes ? 'stop' : Math.random() < clamp(0.18 + (hot - 60) / 250 + (n.lib - 60) / 300, 0.08, 0.38) ? 'more' : 'on';
+function minds(S, n, x, hot) {   // 'stop', 'on' or 'more'. Some never get angry (neverAngry() in sim.js)
+  const likes = neverAngry(S, n) ? 1 : clamp(0.68 + (hot - 50) / 160 + (n.lib - 50) / 230 - (secretly(n) ? 0.1 : 0) - (PRIM.includes(n.per) ? 0.08 : 0) - (n.wary ? 0.2 : 0), 0.3, 0.92); return Math.random() > likes ? 'stop' : Math.random() < clamp(0.18 + (hot - 60) / 250 + (n.lib - 60) / 300, 0.08, 0.38) ? 'more' : 'on';
 }
 function noticesIt(S, n, x) {   // sets how the turn ends, or lets it go on
   if (!x.hidden || !isIn(x) || Math.random() > feelsIt(n, x)) return false; const how = minds(S, n, x, x.partnerAro), t = kissFirst(x) + SNEAK[n.per][{ stop: 0, on: 1, more: 3 }[how]]; x.plea = null;
