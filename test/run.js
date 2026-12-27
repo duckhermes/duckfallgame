@@ -1,7 +1,7 @@
 // node test/run.js : checks the generator and rules, then plays random games.
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
-const src = ['names', 'people', 'gen', 'scenes', 'sim', 'play'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
-const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,fullName,prefMult,ageRange,isKin,kinOf,ageLimits,tick,rentDue,setLib:l=>{LIB=l}})', { console, Math });
+const src = ['names', 'people', 'gen', 'scenes', 'sex', 'sim', 'play'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
+const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,startSex,sexAction,sexOptions,endSex,fullName,prefMult,ageRange,isKin,kinOf,ageLimits,tick,rentDue,setLib:l=>{LIB=l}})', { console, Math });
 const all = S => Object.values(S.npcs), ok = (n, m) => assert(n, m);
 
 ok(G.WOMEN.length === 20 && G.MEN.length === 11, 'cast size');
@@ -40,13 +40,25 @@ for (const [avg, vary] of [[18, 0], [18, 100], [-5, 100], [25, 20], [45, 0], [65
   Object.assign(n, { att: 100, tr: 100 }); ok(G.wants(S, n, 'sex'), 'wants'); n.noDay = S.day; ok(!G.wants(S, n, 'sex'), 'no holds'); G.advance(S, 6); ok(G.wants(S, n, 'sex'), 'asks again tomorrow');
   n.age = 17; ok(!G.wants(S, n, 'sex'), 'adult only'); }
 
+// Sessions: need her yes and privacy, and only offered, unlocked choices do anything
+{ const S = G.newGame(G.defaultSetup(), 3), n = all(S).find(n => n.g === 'f' && !n.rel), open = a => G.sexOptions(S).some(o => o.action === a && !o.lock);
+  S.loc = 'home'; S.guest = n.id; G.meet(S, n, 'home'); ok(!G.startSex(S, n) && !S.sex, 'no session without her yes');
+  Object.assign(n, { att: 100, tr: 100 }); S.convo.where = 'place'; ok(!G.startSex(S, n), 'no session in public'); S.convo.where = 'home'; const start = () => ok(G.startSex(S, n), 'session starts');
+  start(); ok(!open('vaginal') && !open('anal') && G.sexAction(S, 'vaginal') === undefined && S.sex.turn === 0, 'condom talk comes first'); ok(!open('hold') && !open('cum'), 'not close yet');
+  S.sex.condom = true; ok(open('vaginal') && !open('refuse_condom') && !open('ask_condom'), 'her answer stands'); G.sexAction(S, 'refuse_condom'); ok(S.sex.condom === true, 'cannot overrule her');
+  G.sexAction(S, 'vaginal'); S.sex.playerAro = 70; ok(/condom still on/.test(G.sexAction(S, 'cum', 'inside')) && S.sex.done && !G.sexOptions(S).length, 'finish');
+  G.endSex(S); ok(!S.sex && S.scene.then === 'sex', 'after scene'); while (S.scene) G.nextPage(S); ok(n.times === 1 && n.knowBody, 'counted once');
+  S.guest = n.id; S.loc = 'home'; G.meet(S, n, 'home'); start(); S.sex.condom = false; S.sex.blockVaginal = true; ok(!open('vaginal') && G.sexAction(S, 'vaginal') === undefined && open('anal'), 'her limits hold');
+  S.sex.playerAro = 62; G.sexAction(S, 'hold'); ok(S.sex.playerAro <= 62, 'holding back never adds'); G.endSex(S); ok(S.convo && !S.scene && n.times === 1, 'stopping early goes back to talking'); }
+
 // Random play
-let st = { kissed: 0, nights: 0, scenes: 0, news: 0, msgs: 0, owed: 0 };
+let st = { kissed: 0, nights: 0, scenes: 0, news: 0, msgs: 0, owed: 0, turns: 0, finished: 0 };
 const some = a => a[Math.floor(Math.random() * a.length)];
 for (let g = 0; g < 24; g++) {
   const s = G.defaultSetup(); s.job = some(Object.keys(G.JOBS)); s.country = some(Object.keys(G.COUNTRIES)); s.wealth = some(Object.keys(G.WEALTH)); const S = G.newGame(s, 100 + g); let last = G.tick(S);
   for (let i = 0; i < 2500; i++) {
-    if (S.scene) { ok(S.scene.pages.length && S.scene.pages.every(p => !/undefined|\{\w+\}/.test(p)), S.scene.pages.join()); const n = S.npcs[S.scene.id]; if (S.scene.then === 'sex' && S.scene.i === 0) ok(G.wants(S, n, 'sex'), 'scene needs consent'); st.scenes++; G.nextPage(S); }
+    if (S.scene) { ok(S.scene.pages.length && S.scene.pages.every(p => !/undefined|\{\w+\}/.test(p)), S.scene.pages.join()); const n = S.npcs[S.scene.id]; if (S.scene.then === 'start' && S.scene.i === 0) ok(G.wants(S, n, 'sex'), 'scene needs consent'); st.scenes++; G.nextPage(S); }
+    else if (S.sex) { ok(G.wants(S, S.npcs[S.sex.id], 'sex'), 'session needs consent'); const o = G.sexOptions(S).filter(o => !o.lock); if (S.sex.done || Math.random() < 0.03) { if (S.sex.done) st.finished++; G.endSex(S); } else { const c = some(o), line = G.sexAction(S, c.action, c.detail); ok(line && !/undefined|NaN/.test(line), c.action); st.turns++; } }
     else if (S.convo) { const a = S.convo.offer ? some(['yes', 'no']) : S.convo.beats < 1 ? 'bye' : some(['topic', 'topic', 'ask', 'gossip', 'compliment', 'flirt', 'flirt', 'gift', 'number', 'favour', 'hang', 'kiss', 'home', 'bed', 'bye']); G.act(S, a, a === 'topic' ? some(S.convo.topics) : undefined); if (S.convo) ok(S.convo.lines.length, 'silent: ' + a); }
     else { const friends = all(S).filter(n => n.phone), r = Math.random(), inv = S.msgs.findIndex(m => m.invite && m.t === G.tick(S));
       if (inv >= 0) G.accept(S, inv); else if (friends.length && r < 0.4) G.invite(S, some(friends)); else if (r < 0.55) G.lift(S); else if (r < 0.7) { const a = some(S.apts.filter(a => !a.you)).no; G.knock(S, a); const l = G.answerDoor(S, a); if (l.length) G.meet(S, some(l), 'apt'); }

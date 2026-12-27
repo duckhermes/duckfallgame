@@ -62,6 +62,7 @@ const locName = () => S.loc === 'home' ? `Your apartment, ${S.home}` : S.loc.sta
 function person1(n, a = 'talk') { const p = n.met || S.set.cheats; return `<li><div>${nameBtn(n.id, true)}<span>${p ? esc(P[n.per].name) : 'You haven’t met'}${n.apt ? ', ' + n.apt : ''}</span></div>${btn(a, 'Talk', n.id)}</li>`; }
 function vHere() {
   if (S.scene) { const n = S.npcs[S.scene.id]; return `<div class="story scene">${paras([S.scene.pages[S.scene.i]])}</div><div class="acts one">${btn('page', S.scene.i + 1 < S.scene.pages.length ? 'Go on' : 'Close', '', 'main')}</div>`; }
+  if (S.sex) return vSex();
   if (S.convo) return vConvo();
   let desc = '', people = '', acts = ''; const pay = `Earns about ${money(baseRent(S.setup) * 0.45 * JOBS[S.setup.job].pay)}`, home = row('go', 'Go home', 'home', 'Back to your apartment');
   if (S.loc === 'home') {
@@ -78,6 +79,13 @@ function vHere() {
   const keys = Object.keys(PLACES).filter(k => k !== S.loc).sort((a, b) => PLACES[b].open.includes(S.block) - PLACES[a].open.includes(S.block));
   const places = keys.map(k => PLACES[k].open.includes(S.block) ? btn('go', PLACES[k].name, k) : `<button disabled>${PLACES[k].name}<small>Closed now</small></button>`).join('');
   return `<h2>${esc(locName())}</h2><div class="story">${S.text.length ? paras(S.text) : `<p>${desc}</p>`}</div>${people ? `<h3>Who’s here</h3><ul class="ppl">${people}</ul>` : ''}<h3>What to do</h3><div class="rows">${acts}</div><h3>Where to go</h3><div class="acts">${places}${S.did.lift === tick(S) ? '' : btn('lift', 'Ride the lift<small>Bump into someone</small>')}</div>`;
+}
+function vSex() {
+  const x = S.sex, n = S.npcs[x.id], last = x.history.at(-1), o = sexOptions(S);
+  const group = (g, t) => { const l = o.filter(i => i.group === g); return l.length ? `<h3>${t}</h3><div class="rows">${l.map(i => row('sex', i.label, i.detail ? i.action + ':' + i.detail : i.action, i.hint, { lock: i.lock })).join('')}</div>` : ''; };
+  const story = last ? last.line.split('\n\n') : [`${nm(n)} pulls you close.`];
+  return `<h2>${nameBtn(n.id, true)}</h2><p class="fine">${x.condom === null ? 'You haven’t talked about a condom yet.' : x.condom ? 'Using a condom.' : 'No condom.'}</p><div class="story">${paras(story)}</div><div class="hints">${bar('Her arousal', x.partnerAro)}${bar('Your arousal', x.playerAro)}</div>
+  ${x.done ? `<div class="acts one">${btn('endsex', 'Go on', '', 'main')}</div>` : `${group('condom', 'Condom')}${group('touch', 'Together')}${group('finish', 'Finish')}<div class="end"><span>At 100 you finish, ready or not</span>${btn('endsex', 'Stop here')}</div>`}`;
 }
 function vConvo() {
   const c = S.convo, n = S.npcs[c.id], f = n.g === 'f', on = c.beats > 0, priv = isPrivate(S, n), said = n.noDay >= S.day, q = withPartner(S, n) && partnerOf(S, n);
@@ -96,7 +104,8 @@ function vConvo() {
   <div class="story">${paras(c.lines)}</div><div class="hints">${m.map(k => S.set.numbers ? meter(n, k) : `<p><b>${MET[k]}</b>${esc(hint(n, k))}</p>`).join('')}</div>${body}`;
 }
 const MET = { att: 'Attraction', tr: 'Trust', aro: 'Arousal', loy: 'Loyalty', sus: 'Suspicion', lib: 'Libido' };
-const meter = (n, k) => `<div class="mt"><span>${MET[k]}</span><b>${Math.round(n[k])}</b><i style="width:${clamp(n[k], 0, 100)}%"></i></div>`;
+const bar = (name, v) => `<div class="mt"><span>${name}</span><b>${Math.round(v)}</b><i style="width:${clamp(v, 0, 100)}%"></i></div>`;
+const meter = (n, k) => bar(MET[k], n[k]);
 
 function vBuilding() {
   const pos = positions(S), lit = {}; for (const n of Object.values(S.npcs)) { const p = pos[n.id]; if (p.k === 'home' && !p.asleep) lit[p.apt] = 1; } if (S.loc === 'home') lit[S.home] = 1;
@@ -195,7 +204,7 @@ function cleanFamily(d) {   // an edited or damaged save can't pair up relatives
   const all = Object.values(d.npcs); for (const n of all) if (n.kin) n.kin = Array.isArray(n.kin) ? n.kin.filter(k => k && d.npcs[k.id] && ['parent', 'child', 'sibling'].includes(k.as)) : [];
   for (const n of all) { const a = n.affair && d.npcs[n.affair], r = n.rel && d.npcs[n.rel.id]; if (a && isKin(n, a)) n.affair = a.affair = null; if (r && isKin(n, r)) n.rel = r.rel = null; }
 }
-function begin(d) { cleanFamily(d); S = d; S.player.age = Math.max(ADULT, S.player.age); for (const n of Object.values(S.npcs)) for (const k in BODY[n.g]) n[k] = clamp(+n[k] || BODY[n.g][k].avg, BODY[n.g][k].min, BODY[n.g][k].max); _seed = (Date.now() ^ d.seed) >>> 0; dirty(); Object.assign(U, { screen: 'game', tab: 'here', sheet: null, back: [], apt: null }); }
+function begin(d) { cleanFamily(d); S = d; if (S.sex && !(S.npcs[S.sex.id] && S.convo && wants(S, S.npcs[S.sex.id], 'sex'))) S.sex = null; S.player.age = Math.max(ADULT, S.player.age); for (const n of Object.values(S.npcs)) for (const k in BODY[n.g]) n[k] = clamp(+n[k] || BODY[n.g][k].avg, BODY[n.g][k].min, BODY[n.g][k].max); _seed = (Date.now() ^ d.seed) >>> 0; dirty(); Object.assign(U, { screen: 'game', tab: 'here', sheet: null, back: [], apt: null }); }
 function takeImport(t) {
   try { const d = JSON.parse(t); if (d.app !== 'duckfall') throw 0; let got = [];
     if (Array.isArray(d.scenes)) { const ok = d.scenes.filter(s => s && SLOTS[s.slot] && typeof s.text === 'string' && typeof s.who === 'string' && (s.who === 'any' || /^n:/.test(s.who) || P[s.who.slice(2)])).map(s => ({ id: String(s.id), slot: s.slot, who: s.who, text: s.text })); LIB = [...LIB.filter(x => !ok.some(s => s.id === x.id)), ...ok]; saveLib(); if (ok.length) got.push(`${ok.length} ${ok.length === 1 ? 'scene' : 'scenes'}`); }
@@ -210,7 +219,7 @@ const A = {
   start() { const s = U.setup; s.player.name = s.player.name.trim() || 'Alex'; const g = newGame(s, Math.floor(Math.random() * 2 ** 31)); begin(g); tell(S, `The keys to ${S.home} are heavier than you expected. The previous tenant left a dead plant, a good view and a note: “The walls are thin. Enjoy.”`, `You have ${money(S.money)}, a job, and fifty letterboxes’ worth of neighbours. Nobody knows you yet.`); Store.put('setup', s); },
   seg(v) { const [k, t] = v.split(':'); U.seg[k] = t; }, tab(v) { if (v === 'phone' && S.msgs.some(m => m.unread)) U.seg.phone = 'msg'; U.tab = v; U.sheet = null; }, sheet(v) { if (!U.sheet) U.seg.sheet = 'about'; if (U.sheet && U.sheet !== v) U.back.push(U.sheet); U.sheet = v; }, back() { U.sheet = U.back.pop() || null; }, close() { U.sheet = null; U.back = []; },
   go(v) { go(S, v); U.tab = 'here'; }, pass() { pass(S, 'You let the hours go by.'); }, sleep() { sleep(S); }, work() { work(S); }, workout() { workout(S); }, lift() { lift(S); },
-  talk(v) { U.seg.convo = 'chat'; meet(S, S.npcs[v], S.loc.startsWith('apt:') ? 'apt' : S.loc === 'home' ? 'home' : 'place'); }, do(v) { act(S, v); }, topic(v) { act(S, 'topic', v); }, page() { nextPage(S); },
+  talk(v) { U.seg.convo = 'chat'; meet(S, S.npcs[v], S.loc.startsWith('apt:') ? 'apt' : S.loc === 'home' ? 'home' : 'place'); }, do(v) { act(S, v); }, topic(v) { act(S, 'topic', v); }, page() { nextPage(S); }, sex(v) { sexAction(S, ...v.split(':')); }, endsex() { endSex(S); },
   apt(v) { U.apt = +v; }, knock(v) { knock(S, +v); U.tab = 'here'; }, invite(v) { invite(S, S.npcs[v]); U.tab = 'here'; }, accept(v) { accept(S, +v); U.tab = 'here'; }, who(v) { U.who = v; },
   meetnow(v) { if (!S.set.cheats || S.scene) return; delete S.talked[v]; meet(S, S.npcs[v], 'place'); U.tab = 'here'; U.sheet = null; U.back = []; }, getphone(v) { S.npcs[v].phone = S.npcs[v].met = true; }, calm1(v) { S.npcs[v].sus = 0; },
   pref(v) { const n = S.npcs[U.sheet]; if (n.likes.includes(v)) { n.likes = n.likes.filter(x => x !== v); n.dislikes.push(v); } else if (n.dislikes.includes(v)) n.dislikes = n.dislikes.filter(x => x !== v); else n.likes.push(v); },
@@ -218,7 +227,7 @@ const A = {
     if (!S.set.cheats) return; const all = Object.values(S.npcs);
     if (v === 'money') S.money += baseRent(S.setup) * 5; if (v === 'rent') S.owed = 0; if (v === 'meet') all.forEach(n => { n.met = true; }); if (v === 'phones') all.forEach(n => { n.met = n.phone = true; }); if (v === 'calm') all.forEach(n => { n.sus = 0; });
     if (v === 'reveal') all.forEach(n => { n.knowJob = n.knowRel = n.knowRoutine = n.knowSecret = n.knowAffair = true; n.known = [...n.likes, ...n.dislikes]; });
-    if (v === 'day' || v === 'weekend') { if (S.scene) return flash('Finish the scene first.'); S.convo = null; S.loc = 'home'; const o = advance(S, v === 'day' ? 6 : ((5 - weekday(S) + 7) % 7 || 7) * 6 - S.block); tell(S, 'Time jumps.', ...o); } flash('Done.');
+    if (v === 'day' || v === 'weekend') { if (S.scene || S.sex) return flash('Finish the scene first.'); S.convo = null; S.loc = 'home'; const o = advance(S, v === 'day' ? 6 : ((5 - weekday(S) + 7) % 7 || 7) * 6 - S.block); tell(S, 'Time jumps.', ...o); } flash('Done.');
   },
   save(k) { const ok = Store.save(k, S, label()); U.slots[k] = { label: label() }; flash(ok || Store.db ? 'Saved.' : 'This browser won’t keep saves. Export a copy instead.'); },
   async load(k) { const b = await Store.newest(k); if (b && validGame(b.data)) { begin(b.data); flash('Loaded.'); } else flash('That save couldn’t be opened.'); },
@@ -235,10 +244,12 @@ const A = {
   toss() { if (!U.sure) { U.sure = true; return; } LIB = LIB.filter(x => x.id !== U.draft.id); saveLib(); U.draft = null; U.sure = false; flash('Scene deleted.'); },
   preview() { const d = U.draft, w = d.who.split(':'), all = Object.values(S.npcs).filter(n => n.g === 'f'); const n = (w[0] === 'n' && S.npcs[w[2]]) || all.find(n => w[0] === 'p' && n.per === w[1]) || all.find(n => n.rel) || all[0]; if (!n) return flash('There’s nobody to preview it with.'); U.preview = fillScene(d.text || SLOTS[d.slot].text, S, n); },
 };
+const LEAVES = ['go', 'knock', 'invite', 'accept', 'meetnow'];   // would walk out of a scene halfway
 const STAY = ['seg', 'apt', 'pref', 'who', 'getphone', 'calm1', 'cheat', 'save', 'copy', 'export', 'tag', 'preview', 'toss', 'sheet', 'close', 'back'];
 document.addEventListener('click', async e => {
   const sm = e.target.closest('summary'); if (sm && sm.parentNode.dataset.d) U.open[sm.parentNode.dataset.d] = !sm.parentNode.open;
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; if (!Object.hasOwn(A, a)) return;
+  if (LEAVES.includes(a) && (S.scene || S.sex)) { flash('Finish the scene first.'); render(); return; }
   if (a !== 'toss') U.sure = false; await A[a](b.dataset.v);
   if (S && U.tab === 'phone' && U.screen === 'game' && a === 'tab') { render(true); S.msgs.forEach(m => { m.unread = false; }); persist(); return; }
   if (S && U.screen === 'game') persist(); render(!STAY.includes(a)); if (a === 'apt') $('.aptinfo').scrollIntoView({ block: 'nearest' }); if (a === 'sheet' && $('.sheet')) $('.sheet').scrollTop = 0;

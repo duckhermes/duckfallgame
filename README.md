@@ -12,19 +12,30 @@ A text-only, single-player life sim for adults, set in a ten-storey apartment bu
 | `js/sim.js` | Routines, meters, suspicion, rent and the passing of time |
 | `js/play.js` | Everything the player can do |
 | `js/scenes.js` | Scene slots and their default text |
+| `js/sex.js` | Turn-by-turn sex: skills, arousal, condoms, choices and their text |
 | `js/store.js` | Saves, on the device and in private Claude storage |
 | `js/ui.js`, `css/style.css` | Screens |
 
-Run the checks with `node test/run.js`. They cover the generator in every country and play 24 random games.
+Run the checks with `node test/run.js`. They cover the generator in every country and play 24 random games, including sex sessions.
 
 ## Fixed rules
 
 - Every character is 18 or older. The generator, cheats, sliders and imports can't go below that. Under-18s are only a line in a parent's profile and never join the cast, however much time passes.
 - Grown-up sons and daughters who live at home are ordinary adult residents. Relatives are never paired with each other (`isKin()` in `js/gen.js`).
 - Intimate scenes play only when `wants()` in `js/sim.js` says yes. Arousal never replaces attraction and trust, cheats don't skip the check, and a no lasts until the next day.
+- She sets the limits during sex too. Her answer about a condom stands, and anything she rules out is locked.
 - Rent is never traded for sex.
 - Personality is generated independently of nationality.
 
+## How sex works
+
+1. She says yes, and a short scene from `js/scenes.js` leads in.
+2. Each turn you choose what to do. Her arousal and yours fill as bars, and skills change how quickly. The condom talk has to come before penetration.
+3. From 60 you can hold back, or finish and choose where. At 100 you finish whether you meant to or not. She can finish more than once.
+4. The “Afterwards” scene plays, time moves on, and the skills you used go up by one. If she finished, she’s more attracted to you.
+
+You can stop at any point. `sexOptions()` lists what's allowed each turn and `sexAction()` refuses anything else, so new actions have to be added to both. `stealth_remove` (secretly taking the condom off) is still in `sexAction()` from the first draft, but it isn't offered or reachable in the game.
+
 ## Writing scenes
 
-The scene editor is hidden for now. Set `SCENE_EDITOR` to `true` in `js/ui.js` to bring it back. A scene can be for any woman, one personality, or one character. Put `---` on its own line to start a new page, and use tags such as `{name}`, `{you}` and `{partner}`. Your scenes are stored with your saves, not in this repository, unless you add them to `js/scenes.js`.
+The scene editor is hidden for now. Set `SCENE_EDITOR` to `true` in `js/ui.js` to bring it back. A scene can be for any woman, one personality, or one character. Put `---` on its own line to start a new page, and use tags such as `{name}`, `{you}` and `{partner}`. They lead into a session or follow it, rather than replacing it. Your scenes are stored with your saves, not in this repository, unless you add them to `js/scenes.js`.

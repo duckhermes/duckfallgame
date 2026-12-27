@@ -1,25 +1,25 @@
 // Sex combat system. Arousal fills like a health bar; reaching 100 = orgasm.
 // Inspired by Course of Temptation / Degrees of Lewdity style turn-based sex.
 // Hands, mouth, vaginal, anal. Player can hold or cum and choose where.
-// Condom negotiation + stealth removal (non-con) supported.
+// Condom negotiation. Stealth removal is still in sexAction but isn't in sexOptions, so the game never reaches it.
 
 const SEX_SKILLS = ['oral', 'hands', 'vaginal', 'anal', 'control']; // 0-100
 
 // Default skills when generating a character
-function rollSexSkills(g, lib) {
+function rollSexSkills(lib) {
   const base = 35 + lib * 0.25 + bell() * 20;
   return {
     oral: clamp(Math.round(base + bell() * 18), 10, 95),
     hands: clamp(Math.round(base + bell() * 15), 10, 95),
-    vaginal: g === 'f' ? clamp(Math.round(base + bell() * 20), 15, 98) : 0,
+    vaginal: clamp(Math.round(base + bell() * 20), 15, 98),
     anal: clamp(Math.round(base * 0.7 + bell() * 22), 5, 90),
     control: clamp(Math.round(40 + lib * 0.15 + bell() * 25), 15, 95), // ability to hold orgasm
   };
 }
 
-// Start a sex session
+// Start a sex session. wants() in sim.js is the consent check, and nothing here skips it.
 function startSex(S, n, opts = {}) {
-  if (!n || n.g !== 'f') return false;
+  if (!n || !wants(S, n, 'sex') || !isPrivate(S, n)) return false;
   const condom = opts.condom ?? null; // null = not decided, true/false
   S.sex = {
     id: n.id,
@@ -32,29 +32,55 @@ function startSex(S, n, opts = {}) {
     stealthRemoved: false,
     discovered: false,
     lastAction: null,
+    deep: false,      // the last contact was penetration, which decides how a finish reads
+    touched: false,   // anything beyond kissing and talking has happened
     history: [],
     done: false,
     orgasms: { player: 0, partner: 0 },
   };
   // ensure skills exist
-  if (!n.skills) n.skills = rollSexSkills('f', n.lib);
-  if (!S.player.skills) S.player.skills = rollSexSkills('m', 55);
+  if (!n.skills) n.skills = rollSexSkills(n.lib);
+  if (!S.player.skills) S.player.skills = rollSexSkills(55);
   return true;
+}
+
+const SEX_TOUCH = ['hands', 'mouth', 'vaginal', 'anal'], SEX_DEEP = ['vaginal', 'anal'], SEX_CLOSE = 60;
+
+// Everything the player can choose this turn. sexAction refuses anything that isn't here or is locked.
+function sexOptions(S) {
+  const sex = S.sex; if (!sex || sex.done) return [];
+  const undecided = sex.condom === null && 'Talk about a condom first', early = sex.playerAro < SEX_CLOSE && 'You’re not close yet', o = [];
+  const add = (group, action, label, hint, lock, detail) => o.push({ group, action, label, hint, lock: lock || '', detail });
+  add('touch', 'kiss', 'Kiss her', 'Slow, for both of you');
+  add('touch', 'hands', 'Use your hands', 'More for her than for you');
+  add('touch', 'mouth', 'Go down on her', 'Mostly for her');
+  add('touch', 'vaginal', 'Vaginal sex', 'Builds quickly for both of you', undecided || (sex.blockVaginal && 'She’s said no to this'));
+  add('touch', 'anal', 'Anal sex', 'Builds faster for you', undecided);
+  if (sex.condom === null) {
+    add('condom', 'ask_condom', 'Ask about a condom', 'She decides');
+    add('condom', 'refuse_condom', 'Say you’d rather not use one', 'She may rule some things out');
+  }
+  add('finish', 'hold', 'Hold back', 'Lasts longer, if your control is good enough', early);
+  if (sex.deep) add('finish', 'cum', 'Finish inside', sex.condom ? 'With the condom on' : 'Without a condom', early, 'inside');
+  add('finish', 'cum', sex.deep ? 'Pull out and finish' : 'Finish on her', 'Ends the session', early, 'outside');
+  add('finish', 'cum', 'Finish in her mouth', 'Ends the session', early, 'mouth');
+  return o;
 }
 
 // Resolve one action
 function sexAction(S, action, detail) {
   const sex = S.sex;
-  if (!sex || sex.done) return;
+  if (!sexOptions(S).some(o => o.action === action && o.detail === detail && !o.lock)) return;
   const n = S.npcs[sex.id];
   const pSkill = S.player.skills;
   const nSkill = n.skills;
   let pGain = 0, nGain = 0;
   let line = '';
-  const priv = isPrivate(S, n);
 
   sex.turn++;
   sex.lastAction = action;
+  if (SEX_TOUCH.includes(action)) sex.touched = true;
+  if (action === 'kiss' || SEX_TOUCH.includes(action)) sex.deep = SEX_DEEP.includes(action);
 
   if (action === 'kiss') {
     pGain = 4 + Math.random() * 4;
@@ -154,13 +180,15 @@ function sexAction(S, action, detail) {
     }
   }
 
+  if ((action === 'kiss' || SEX_TOUCH.includes(action)) && Math.random() < 0.5) line += ` ${sexReact(n)}`;
+
   // apply gains
   sex.playerAro = clamp(sex.playerAro + pGain, 0, 100);
   sex.partnerAro = clamp(sex.partnerAro + nGain, 0, 100);
 
   // check orgasms
-  if (sex.partnerAro >= 100 && sex.orgasms.partner === 0) {
-    sex.orgasms.partner = 1;
+  if (sex.partnerAro >= 100) {
+    sex.orgasms.partner++;
     sex.partnerAro = 70; // can go again, lower
     line += `\n\n${n.first} cums hard, thighs shaking, a broken moan escaping her.`;
     // stealth discovery chance
@@ -184,15 +212,17 @@ function sexAction(S, action, detail) {
     sex.orgasms.player = 1;
     sex.done = true;
     // where did you cum?
-    const where = detail || 'inside';
+    const where = detail || (sex.deep ? 'inside' : 'outside');
     if (where === 'inside' && !sex.condom) {
       line += `\n\nYou bury yourself deep and cum inside her.`;
       if (sex.stealthRemoved && !sex.discovered) {
         sex.discovered = true;
         line += ` She feels the heat and realises a second later.`;
       }
+    } else if (where === 'inside') {
+      line += `\n\nYou bury yourself deep and finish, the condom still on.`;
     } else if (where === 'outside') {
-      line += `\n\nYou pull out and cum across her stomach and tits.`;
+      line += `\n\nYou ${sex.deep ? 'pull out and ' : ''}cum across her stomach and tits.`;
     } else if (where === 'mouth') {
       line += `\n\nYou finish in her mouth. She swallows most of it.`;
     }
@@ -203,7 +233,7 @@ function sexAction(S, action, detail) {
 }
 
 // Personality-flavoured short reactions during sex
-function sexReact(n, action) {
+function sexReact(n) {
   const p = n.per;
   // very short flavour lines, expanded later
   const map = {
@@ -215,4 +245,13 @@ function sexReact(n, action) {
     artist: ['She goes quiet except for her breathing.', 'Her fingers dig into your shoulder.', 'A soft, surprised sound.'],
   };
   return pick(map[p] || ['She moans.', 'Her breath hitches.', 'She pulls you closer.']);
+}
+
+// Leave the session: on to the "after" scene, or back to the conversation if it never got past kissing.
+function endSex(S) {
+  const sex = S.sex, n = S.npcs[sex.id]; S.sex = null;
+  if (!sex.touched && !sex.done) { S.convo.offer = false; S.convo.lines = [`You slow down, and stop there. ${nm(n)} rests her head on your shoulder for a while.`]; return; }
+  for (const k of new Set(sex.history.map(h => ({ mouth: 'oral', hold: 'control' })[h.action] || h.action))) if (SEX_SKILLS.includes(k)) S.player.skills[k] = Math.min(95, S.player.skills[k] + 1);
+  if (sex.orgasms.partner) charm(S, n, 3);
+  S.scene = { id: n.id, pages: fillScene(chooseScene(LIB, S, n, 'after'), S, n), i: 0, then: 'sex' };
 }

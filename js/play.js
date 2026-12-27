@@ -106,10 +106,11 @@ function act(S, a, arg) {
 function together(S, n, slot) {
   if (!wants(S, n, 'sex') || !isPrivate(S, n)) { S.convo.offer = false; S.convo.lines = ['The moment passes, and neither of you chases it.']; return; }
   const secret = n.rel && !isOpen(n), key = slot || (secret ? 'affair' : n.times ? 'again' : 'first'); n.kissed = true;
-  S.scene = { id: n.id, pages: [...fillScene(chooseScene(LIB, S, n, key), S, n), ...fillScene(chooseScene(LIB, S, n, 'after'), S, n)], i: 0, then: 'sex' };
+  S.scene = { id: n.id, pages: fillScene(chooseScene(LIB, S, n, key), S, n), i: 0, then: 'start' };
 }
 function nextPage(S) {
   const s = S.scene; if (++s.i < s.pages.length) return; S.scene = null; const n = S.npcs[s.id];
+  if (s.then === 'start') { startSex(S, n, { fromKiss: true }); return; }
   if (s.then === 'sex') { afterSex(S, n); const k = learnPref(n); S.convo = null; S.loc = 'home'; const o = advance(S); tell(S, `Time has gone somewhere. ${nm(n)} is on your mind.`, k && `You learned something: ${k.like ? 'she likes' : 'she’s not keen on'} ${PREFS[k.k].label}.`, ...o); }
 }
 
