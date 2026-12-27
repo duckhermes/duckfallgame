@@ -102,7 +102,7 @@ function vSex() {
   return `${story}${x.lead ? `<p class="fine">${x.lead === 'you' ? 'You’re in charge for now.' : 'She’s in charge for now.'}</p>` : ''}${pleaOpen(S) ? `<div class="acts one plea">${btn('sex', `Do what she wants<small>${x.plea.label}</small>`, 'plea:', 'main')}</div>` : ''}${seg('sex', tabs)}${parts[at]()}<div class="end"><span>${posNow(x)}</span>${btn('endsex', 'Stop here')}</div>`;
 }
 const crowd = (S, n) => { const k = onlookers(S, n).length; return S.convo.where !== 'place' ? 'If she’ll risk it' : !k ? 'Nobody else is here right now' : `${k} other ${k === 1 ? 'person is' : 'people are'} here. She’d have to be bold`; };
-const portrait = n => { const w = outfitFor(S, n); return `<figure class="look"><img src="${spriteURL(n, w)}" width="96" height="96" alt=""><figcaption>${esc(spriteDesc(n, w))}</figcaption></figure>`; };
+const portrait = n => { const w = outfitFor(S, n); return `<figure class="look"><img src="${spriteURL(n, w)}" alt=""><figcaption>${esc(spriteDesc(n, w))}</figcaption></figure>`; };
 function vConvo() {
   const c = S.convo, n = S.npcs[c.id], f = n.g === 'f', on = c.beats > 0, priv = isPrivate(S, n), said = n.noDay >= S.day, q = withPartner(S, n) && partnerOf(S, n);
   const no = 'She’s said no for today', tabs = f ? [['chat', 'Chat'], ['romance', 'Romance'], ['do', 'Actions']] : [['chat', 'Chat'], ['do', 'Actions']], at = segOf('convo', tabs);
@@ -226,7 +226,7 @@ function cleanFamily(d) {   // an edited or damaged save can't pair up relatives
   for (const n of all) { const a = n.affair && d.npcs[n.affair], r = n.rel && d.npcs[n.rel.id]; if (a && isKin(n, a)) n.affair = a.affair = null; if (r && isKin(n, r)) n.rel = r.rel = null; }
 }
 function begin(d) { cleanFamily(d); S = d; if (S.sex && !(S.sex.act && S.npcs[S.sex.id] && S.convo && wants(S, S.npcs[S.sex.id], 'sex'))) S.sex = null; if (S.show && !S.npcs[S.show.id]) S.show = null; S.player.age = Math.max(ADULT, S.player.age); for (const n of Object.values(S.npcs)) for (const k in BODY[n.g]) n[k] = clamp(+n[k] || BODY[n.g][k].avg, BODY[n.g][k].min, BODY[n.g][k].max); _seed = (Date.now() ^ d.seed) >>> 0;
-  for (const n of Object.values(S.npcs)) { const r = rollKinks(n.per); for (const k in r) n[k] = Number.isFinite(n[k]) ? clamp(n[k], 0, 100) : r[k]; if (n.g === 'f' && !PASTELS[n.clothColor]) n.clothColor = pick(PASTEL); } S.player.dom ??= 50; S.player.sex ??= Math.min(80, 20 + 3 * Object.values(S.npcs).reduce((t, n) => t + n.times, 0));   // saves from before kinks
+  for (const n of Object.values(S.npcs)) { const r = rollKinks(n.per); for (const k in r) n[k] = Number.isFinite(n[k]) ? clamp(n[k], 0, 100) : r[k]; if (n.g === 'f' && !PASTELS[n.clothColor]) n.clothColor = pick(PASTEL); if (n.g === 'f' && !STYLES.includes(n.hairStyle)) n.hairStyle = STYLE_OF[n.cut] || 'shoulder'; } S.player.dom ??= 50; S.player.sex ??= Math.min(80, 20 + 3 * Object.values(S.npcs).reduce((t, n) => t + n.times, 0));   // saves from before kinks
   dirty(); Object.assign(U, { screen: 'game', tab: 'here', sheet: null, back: [], apt: null }); }
 function takeImport(t) {
   try { const d = JSON.parse(t); if (d.app !== 'duckfall') throw 0; let got = [];
@@ -282,7 +282,7 @@ document.addEventListener('click', async e => {
 function setBound(path, el) {
   const p = path.split('.'); let v = el.type === 'checkbox' ? el.checked : el.type === 'range' ? clamp(+el.value, +el.min, +el.max) : el.value, o;
   if (p[0] === 'find') { U.find = v; return; }
-  if (p[0] === 'n') { o = S.npcs[p[1]]; p.splice(0, 2); if (p[0] === 'age') v = clamp(v, ...ageLimits(S, o)); if (p[0] === 'first' && !v.trim()) return; if (p[0] === 'loy') o.loyBase = v; if (p[0] === 'per') dirty(); }
+  if (p[0] === 'n') { o = S.npcs[p[1]]; p.splice(0, 2); if (p[0] === 'age') v = clamp(v, ...ageLimits(S, o)); if (p[0] === 'first' && !v.trim()) return; if (p[0] === 'loy') o.loyBase = v; if (p[0] === 'per') dirty(); if (p[0] === 'cut' && STYLE_OF[v]) o.hairStyle = STYLE_OF[v]; }
   else if (p[0] === 'S') { o = S; p.shift(); if (p.at(-1) === 'age') v = Math.max(ADULT, v); } else { o = U; if (path === 'setup.size') v = +v; }
   const k = p.pop(); for (const x of p) o = o[x]; o[k] = v;
 }
@@ -300,6 +300,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && U.sheet) {
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
 async function boot(d) {
+  loadSheet(() => { if ($('.look')) render(); });
   const old = Store.get('setup'); if (old && old.body && old.odds) U.setup = { ...defaultSetup(), ...old };
   LIB = (Store.get('scenes') || {}).data || []; for (const k of ['auto', 's1', 's2', 's3']) { const b = Store.get(k); if (b) U.slots[k] = { label: b.label, at: b.at }; }
   if (d && d.U) { Object.assign(U, d.U, { note: '' }); if (d.S && validGame(d.S)) { const keep = { ...U }; begin(d.S); Object.assign(U, keep); } else if (U.screen === 'game') U.screen = 'title'; }

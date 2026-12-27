@@ -109,7 +109,7 @@ function prefMult(n, t, see) {   // 1.25 per match up to 1.5; a dislike takes a 
 // ---------- people ----------
 const EYES = { dark: ['dark brown', 'brown', 'hazel', 'near-black'], mixed: ['blue', 'green', 'grey', 'brown', 'hazel', 'dark brown'] };
 const HAIR = { dark: ['black', 'black', 'dark brown', 'dark brown', 'dyed chestnut', 'dyed copper'], mixed: ['blonde', 'light brown', 'brown', 'dark brown', 'black', 'auburn', 'red'] };
-const CUT = { f: ['long, straight', 'long, wavy', 'shoulder-length', 'bobbed', 'cropped', 'curly', 'tied-back', 'braided'], m: ['short', 'close-cropped', 'swept-back', 'curly', 'messy', 'shoulder-length', 'thinning'] };
+const CUT = { f: ['long, straight', 'long, wavy', 'shoulder-length', 'bobbed', 'cropped', 'curly', 'tied-back', 'very long', 'pinned-up', 'twin-tailed'], m: ['short', 'close-cropped', 'swept-back', 'curly', 'messy', 'shoulder-length', 'thinning'] };
 
 function rollKinks(per) { const [e, v] = KINKS[per], r = c => Math.round(clamp(c + bell() * 30, 0, 100)); return { exhib: r(e), voy: r(v), dom: Math.round(clamp((DOM[per] ?? 50) + bell() * 20, 0, 100)), squirt: P[per].g === 'f' ? int(0, 100) : 0 }; }
 function rollName(ctx, culture, g, last) {
@@ -156,7 +156,7 @@ function makePerson(ctx, g, o = {}) {
   n.loyBase = n.loy;
   for (const k in BODY[g]) n[k] = rollBody(g, k, s.body[g][k]);
   if (age >= 60) n.muscle = Math.round(n.muscle * 0.85);
-  Object.assign(n, rollPrefs(g)); n.skills = rollSexSkills(n.lib); Object.assign(n, rollKinks(n.per)); if (g === 'f') n.clothColor = pick(PASTEL);
+  Object.assign(n, rollPrefs(g)); n.skills = rollSexSkills(n.lib); Object.assign(n, rollKinks(n.per)); if (g === 'f') { n.clothColor = pick(PASTEL); n.hairStyle = STYLE_OF[n.cut]; }
   ctx.npcs[n.id] = n; return n;
 }
 const link = (a, b, kind, open) => { a.rel = { id: b.id, kind, open: !!open }; b.rel = { id: a.id, kind, open: !!open }; };

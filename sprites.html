@@ -13,7 +13,7 @@
   select { background: #2a1e26; color: inherit; border: 1px solid #4a3a42; padding: 4px 8px; }
   .preview { display: flex; gap: 24px; align-items: flex-start; margin-top: 20px; }
   canvas { image-rendering: pixelated; border: 1px solid #4a3a42; background: #2a1e26; }
-  .big { transform: scale(4); transform-origin: top left; margin-bottom: 180px; }
+  .big { transform: scale(4); transform-origin: top left; margin-bottom: 380px; }
   button { background: #4a3a42; color: inherit; border: none; padding: 8px 14px; cursor: pointer; }
   button:hover { background: #5a4a52; }
 </style>
@@ -33,21 +33,21 @@
   <label>Outfit <select id="outfit"></select></label>
   <button id="random">Random</button>
 </div>
-<div class="preview"><canvas id="small" width="64" height="64"></canvas><canvas id="big" width="64" height="64" class="big"></canvas></div>
+<div class="preview"><canvas id="small"></canvas><canvas id="big" class="big"></canvas></div>
 <p id="desc"></p>
 <script src="js/sprites.js"></script>
 <script>
 const $ = id => document.getElementById(id), fields = ['height', 'build', 'bust', 'hips', 'skin', 'hair', 'cut', 'clothColor', 'outfit'];
 const OUTFITS = { 'blouse and skirt': { top: { s: 'blouse' }, bottom: { s: 'skirt', skirt: true } }, 'low top and jeans': { top: { s: 'top', low: true }, bottom: { s: 'jeans', tight: true } }, 'jumper and trousers': { top: { s: 'jumper' }, bottom: { s: 'trousers' } }, 'vest and shorts': { top: { s: 'vest', low: true }, bottom: { s: 'shorts', short: true } }, 'short dress': { top: { s: 'dress', dress: true, skirt: true, short: true, low: true } }, 'long dress': { top: { s: 'dress', dress: true, skirt: true } } };
 const fill = (id, list) => { for (const [v, t] of list) $(id).add(new Option(t, v)); }, same = l => l.map(x => [x, x]);
-fill('skin', same(Object.keys(SKIN))); fill('hair', same(Object.keys(HAIR_TONE))); fill('cut', same(['long, straight', 'long, wavy', 'shoulder-length', 'bobbed', 'cropped', 'curly', 'tied-back', 'braided'])); fill('clothColor', Object.entries(PASTELS)); fill('outfit', same(Object.keys(OUTFITS)));
+fill('skin', same(Object.keys(SKIN))); fill('hair', same(Object.keys(HAIR_TONE))); fill('cut', same(['long, straight', 'long, wavy', 'shoulder-length', 'bobbed', 'cropped', 'curly', 'tied-back', 'very long', 'pinned-up', 'twin-tailed'])); fill('clothColor', Object.entries(PASTELS)); fill('outfit', same(Object.keys(OUTFITS)));
 function update() {
   const n = Object.fromEntries(fields.map(f => [f, $(f).value])), w = OUTFITS[n.outfit], src = createSprite(n, w);
-  for (const c of [$('small'), $('big')]) { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 64, 64); x.drawImage(src, 0, 0); } $('desc').textContent = spriteDesc(n, w);
+  for (const c of [$('small'), $('big')]) { c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(src, 0, 0); } $('desc').textContent = spriteDesc(n, w);
 }
 for (const f of fields) $(f).addEventListener('input', update);
 $('random').addEventListener('click', () => { for (const f of fields) { const e = $(f); if (e.options) e.selectedIndex = Math.floor(Math.random() * e.options.length); else e.value = +e.min + Math.random() * (e.max - e.min); } update(); });
-update();
+update(); loadSheet(update);
 </script>
 </body>
 </html>

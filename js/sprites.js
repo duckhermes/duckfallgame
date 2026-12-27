@@ -1,13 +1,59 @@
-// The small picture shown while you talk to a woman: her build, skin, hair and what she has on, in pastels only.
+// The picture shown while you talk to a woman: her build, skin, hair and what she has on, in pastels only.
 // createSprite(n, w) draws it and spriteDesc(n, w) says it in words. w is her outfit from clothes.js; without one she gets a plain top and skirt.
+// It's drawn from assets/sprites/sheet.png, and from simple shapes until that has loaded, or if it can't be read (such as when the page is opened as a file).
 const PASTELS = { '#f5c6d6': 'pale pink', '#d4c4f0': 'lilac', '#c8e0f0': 'pale blue', '#d8f0c8': 'soft green', '#f0e0c8': 'cream', '#f0d0c8': 'peach', '#e8d0f0': 'pale mauve', '#c8f0e0': 'mint' }, PASTEL = Object.keys(PASTELS);
 const SKIN = { fair: '#f6d9c6', freckled: '#f3d0b8', light: '#efc9ac', olive: '#d9b08a', 'light tan': '#dcae86', tan: '#cb9a70', 'warm brown': '#b07a52', brown: '#96633f', 'deep brown': '#75482d', 'dark brown': '#5c3823' };
-const HAIR_TONE = { black: '#2b2430', 'dark brown': '#4a3230', brown: '#6b4a3a', 'light brown': '#94694a', blonde: '#e3c386', auburn: '#8d4a35', red: '#b85f3f', silver: '#c9c9d2', greying: '#8f8a92', white: '#ece8ea', 'dyed chestnut': '#7d4632', 'dyed copper': '#c07748', 'dyed pink': '#eaa9c0', 'dyed blue': '#9dbbe0' };
+const HAIR_TONE = { black: '#2c272a', 'dark brown': '#4a3230', brown: '#6b4a3a', 'light brown': '#94694a', blonde: '#e3c386', auburn: '#8d4a35', red: '#b85f3f', silver: '#c9c9d2', greying: '#8f8a92', white: '#d8d3d6', 'dyed chestnut': '#7d4632', 'dyed copper': '#c07748', 'dyed pink': '#eaa9c0', 'dyed blue': '#9dbbe0' };
 const PLAIN = { top: { s: 'top', on: true }, bottom: { s: 'skirt', on: true, skirt: true } };
 const clothColor = n => PASTELS[n.clothColor] ? n.clothColor : PASTEL[0], secondColor = n => PASTEL[(PASTEL.indexOf(clothColor(n)) + 3) % PASTEL.length];
 const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 
-function createSprite(n, w = PLAIN) {
+
+// ---------- from the sheet ----------
+// The sheet has a 44 by 120 cell for the body, then one per hairstyle. The top half is colour, the lower half says which part each pixel is (part number times 20).
+const STYLES = ['pixie', 'bob', 'shoulder', 'long', 'wavy', 'verylong', 'ponytail', 'bun', 'twintails', 'curly'];
+const STYLE_OF = { cropped: 'pixie', bobbed: 'bob', 'shoulder-length': 'shoulder', 'long, straight': 'long', 'long, wavy': 'wavy', 'very long': 'verylong', 'tied-back': 'ponytail', 'pinned-up': 'bun', 'twin-tailed': 'twintails', curly: 'curly', braided: 'ponytail' };
+const CW = 44, CH = 120, LEFT = 6, TOP = 8, FACE = 1, HAIRS = 2, CLOTH = 3, PANTS = 4, ARM = 5, FAR_ARM = 6, CHEST = 7, MIDRIFF = 8, LEGS = 9, FEET = 10, NECK = 11;
+const lum = (r, g, b) => r * 0.3 + g * 0.59 + b * 0.11, rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), BARE = [236, 184, 140], BARE_LUM = lum(...BARE);
+let _sheet = null;
+function readSheet(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data, cells = [];
+  for (let k = 0; k <= STYLES.length; k++) { const part = new Uint8Array(CW * CH), col = [], sum = {}; for (let y = 0; y < CH; y++) for (let i = 0; i < CW; i++) { const a = (y * c.width + k * CW + i) * 4, b = ((y + CH) * c.width + k * CW + i) * 4, j = y * CW + i, p = d[b + 3] ? Math.round(d[b] / 20) : 0; part[j] = p; col[j] = [d[a], d[a + 1], d[a + 2]]; if (p) { const s = sum[p] = sum[p] || [0, 0]; s[0] += lum(...col[j]); s[1]++; } } const mean = {}; for (const p in sum) mean[p] = sum[p][0] / sum[p][1]; cells.push({ part, col, mean }); }
+  return cells;
+}
+function loadSheet(done) { if (typeof Image === 'undefined') return; const img = new Image(); img.onload = () => { try { _sheet = readSheet(img); _sprite = ['', '']; done && done(); } catch {} }; img.src = 'assets/sprites/sheet.png'; }
+
+const shapeOf = w => {   // how a garment is shaped, from its name and flags
+  const t = w.top, name = t.n || t.s, none = /vest|camisole|sundress|slip|strappy|nightdress|gym top|sports top|crochet|scoop/.test(name) || (t.s === 'top' && t.low), long = !/T-shirt/.test(name) && /shirt|blouse|jumper|cardigan|hoodie|polo|gown|sleeved|velvet|shirt dress/.test(name);
+  return { sleeve: none ? 0 : long ? 57 : 37, low: !!t.low, high: /polo|high-neck/.test(name), cropped: /cropped/.test(name) };
+};
+function layered(n, w) {
+  const body = _sheet[0], head = _sheet[1 + Math.max(0, STYLES.indexOf(n.hairStyle || STYLE_OF[n.cut] || 'shoulder'))], g = shapeOf(w), t = rgb(clothColor(n)), l = w.top.dress ? t : rgb(secondColor(n)), b = w.top.dress ? w.top : w.bottom || PLAIN.bottom, skin = rgb(SKIN[n.skin] || SKIN.light).map(v => v * 0.97), hair = rgb(HAIR_TONE[n.hair] || HAIR_TONE['dark brown']);
+  const num = (v, d) => Number.isFinite(+v) ? +v : d, layer = () => new Array(CW * CH), at = (x, y) => (y + TOP) * CW + x + LEFT, dye = (c, r) => c.map(v => v * Math.max(0.3, Math.min(1.14, r))), far = layer(), mid = layer(), near = layer(), hem = b.short ? 69 : b.skirt ? 86 : 97, shoes = l.map(v => v * 0.6);
+  for (let j = 0; j < CW * CH; j++) {
+    const p = body.part[j]; if (!p) continue; const y = Math.floor(j / CW) - TOP, x = j % CW - LEFT, c = body.col[j], L = lum(...c), r = p === CLOTH || p === PANTS ? L / body.mean[CLOTH] : L / BARE_LUM, flesh = () => skin.map((v, i) => Math.min(255, v * c[i] / BARE[i])); let out;
+    if (p === CLOTH) out = dye(t, !g.low && y < 34 && x > 9 && x < 25 ? Math.max(r, 0.94) : r); else if (p === PANTS) out = dye(l, b.skirt ? r : 1.04); else if (p === CHEST) out = g.low ? flesh() : dye(t, Math.max(r, 0.9)); else if (p === NECK) out = g.high || (!g.low && y > 23) ? dye(t, r) : flesh();
+    else if (p === MIDRIFF) out = g.cropped && y < 55 ? flesh() : w.top.dress ? dye(t, r) : dye(l, y < 55 ? 0.86 : 1.04); else if (p === ARM || p === FAR_ARM) out = y < g.sleeve ? dye(t, y >= g.sleeve - 1 ? r * 0.75 : r) : flesh(); else if (p === LEGS) out = !b.skirt && y < hem ? dye(l, y >= hem - 1 ? r * 0.75 : y < 64 && x > 8 && x < 26 ? Math.max(r, 1.02) : r) : flesh(); else if (p === FEET) out = dye(shoes, r); else out = flesh();
+    (p === FAR_ARM ? far : p === ARM ? near : mid)[j] = out;
+  }
+  const span = y => { let a = CW, z = -1; for (let i = 0; i < CW; i++) if (mid[(y + TOP) * CW + i]) { a = Math.min(a, i - LEFT); z = i - LEFT; } return [a, z]; };
+  if (b.skirt) {   // over the legs, straight or flared
+    let [a, z] = span(54); for (let y = w.top.dress ? 52 : 50; y < hem; y++) { const s = span(y); if (b.tight) { a = y < 62 ? Math.min(a, s[0]) : Math.max(a, Math.min(a + 0.12, s[0])); z = y < 62 ? Math.max(z, s[1]) : Math.max(s[1], z - 0.2); } else if (y > 54) { a -= 0.16; z += 0.16; }
+      const A = Math.round(a), Z = Math.round(z); for (let x = A; x <= Z; x++) { const k = (x - A) / (Z - A), fold = !b.tight && y > 58 && (x * 2 + Math.floor(k * 3)) % 7 === 0 ? 0.1 : 0; mid[at(x, y)] = dye(l, x === A || x === Z || y === hem - 1 ? 0.55 : 1.06 - Math.abs(k - 0.32) * 0.5 - fold - (y < 51 ? 0.18 : 0)); } }
+  } else if (!b.tight && !b.short) for (let y = 62; y < hem; y++) { const row = []; for (let x = -LEFT; x < CW - LEFT; x++) row.push(body.part[at(x, y)] === LEGS); for (let i = 1; i < CW - 1; i++) if (!row[i] && (row[i - 1] || row[i + 1])) { const e = at(i - LEFT, y), inn = at(i - LEFT + (row[i - 1] ? -1 : 1), y); if (!mid[e]) { mid[e] = dye(l, 0.55); mid[inn] = dye(l, 0.86); } } }   // looser legs
+  const less = (v, k) => v < 0 ? v * k : v, bust = less((num(n.bust, 50) - 50) / 50, 0.35), hips = less((num(n.hips, 50) - 50) / 50, 0.6), build = less((num(n.build, 42) - 42) / 58, 0.3), span2 = y => { let z = -1; for (let i = 0; i < CW; i++) if (shaped[(y + TOP) * CW + i]) z = i - LEFT; return z; }, wave = (y, a, z) => y < a || y > z ? 0 : Math.sin(Math.PI * (y - a) / (z - a)), shaped = layer();
+  for (let y = 21; y < CH - TOP; y++) { const [a, z] = span(y); if (z < 0) continue; const side = hips * 2.2 * wave(y, 46, 82) + build * 1.8 * wave(y, 30, 96), A = a - Math.round(side), Z = z + Math.round(side + bust * 3.2 * wave(y, 27, 42)), m = 16; for (let x = A; x <= Z; x++) { const from = x < m ? m - (m - x) * (m - a) / (m - A) : m + (x - m) * (z - m) / Math.max(1, Z - m); shaped[at(x, y)] = mid[at(Math.round(from), y)]; } }
+  for (let y = 22; y < 46; y++) { const z = span2(y), up1 = span2(y - 1), dn = span2(y + 1); if (z > Math.max(up1, dn)) { shaped[at(z - 1, y)] = shaped[at(z, y)]; shaped[at(z, y)] = undefined; } }   // no one-pixel spikes
+  const canvas = document.createElement('canvas'); canvas.width = CW; canvas.height = CH; const ctx = canvas.getContext('2d'), img = ctx.createImageData(CW, CH), up = Math.round(Math.max(-1, Math.min(1, (num(n.height, 165) - 165) / 22)) * 4), knee = 84 + TOP;   // taller or shorter below the knee
+  const top = layer(); for (let j = 0; j < CW * CH; j++) { const p = head.part[j]; if (p) { const c = head.col[j]; top[j] = p === HAIRS ? hair.map(v => v * Math.max(0.4, Math.min(1.35, 1 + (lum(...c) / head.mean[HAIRS] - 1) * 0.85))) : skin.map((v, i) => Math.min(255, v * c[i] / BARE[i])); } }
+  for (let y = 0; y < CH; y++) { const from = y >= knee ? y : Math.min(knee - 1, y + up); if (from < 0) continue; for (let x = 0; x < CW; x++) { const j = from * CW + x, c = top[j] || near[j] || shaped[j] || far[j]; if (c) img.data.set([c[0], c[1], c[2], 255], (y * CW + x) * 4); } }
+  ctx.putImageData(img, 0, 0); return canvas;
+}
+const createSprite = (n, w = PLAIN) => _sheet ? layered(n, w) : simple(n, w);
+
+// ---------- from simple shapes ----------
+function simple(n, w = PLAIN) {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64; const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
   const box = (c, x, y, wd, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(wd), Math.round(h)); }, mid = (c, y, wd, h = 1) => { const r = Math.round(wd / 2); box(c, 32 - r, y, r * 2, h); };
   const num = (v, d) => Number.isFinite(+v) ? +v : d, build = num(n.build, 42) / 100, bust = num(n.bust, 50) / 100, hips = num(n.hips, 50) / 100, tall = Math.max(0, Math.min(1, (num(n.height, 165) - 147) / 43));
@@ -33,4 +79,4 @@ function spriteDesc(n, w = PLAIN) {
   return `A ${top}${b ? ` and ${/[^s]s$/.test(b.s) ? '' : 'a '}${PASTELS[secondColor(n)]} ${b.s}` : ''}, with ${[cut, n.hair || 'dark'].filter(Boolean).join(' ')} hair.`;
 }
 let _sprite = ['', ''];   // the last one drawn, since the screen redraws on every tap
-function spriteURL(n, w) { const key = JSON.stringify([n.id, n.height, n.build, n.bust, n.hips, n.skin, n.hair, n.cut, n.clothColor, w]); if (_sprite[0] !== key) _sprite = [key, createSprite(n, w).toDataURL()]; return _sprite[1]; }
+function spriteURL(n, w) { const key = JSON.stringify([n.id, n.height, n.build, n.bust, n.hips, n.skin, n.hair, n.cut, n.hairStyle, n.clothColor, w]); if (_sprite[0] !== key) _sprite = [key, createSprite(n, w).toDataURL()]; return _sprite[1]; }

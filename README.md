@@ -15,7 +15,7 @@ A mostly text, single-player life sim for adults, set in a ten-storey apartment 
 | `js/clothes.js` | Outfits, how revealing they are, and what they leave within reach |
 | `js/heat.js` | How she makes a move, how she feels about where you are, and her enjoyment |
 | `js/strokes.js` | How you move inside her, each woman's reactions and size lines, and holding back at the edge |
-| `js/sprites.js` | The small pastel picture of a woman and its caption, shown while you talk (`sprites.html` previews it) |
+| `js/sprites.js`, `assets/sprites/` | The picture of a woman and its caption, shown while you talk (`sprites.html` previews it) |
 | `js/sex.js` | Turn-by-turn sex: body parts, positions, undressing, her moves, and the text |
 | `js/store.js` | Saves, on the device and in private Claude storage |
 | `js/ui.js`, `css/style.css` | Screens |
