@@ -64,7 +64,7 @@ function defaultSetup() {
   const odds = {}; for (const id in P) odds[id] = 2;
   const pl = {}; for (const k in BODY.m) pl[k] = BODY.m[k].avg;
   return { country: 'singapore', wealth: 'middle', job: 'remote', size: 1, women: 60, grown: 60, outsiders: 50, age: { f: { avg: 42, vary: 75 }, m: { avg: 42, vary: 75 } }, body, odds,
-    player: { name: 'Alex', age: 30, manner: 'charming', ...pl } };
+    player: { name: 'Alex', age: 30, manner: 'charming', dom: 50, ...pl } };
 }
 const spread = (d, vary) => (d.max - d.min) * 0.45 * vary / 100;
 function rangeOf(g, k, s) { const d = BODY[g][k], w = spread(d, s.vary); return [clamp(s.avg - w, d.min, d.max), clamp(s.avg + w, d.min, d.max)]; }
@@ -111,7 +111,7 @@ const EYES = { dark: ['dark brown', 'brown', 'hazel', 'near-black'], mixed: ['bl
 const HAIR = { dark: ['black', 'black', 'dark brown', 'dark brown', 'dyed chestnut', 'dyed copper'], mixed: ['blonde', 'light brown', 'brown', 'dark brown', 'black', 'auburn', 'red'] };
 const CUT = { f: ['long, straight', 'long, wavy', 'shoulder-length', 'bobbed', 'cropped', 'curly', 'tied-back', 'braided'], m: ['short', 'close-cropped', 'swept-back', 'curly', 'messy', 'shoulder-length', 'thinning'] };
 
-function rollKinks(per) { const [e, v] = KINKS[per], r = c => Math.round(clamp(c + bell() * 30, 0, 100)); return { exhib: r(e), voy: r(v) }; }
+function rollKinks(per) { const [e, v] = KINKS[per], r = c => Math.round(clamp(c + bell() * 30, 0, 100)); return { exhib: r(e), voy: r(v), dom: Math.round(clamp((DOM[per] ?? 50) + bell() * 20, 0, 100)) }; }
 function rollName(ctx, culture, g, last) {
   const c = NAMES[culture]; let first, tries = 0;
   do first = pick(c[g]); while (ctx.firsts.has(first) && ++tries < 40);
@@ -232,7 +232,7 @@ function newGame(setup, seed) {
     const b = add(n.g === 'f' ? 'm' : 'f', { role: 'lover', age: n.age + int(-10, 6), stat: 'single' }); if (b) { b.host = n.id; n.affair = b.id; b.affair = n.id; lovers++; } }
   while (out.length < max) { const h = pick(res); const b = add(chance(setup.women / 100) ? 'f' : 'm', { role: 'friend', age: h.age + int(-5, 5), stat: 'single' }); b.host = h.id; }
 
-  const S = { v: 1, seed, setup, day: 1, block: 1, money: 0, owed: 0, npcs: ctx.npcs, apts, home: mine.no, player: { g: 'm', vibe: setup.player.manner, ...setup.player, age: Math.max(ADULT, setup.player.age), skills: rollSexSkills(55) },
+  const S = { v: 1, seed, setup, day: 1, block: 1, money: 0, owed: 0, npcs: ctx.npcs, apts, home: mine.no, player: { g: 'm', vibe: setup.player.manner, ...setup.player, age: Math.max(ADULT, setup.player.age), skills: rollSexSkills(55), dom: setup.player.dom ?? 50 },
     loc: 'home', guest: null, msgs: [], news: [], text: [], talked: {}, did: {}, set: { numbers: false, cheats: false }, convo: null, scene: null };
   S.money = rentDue(S);
   return S;

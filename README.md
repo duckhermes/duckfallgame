@@ -12,7 +12,8 @@ A text-only, single-player life sim for adults, set in a ten-storey apartment bu
 | `js/sim.js` | Routines, meters, suspicion, rent and the passing of time |
 | `js/play.js` | Everything the player can do |
 | `js/scenes.js` | Scene slots and their default text |
-| `js/sex.js` | Turn-by-turn sex: skills, arousal, condoms, choices and their text |
+| `js/clothes.js` | Outfits, how revealing they are, and what they leave within reach |
+| `js/sex.js` | Turn-by-turn sex: body parts, positions, undressing, her moves, and the text |
 | `js/store.js` | Saves, on the device and in private Claude storage |
 | `js/ui.js`, `css/style.css` | Screens |
 
@@ -31,12 +32,19 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 
 ## How sex works
 
-1. She says yes to going to bed, and a short scene from `js/scenes.js` leads in. Or you kiss in private, choose “Take it further”, and she wants to as well.
-2. Each turn you choose what to do. Her arousal and yours fill as bars, and skills change how quickly. The condom talk has to come before penetration.
-3. From 60 you can hold back, or finish and choose where. At 100 you finish whether you meant to or not. She can finish more than once.
-4. The “Afterwards” scene plays, time moves on, and the skills you used go up by one. If she finished, she’s more attracted to you.
+1. She says yes to going to bed, and a short scene from `js/scenes.js` leads in. Or you're kissing or close, choose “Take it further”, and she wants to as well. In the lift, a quiet corner or the toilets at the café, bar or gym she also has to be willing to risk it (`boldHere()`), and someone can walk in.
+2. Each turn you set what your left hand, right hand, mouth and penis are doing, and press “Go on”. They keep doing it until you change them. Undressing, changing position and asking her for something each take a turn of their own.
+3. The text describes each part in turn with her reaction, then what she does with her hands, mouth and body.
+4. Arousal fills for both of you. From 60 you can hold back or choose where to finish; at 100 you finish either way. She can finish more than once.
+5. The “Afterwards” scene plays, time moves on, and the skills you used go up by one.
 
-You can stop at any point. `sexOptions()` lists what's allowed each turn and `sexAction()` refuses anything else, so new actions have to be added to both. `stealth_remove` (secretly taking the condom off) is still in `sexAction()` from the first draft, but it isn't offered or reachable in the game.
+**What's possible** is worked out by `actLock()` from four things: the position (`POS`, by surface, with surfaces listed per place in `SURFACES`), what's still on (`coverB()` and `coverG()`), what your other hand is doing, and whether she's holding that hand. Hands can go under a skirt or dress, but not leggings or jeans.
+
+**Dominance** (`dom`) decides who leads when you both reach for something: catching your hand, changing position, who undresses first. It never decides whether she wants it. The condom talk comes before penetration, her answer stands, anything in `x.no` stays locked, and you can stop at any point.
+
+## Outfits
+
+`outfitFor()` picks clothes from `WARDROBE` by personality, place and time of day, and keeps them for the day. Exhibitionists choose more revealing things and skip underwear more often. `outfitText()` describes what you'd notice, such as cleavage, thin fabric or no bra.
 
 ## Moving closer
 

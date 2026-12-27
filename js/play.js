@@ -10,8 +10,8 @@ const shiftPay = S => { const b = baseRent(S.setup), j = JOBS[S.setup.job]; retu
 const tell = (S, ...t) => { S.text = t.filter(Boolean); };
 const isPrivate = (S, n) => ['home', 'apt'].includes(S.convo && S.convo.where) && !withPartner(S, n) && !(S.convo.where === 'apt' && familyIn(S, n));
 // Quiet corners where the two of you might not be seen, the hours they're quiet, and the odds of being walked in on.
-const NOOKS = { lift: [[0, 1, 2, 3, 4, 5], 0.12], laundry: [[0, 1, 2, 3, 4], 0.16], gym: [[0, 4], 0.14], garden: [[4], 0.12], rooftop: [[4, 5], 0.08] };
-const nook = (S, n) => { const c = S.convo, k = c && (c.where === 'lift' ? 'lift' : c.where === 'place' ? S.loc : ''); return NOOKS[k] && NOOKS[k][0].includes(S.block) && (k === 'lift' || whoAt(S, k).every(x => x.id === n.id)) ? k : ''; };
+const NOOKS = { lift: [[0, 1, 2, 3, 4, 5], 0.12], laundry: [[0, 1, 2, 3, 4], 0.16], gym: [[0, 4], 0.14], garden: [[4], 0.12], rooftop: [[4, 5], 0.08], toilet: [[0, 1, 2, 3, 4, 5], 0.06] }, TOILETS = ['cafe', 'bar', 'gym'];
+const nook = (S, n) => { const c = S.convo, k = c && (c.where === 'lift' || c.where === 'toilet' ? c.where : c.where === 'place' ? S.loc : ''); return NOOKS[k] && NOOKS[k][0].includes(S.block) && (k === c.where || whoAt(S, k).every(x => x.id === n.id)) ? k : ''; };
 // She may offer to show herself. The player looks or doesn't; her private details are learned only by looking, or by intimacy.
 const mayShow = (S, n, odds) => { if (S.did['s' + n.id] || !wants(S, n, 'show') || !(isPrivate(S, n) || nook(S, n)) || Math.random() > odds) return; S.did['s' + n.id] = 1; S.show = { id: n.id, at: 0 }; };
 function linger(S) {   // letting time pass at home, with a view of the other windows
@@ -35,7 +35,7 @@ function walkIn(S, n, spot) {
   }
   c.near = false; c.beats = 0; c.caught = true;
   if (p && !isOpen(n)) up(p, 'sus', w.id === p.id ? 60 : w.per === 'gossip' ? 30 : 15);
-  news(S, `${nm(w)} walked in on you and ${nm(n)} in the ${PLACES[spot] ? PLACES[spot].name.toLowerCase() : 'lift'}. The whole building has heard.`);
+  news(S, `${nm(w)} walked in on you and ${nm(n)} ${spot === 'rooftop' ? 'on' : 'in'} the ${PLACES[spot] ? PLACES[spot].name.toLowerCase() : spot === 'toilet' ? 'toilets' : 'lift'}. The whole building has heard.`);
   return `${spot === 'lift' ? 'The lift doors open' : 'The door opens'}. It’s ${nm(w)}${p && w.id === p.id ? `, ${hers(n)} ${n.rel.kind === 'married' ? 'husband' : 'boyfriend'}` : ''}. ${CAUGHT[P[n.per].vibe]}`;
 }
 const list = (S, ids) => ids.map(i => nm(S.npcs[i])).join(' and ');
@@ -71,10 +71,11 @@ function lift(S) {
 // ---------- conversation ----------
 function meet(S, n, where, offer) {
   const p = P[n.per], first = !n.met, lines = []; n.met = true;
-  if (first) lines.push(`You haven’t met before. This is ${nm(n)}${n.apt ? ` from ${n.apt}` : `, ${roleText(S, n)}`}: ${figure(n)}, with ${n.cut} ${n.hair} hair and ${n.eyes} eyes, in ${p.style}.`);
+  if (first) lines.push(`You haven’t met before. This is ${nm(n)}${n.apt ? ` from ${n.apt}` : `, ${roleText(S, n)}`}: ${figure(n)}, with ${n.cut} ${n.hair} hair and ${n.eyes} eyes${n.g === 'f' ? '' : `, in ${p.style}`}.`);
   lines.push(other(p.hi, n.lastHi)); n.lastHi = lines[lines.length - 1];
-  const again = S.talked[n.id] === tick(S);
+  const again = S.talked[n.id] === tick(S), was = n.lastWear;
   S.convo = { id: n.id, where, beats: again ? 0 : 6, lines, topics: topicsFor(n), offer: false }; S.talked[n.id] = tick(S);
+  if (n.g === 'f') { const t = outfitText(S, n); if (t !== was) lines.splice(first ? 1 : 0, 0, t); n.lastWear = t; }
   if (again) lines.push(`You’ve only just talked. ${cap(they(n))} has things to do. Try again later.`);
   else if (isPrivate(S, n) && wants(S, n, 'sex') && (offer || (n.aro > 65 && Math.random() < 0.5))) { S.convo.offer = true; lines.push(!speaks(n) ? 'She steps in close, takes your hand, and tilts her head towards the bedroom. She waits, eyebrows raised, for your answer.' : n.times ? `She steps in close. “I want you,” she says. “Now, if you do too.”` : `She stops talking mid-sentence. “I want you to stay,” she says. “You know how I mean it. Do you want to?”`); }
   else if (!first) mayShow(S, n, 0.25);
@@ -92,9 +93,10 @@ function act(S, a, arg) {
   const say = (...x) => L.push(...x.filter(Boolean)); const used = () => { c.beats--; };
   if (a === 'bye') { S.convo = null; tell(S, `You leave ${nm(n)} to ${hers(n)} ${BLOCKS[S.block].toLowerCase().replace('late ', '').replace('early ', '')}.`); return; }
   if (a === 'yes' && c.offer) return together(S, n, 'hers');
-  const more = c.more || (c.near && priv && n.kissed); c.more = false;   // open only straight after a kiss, or while she's close
+  const quiet = nook(S, n), more = c.more || (c.near && (priv || quiet) && n.kissed); c.more = false;   // open only straight after a kiss, or while she's close
   if (a === 'more' && more) {
     if (startSex(S, n, { fromKiss: true })) return;
+    if (!priv && wants(S, n, 'sex')) { say('“Not here,” she murmurs, though she doesn’t let go of you. “Somewhere with a lock.”'); c.lines = L; return; }
     c.near = false; turnedDown(S, n); say('She catches your hand and holds it still. “Just this, tonight,” she says. You tell her that’s fine, and it is.');
   }
   if (a === 'less' && more) say('You let the kiss be a kiss. She straightens your collar, smiling.');
@@ -133,6 +135,10 @@ function act(S, a, arg) {
     if (!priv && spot && !c.watched && Math.random() < NOOKS[spot][1] * (under ? 1.6 : 1)) say(walkIn(S, n, spot));
   }
   if (a === 'back' && c.near) { c.near = false; say('You ease back. She fixes her hair, still watching you.'); }
+  if (a === 'toilet' && f && n.kissed && c.where === 'place' && TOILETS.includes(S.loc)) {
+    used(); if (wants(S, n, 'sex') && boldHere(n)) { c.where = 'toilet'; c.near = false; if (startSex(S, n, { fromKiss: true })) { S.sex.text.unshift('You go first. A minute later she slips in after you and slides the bolt across.'); return; } }
+    if (wants(S, n, 'sex')) say('She looks at the door, then at you. “In there? No. Take me home and ask me again.”'); else { turnedDown(S, n); say(p.no); }
+  }
   if (a === 'gift' && !S.did['g' + n.id]) { const cost = giftCost(S); if (S.money < cost) say('You check your wallet and think better of it.'); else { used(); S.money -= cost; S.did['g' + n.id] = 1; up(n, 'tr', 4); if (f) { charm(S, n, 5); risk(S, n, 1); } say(f ? pick(['You’ve brought her the small thing she mentioned once, in passing.', 'You hand her flowers, badly wrapped.', 'You’ve brought the good chocolate.']) : 'You’ve brought a couple of good beers.', `“You didn’t have to,” says ${nm(n)}, already unwrapping.`.replace('unwrapping', f ? 'smiling' : 'opening one')); } }
   if (a === 'number') { used(); if (n.tr >= 12) { n.phone = true; say(`${nm(n)} types ${hers(n)} number into your phone, and adds a duck emoji for reasons of ${hers(n)} own.`); } else say(`“Let’s bump into each other a few more times first,” says ${nm(n)}.`); }
   if (a === 'favour' && !S.did['f' + n.id]) {
@@ -145,7 +151,7 @@ function act(S, a, arg) {
   }
   if (a === 'kiss' && f) {
     used(); if (!wants(S, n, 'kiss')) { turnedDown(S, n); say(p.no, 'You step back and leave it there.'); if (n.att < 20) up(n, 'tr', -3); }
-    else { heat(S, n, 10); charm(S, n, 5); if (n.rel && !isOpen(n)) up(n, 'loy', -3); risk(S, n, priv ? 1 : 5); c.more = priv; if (!n.kissed) { n.kissed = true; c.lines = [speaks(n) ? `“Well,” says ${nm(n)}, a little out of breath.` : react(n, 'kiss')]; S.scene = { id: n.id, pages: fillScene(chooseScene(LIB, S, n, 'kiss'), S, n), i: 0, then: 'kiss' }; return; } say(react(n, 'kiss')); }
+    else { heat(S, n, 10); charm(S, n, 5); if (n.rel && !isOpen(n)) up(n, 'loy', -3); risk(S, n, priv ? 1 : 5); c.more = priv || !!quiet; if (!n.kissed) { n.kissed = true; c.lines = [speaks(n) ? `“Well,” says ${nm(n)}, a little out of breath.` : react(n, 'kiss')]; S.scene = { id: n.id, pages: fillScene(chooseScene(LIB, S, n, 'kiss'), S, n), i: 0, then: 'kiss' }; return; } say(react(n, 'kiss')); }
   }
   if (a === 'home' && f) {
     used(); if (n.att >= 25 && n.tr >= 25 && n.noDay < S.day && !withPartner(S, n)) { S.loc = 'home'; S.guest = n.id; dirty(); c.where = 'home'; c.near = false; c.beats = Math.max(c.beats, 4); say(`“Go on, then,” says ${nm(n)}. “Show me how you live.” She walks around your apartment, reading the spines of your books.`); }

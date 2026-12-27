@@ -60,3 +60,6 @@ dl{margin:12px 0}.row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:
 .end{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:14px;color:var(--soft)}
 h2 .nm{color:inherit;text-decoration-color:var(--lit)}
 .topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--panel);border-radius:10px;padding:10px}.topics p{grid-column:1/-1;margin:0 4px}.topics small{display:block;font-size:13px;color:var(--soft)}.topics button{background:#553747;padding:8px 4px;font-size:15px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px}.part small{color:var(--soft)}.part.open{background:#4b2f3e}.pick{padding:4px 0 10px}.pick button{min-height:44px;font-size:15px;padding:8px 10px;background:#4b2f3e}.pick .on{background:var(--lit);color:var(--dark)}
+.go{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));padding:10px 0;background:var(--bg);z-index:1}.go button{width:100%}.shut{margin-top:10px}.rows+details{margin-top:8px}
+.end button{flex:none;white-space:nowrap}
