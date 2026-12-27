@@ -110,6 +110,34 @@ person('m', 'idiot', 'Lovable idiot', 'Confidently wrong about everything', { ag
 
 const WOMEN = Object.values(P).filter(p => p.g === 'f'), MEN = Object.values(P).filter(p => p.g === 'm');
 
+// How each woman answers when you move in close: she welcomes it, she responds to your hands, she isn't in the mood.
+const CLOSE = {
+  overachiever: ['“This is a terrible idea,” she says, already pulling you in by the lapel. “I’ve been having it all week.”', '“Don’t be careful,” she says against your ear. “I’m careful all day.”', '“Ask me when I’ve stopped thinking about work,” she says, and straightens your collar.'],
+  party: ['“Finally!” She backs up against the wall and takes you with her.', 'She laughs into your neck and pushes herself into your hands. “More. Don’t get shy now.”', '“Buy me a drink first, trouble,” she says, bumping you away with her hip.'],
+  artist: ['She doesn’t say anything. She takes your hand and puts it on her waist herself, scarlet to the ears.', 'Her breath catches. “I’ve drawn this,” she whispers. “It’s better.”', '“I… maybe not yet,” she says, but she’s smiling at her shoes.'],
+  influencer: ['She checks her phone is off, which you’ve never seen her do. “Come here, then.”', '“You’re ruining my outfit,” she breathes, and holds your hand exactly where it is.', '“Not in this light,” she says, and winks.'],
+  newcomer: ['“Here?” she whispers, delighted, looking both ways. “Yes. Here.”', 'She says something quick and soft in another language. You don’t need it translated.', '“You are very bold,” she laughs, patting your chest. “Another day, maybe.”'],
+  newlywed: ['She looks over her shoulder, then takes hold of your shirt. “Quickly. Before I’m sensible.”', '“I think about this,” she admits, pressing back into you. “At breakfast. It’s awful.”', 'She lets you stand close a moment, then slips aside. “Not today. Don’t stop trying.”'],
+  shark: ['“I was wondering how long you’d take.” She hooks a finger in your belt and closes the gap herself.', '“Lower,” she says, in the voice she uses for closing deals.', '“Bad timing,” she says, checking her watch. “Good instinct.”'],
+  freespirit: ['“Mm, yes please.” She loops her arms round your neck as if she’d been waiting for the bus and it came.', 'She moves your hand where she wants it and hums. “There. Isn’t it easy when people just say?”', '“Not feeling it this minute, love. Stay close, though. You’re warm.”'],
+  gossip: ['“If you tell anyone about this,” she murmurs, pulling you close, “tell them I was magnificent.”', '“Oh, I’d heard you were good with your hands,” she gasps. “I started that one.”', '“People would talk,” she says. “I’d make sure of it. Not today.”'],
+  nurse: ['“I’ve got ten minutes and no patience.” She draws you in by the front of your shirt.', 'She lets her head fall back. “That’s the first thing all week that’s made my shoulders drop.”', '“I’m asleep on my feet,” she says, leaning on you briefly. “Try me when I’m conscious.”'],
+  neglected: ['She goes very still, then folds into you. “Yes,” she says. “God, yes. Please.”', '“Nobody’s touched me like that in years,” she says, and holds your hand in place with both of hers.', 'She touches your cheek. “I like that you want to. Let me get used to it.”'],
+  divorcee: ['“That’s going on the list,” she says, and drags you closer by the belt loops.', 'She laughs out loud, then covers her own mouth. “Keep going. I’m making up for nineteen years.”', '“Hold that thought, handsome. I’m not in the mood, and I love that I can say so.”'],
+  queenbee: ['She sets the clipboard down, carefully, face to the wall. “You have my full attention.”', '“This breaks at least four building rules,” she says unsteadily. “Continue.”', '“There’s a time and a place,” she says. Her eyes add that she’s considering both.'],
+  devout: ['Her hand goes to her pendant, then to your chest, and pulls. “I’ve decided,” she says. “I want to.”', 'She buries her face in your shoulder. “Don’t stop,” she says, quite clearly. “I’m not sorry.”', '“Not now,” she says, warm in the face. “I’d want to be sure of myself.”'],
+  fitness: ['“About time.” She has you against the wall before you’ve finished moving.', '“Hundred and forty,” she pants, two fingers on her own pulse. “Push it higher.”', '“I’m mid-programme,” she says, bouncing on her toes. “Rest day’s coming.”'],
+  widow: ['“Darling, I thought you’d never.” She takes off the dark glasses and draws you in by the tie you aren’t wearing.', '“Slower,” she says, eyes closed. “One should never rush the good ones.”', '“Patience, darling. I like to be looked forward to.”'],
+  performer: ['“At last, a leading man!” She flings one arm round you and lowers her voice. “Mind the lashes.”', 'She gasps, beautifully, and then again, less rehearsed. “Oh. That one was real.”', '“The curtain isn’t up yet, my love,” she says, and turns you round by the shoulders.'],
+  matchmaker: ['“Well,” she says, pink, and puts her cardigan aside. “I did say you needed somebody.”', '“Oh, my,” she says, holding on to your arms. “I’ve been matching the wrong people.”', '“Down, dear,” she says kindly, and gives you a sweet.'],
+  icequeen: ['She takes off one glove, finger by finger, and lays the bare hand against your neck. “Come here.”', 'A sound escapes her. She looks as surprised as you are. “Again,” she says.', '“No,” she says, and then, after a moment, “Not today.” It’s practically a promise.'],
+  latebloomer: ['“Oh! Are we? Here?” She beams and pulls you in. “Yes. Absolutely yes.”', '“That’s going in the jar,” she says breathlessly, and guides your hand back.', '“I’m going to say no today,” she says, pleased with herself. “But I liked being asked.”'],
+};
+// How she takes being walked in on, by manner.
+const CAUGHT = {
+  charming: 'She smooths her clothes and wishes them a lovely evening.', funny: 'She gets the giggles and has to hold on to you.', gentle: 'She hides her face in your shoulder until they’ve gone.', confident: 'She holds their eye until they look away first.', mysterious: 'She’s gone before the door has finished closing.',
+};
+
 const TOPICS = {
   work: ['work', 'You compare the worst meeting you’ve each survived.', 'You ask about the job, and get the honest version.'],
   food: ['food', 'You argue about the best cheap dinner within walking distance.', 'You swap recipes that are mostly butter.'],

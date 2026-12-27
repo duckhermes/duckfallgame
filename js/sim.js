@@ -67,6 +67,7 @@ const pull = n => n.att + (n.att >= 40 && n.tr >= 30 ? n.aro * 0.2 : 0) - barrie
 // The one consent check. No setting, cheat or meter skips it, and a no lasts until the next day.
 function wants(S, n, what) {
   if (n.g !== 'f' || n.age < ADULT || S.player.age < ADULT || n.noDay >= S.day) return false;
+  if (what === 'touch') return n.lib >= 55 && n.aro >= 50 - ((P[n.per].pace || 1) - 1) * 20 && n.att >= 35 && n.tr >= 20 && pull(n) >= 35;   // bold ones need less warming up
   if (what === 'kiss') return n.att >= 30 && n.tr >= 20 && pull(n) >= 28;
   return n.att >= 45 && n.tr >= 35 && pull(n) >= 48 - n.lib * 0.08;
 }

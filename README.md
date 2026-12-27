@@ -23,6 +23,7 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 - Every character is 18 or older. The generator, cheats, sliders and imports can't go below that. Under-18s are only a line in a parent's profile and never join the cast, however much time passes.
 - Grown-up sons and daughters who live at home are ordinary adult residents. Relatives are never paired with each other (`isKin()` in `js/gen.js`).
 - Intimate scenes play only when `wants()` in `js/sim.js` says yes. Arousal never replaces attraction and trust, cheats don't skip the check, and a no lasts until the next day.
+- Touching follows the same rule. You move closer first, and hands only follow if `wants(…, 'touch')` says she's in the mood: high libido, high arousal, and enough attraction and trust.
 - She sets the limits during sex too. Her answer about a condom stands, and anything she rules out is locked.
 - Rent is never traded for sex.
 - Personality is generated independently of nationality.
@@ -35,6 +36,10 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 4. The “Afterwards” scene plays, time moves on, and the skills you used go up by one. If she finished, she’s more attracted to you.
 
 You can stop at any point. `sexOptions()` lists what's allowed each turn and `sexAction()` refuses anything else, so new actions have to be added to both. `stealth_remove` (secretly taking the condom off) is still in `sexAction()` from the first draft, but it isn't offered or reachable in the game.
+
+## Moving closer
+
+“Move closer” works in private, in the lift, and in the laundry, gym, garden or rooftop at quiet hours when nobody else is there (`NOOKS` in `js/play.js`). Each woman welcomes it, responds or puts it off in her own words (`CLOSE` in `js/people.js`). Outside private places someone can walk in, which makes the building news and raises her partner's suspicion.
 
 ## Writing scenes
 
