@@ -6,7 +6,7 @@
 
 The originals are pixel art on roughly a 128 by 128 grid, so the sheet holds them at that true size, with the background removed. It has twelve cells, each 44 by 120: the body in a vest, the hairstyles in the order of `STYLES` in `js/sprites.js`, then the body without the vest. The top half is colour. The lower half marks what each pixel is (its part number times 18): 1 face, 2 hair, 3 top, 4 underwear, 5 near arm, 6 far arm, 7 chest, 8 midriff, 9 legs, 10 feet, 11 neck, 12 bare torso. Underwear pixels are painted as plain skin, so `layered()` colours them only when she has some on.
 
-`layered()` recolours each part and keeps the original shading. Sleeves, necklines, trousers, skirts and dresses come from the outfit in `js/clothes.js`. Bust, hips, build and height reshape the one body, because only the medium size was supplied. The body without the vest has a plain chest: `breastsOf()` gives a matched pair sized by her bust, and `layered()` draws them, along with any bra.
+`layered()` recolours each part and keeps the original shading. Sleeves, necklines, trousers, skirts and dresses come from the outfit in `js/clothes.js`. Bust, hips, build and height reshape the one body, because only the medium size was supplied. The body without the vest has a plain chest: `breastsOf()` gives a matched, round pair sized by her bust, which hang lower on bigger sizes, and `layered()` draws them, along with any bra.
 
 If the sheet can't be read, including when `index.html` is opened as a file, `simple()` draws a plainer figure.
 
