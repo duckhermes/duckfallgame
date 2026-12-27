@@ -77,7 +77,7 @@ Fighting back is a contest over who leads, first to two rounds, using strength, 
 
 ## Groping
 
-“Grope her” is in the Romance tab and works anywhere, without moving closer first. You choose her ass, her breasts or between her legs, and the text follows what she's wearing. `grope()` in `js/play.js` settles it in this order:
+“Grope her” is in the Romance tab and works anywhere, without moving closer first. You choose her ass, her breasts, between her legs or a spanking, and the text follows what she's wearing. `grope()` in `js/play.js` settles it in this order:
 
 1. If she doesn't want it, she stops your hand. If she likes you, she's only not in the mood today. If she doesn't, it costs trust and she's done with you until tomorrow.
 2. If the place is too public for her, she says so and nothing is lost. It takes less nerve than sex would (`gropeHere()`).
@@ -89,10 +89,12 @@ Other people nearby may notice. A gossip puts it on the building news and raises
 
 ## Kinks
 
-Everyone has an exhibitionist and a voyeur score from 0 to 100, rolled around their personality (`KINKS` in `js/people.js`). From 60 up it changes what they do; from 35 they're curious.
+Everyone has an exhibitionist and a voyeur score from 0 to 100, rolled around their personality (`KINKS` in `js/people.js`). Women have a masochist score too (`MASO`). From 60 up it changes what they do; from 35 they're curious.
 
 - **Exhibitionists** may offer to show you, in private, in a quiet corner or from their window in the evening. You choose to look or look away. The risk of being seen also excites them.
 - **Voyeurs** may watch you work out. If one walks in on you, it stays off the building news, and they stay only if the woman you're with likes an audience.
+- **Masochists** like it to hurt a little. Spanking, a hand in her hair and rough strokes do more for them, and they may ask to be spanked. Curious women put up with a smack; anyone under 35 says no, and that stays locked.
+- **Repressed masochists** are the conservative ones (`PRIM`: overachiever, shy artist, queen bee, devout neighbour, matchmaker and ice queen). They hide it. “Touch her lightly” makes them stiffen at first, but from 65 arousal (`YIELDS`) it undoes them. Until time moves on she's `pliable()`: she needs to feel less before she says yes, a partner holds her back less, and she lets you lead instead of getting forceful. She has to like you a little, and a no still stands. It works during sex too.
 - During sex, “Watch her touch herself” and “Let her watch you” work best with the matching kink.
 
 You find out by seeing it happen, or by asking once they trust you.
