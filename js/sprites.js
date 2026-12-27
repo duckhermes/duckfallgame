@@ -1,17 +1,16 @@
-// Procedural 64x64 bare-skin female body sprites.
-// Improved isometric-style three-quarter view.
+// Procedural 64x64 pixel-art style female body sprites.
+// Closer to clean isometric three-quarter pixel art.
 // Parameters: height, build, bust, hips (0-100), facing: 'left' | 'right'
-// Returns a canvas element.
 
 function createBodySprite(opts = {}) {
   const {
-    height = 50,
+    height = 55,
     build = 50,
-    bust = 50,
-    hips = 50,
+    bust = 60,
+    hips = 55,
     facing = 'right',
     skin = '#e8b89a',
-    shade = '#d09a7c',
+    shade = '#c9957a',
   } = opts;
 
   const canvas = document.createElement('canvas');
@@ -21,85 +20,79 @@ function createBodySprite(opts = {}) {
   ctx.imageSmoothingEnabled = false;
 
   if (facing === 'left') {
+    ctx.save();
     ctx.translate(64, 0);
     ctx.scale(-1, 1);
   }
 
-  const h = height / 100;
-  const b = build / 100;
-  const bu = bust / 100;
-  const hi = hips / 100;
-
-  // Better proportional ranges
-  const torsoW = 12 + b * 10;
-  const torsoH = 18 + h * 8;
-  const bustSize = 7 + bu * 9;
-  const hipW = 13 + hi * 10;
-  const legLen = 12 + h * 6;
-  const legW = 5 + b * 2.5;
+  const h = (height - 50) / 50;   // -1 to 1
+  const b = (build - 50) / 50;
+  const bu = (bust - 50) / 50;
+  const hi = (hips - 50) / 50;
 
   const cx = 32;
-  const cy = 30 - h * 3;
+  const cy = 32;
 
   // Head
   ctx.fillStyle = skin;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy - torsoH * 0.55 - 5, 5.5, 6.5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  drawEllipse(ctx, cx, 14 - h * 2, 6, 7);
 
   // Neck
-  ctx.fillRect(cx - 2, cy - torsoH * 0.5 - 1, 4, 5);
+  ctx.fillRect(cx - 2, 20 - h * 2, 4, 5);
 
-  // Main torso (slightly tapered)
+  // Torso base
+  const torsoTop = 24 - h * 2;
+  const torsoBot = 40 + h * 2;
+  const torsoW = 14 + b * 6;
   ctx.fillStyle = skin;
   ctx.beginPath();
-  ctx.moveTo(cx - torsoW * 0.4, cy - torsoH * 0.45);
-  ctx.lineTo(cx + torsoW * 0.45, cy - torsoH * 0.4);
-  ctx.lineTo(cx + torsoW * 0.5, cy + torsoH * 0.15);
-  ctx.lineTo(cx - torsoW * 0.45, cy + torsoH * 0.2);
+  ctx.moveTo(cx - torsoW * 0.35, torsoTop);
+  ctx.lineTo(cx + torsoW * 0.45, torsoTop + 1);
+  ctx.lineTo(cx + torsoW * 0.5, torsoBot);
+  ctx.lineTo(cx - torsoW * 0.4, torsoBot + 1);
   ctx.closePath();
   ctx.fill();
 
-  // Bust – two clear ovals for cleavage
+  // Bust (pixel-friendly stacked shapes)
+  const bustY = torsoTop + 4;
+  const bustR = 6 + bu * 3.5;
   ctx.fillStyle = skin;
-  const bustY = cy - torsoH * 0.28;
-  ctx.beginPath();
-  ctx.ellipse(cx - bustSize * 0.35, bustY, bustSize * 0.55, bustSize * 0.45, -0.2, 0, Math.PI * 2);
-  ctx.ellipse(cx + bustSize * 0.25, bustY, bustSize * 0.5, bustSize * 0.42, 0.1, 0, Math.PI * 2);
-  ctx.fill();
+  drawEllipse(ctx, cx - bustR * 0.4, bustY, bustR * 0.7, bustR * 0.55);
+  drawEllipse(ctx, cx + bustR * 0.25, bustY, bustR * 0.65, bustR * 0.5);
 
-  // Soft underbust shadow
+  // Underbust shade
   ctx.fillStyle = shade;
-  ctx.globalAlpha = 0.4;
-  ctx.beginPath();
-  ctx.ellipse(cx, bustY + bustSize * 0.35, bustSize * 0.6, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.globalAlpha = 0.5;
+  ctx.fillRect(cx - bustR * 0.5, bustY + bustR * 0.4, bustR, 2);
   ctx.globalAlpha = 1;
 
   // Hips
+  const hipY = torsoBot - 2;
+  const hipW = 15 + hi * 5;
   ctx.fillStyle = skin;
-  const hipY = cy + torsoH * 0.28;
-  ctx.beginPath();
-  ctx.ellipse(cx, hipY, hipW * 0.5, 7 + hi * 3, 0, 0, Math.PI * 2);
-  ctx.fill();
+  drawEllipse(ctx, cx, hipY, hipW * 0.55, 6 + hi * 1.5);
 
   // Legs
+  const legW = 5 + b * 1.5;
+  const legH = 14 + h * 3;
   ctx.fillStyle = skin;
-  const legY = hipY + 5;
-  ctx.fillRect(cx - hipW * 0.28 - legW / 2, legY, legW, legLen);
-  ctx.fillRect(cx + hipW * 0.18 - legW / 2, legY, legW, legLen);
+  ctx.fillRect(cx - hipW * 0.3 - legW / 2, hipY + 3, legW, legH);
+  ctx.fillRect(cx + hipW * 0.15 - legW / 2, hipY + 3, legW, legH);
 
-  // Very soft lower suggestion (no detail)
+  // Soft crotch shade (no detail)
   ctx.fillStyle = shade;
-  ctx.globalAlpha = 0.45;
-  ctx.beginPath();
-  ctx.moveTo(cx, hipY + 2);
-  ctx.lineTo(cx - 2.5, hipY + 6);
-  ctx.lineTo(cx + 2.5, hipY + 6);
-  ctx.fill();
+  ctx.globalAlpha = 0.4;
+  ctx.fillRect(cx - 2, hipY + 2, 4, 3);
   ctx.globalAlpha = 1;
 
+  if (facing === 'left') ctx.restore();
   return canvas;
+}
+
+function drawEllipse(ctx, x, y, rx, ry) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function bodySpriteURL(opts) {
