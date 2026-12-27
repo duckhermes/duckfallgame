@@ -27,7 +27,7 @@ function readSheet(img) {
 function loadSheet(done) { if (typeof Image === 'undefined') return; const img = new Image(); img.onload = () => { try { _sheet = readSheet(img); _sprite = ['', '']; done && done(); } catch {} }; img.src = 'assets/sprites/sheet.png'; }
 
 // Necklines, by garment: a V, a scoop, thin straps with a dipping edge, or bare shoulders. How low it goes and how deep the cleavage is follow the same bust steps as outfitText() in clothes.js.
-function neckline(t) { const name = t.n || t.s; return !t.low ? /wrap/.test(name) ? 'wrap' : '' : /off-the-shoulder/.test(name) ? 'off' : /camisole|slip|strappy|nightdress/.test(name) ? 'straps' : /wrap|gown|fitted|sequinned/.test(name) ? 'v' : 'scoop'; }
+function neckline(t) { const name = t.n || t.s; return !t.low ? /wrap/.test(name) ? 'wrap' : '' : /off-the-shoulder/.test(name) ? 'off' : /camisole|slip|strappy|nightie/.test(name) ? 'straps' : /wrap|robe|fitted|sequinned/.test(name) ? 'v' : 'scoop'; }
 const cleavage = bust => bust >= 60 ? 2 : bust >= 35 ? 1 : 0, middle = y => 17 + (y - 22) * 0.38;   // the line between her breasts slants, because she's turned
 function bareAt(neck, bust, x, y) {   // whether that spot is above the neckline
   const deep = neck === 'wrap' ? 28 : [32, 35, 37][cleavage(bust)], d = x - middle(y); if (!neck || y > deep) return false; const drop = deep - y;
@@ -36,8 +36,8 @@ function bareAt(neck, bust, x, y) {   // whether that spot is above the neckline
   return y <= deep - Math.min(neck === 'off' ? 3 : 4, Math.abs(d) * (d < 0 ? 0.5 : 0.7));
 }
 const shapeOf = w => {   // how a garment is shaped, from its name and flags
-  const t = w.top, name = t.n || t.s, none = /vest|camisole|sundress|slip|strappy|nightdress|gym top|sports top|crochet|scoop/.test(name) || (t.s === 'top' && t.low), long = !/T-shirt/.test(name) && /shirt|blouse|jumper|cardigan|hoodie|polo|gown|sleeved|velvet|shirt dress/.test(name);
-  return { sleeve: none ? 0 : long ? 57 : 37, neck: neckline(t), low: !!t.low, high: /polo|high-neck/.test(name), cropped: /cropped/.test(name) };
+  const t = w.top, name = t.n || t.s, none = /tank|camisole|sundress|slip|strappy|nightie|gym top|sports top|crochet|scoop/.test(name) || (t.s === 'top' && t.low), long = !/T-shirt/.test(name) && /shirt|blouse|sweater|cardigan|hoodie|turtleneck|robe|sleeved|velvet|shirt dress/.test(name);
+  return { sleeve: none ? 0 : long ? 57 : 37, neck: neckline(t), low: !!t.low, high: /turtleneck|high-neck/.test(name), cropped: /cropped/.test(name) };
 };
 // Underwear keeps the colour its name gives it, softened to sit with the pastels.
 const underColor = (i, plain) => rgb(/black/.test(i.n) ? '#4a4248' : /red/.test(i.n) ? '#c9707a' : /white/.test(i.n) ? '#efe8ea' : /pink/.test(i.n) ? '#f2bccb' : plain);
