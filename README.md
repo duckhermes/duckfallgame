@@ -12,6 +12,7 @@ A mostly text, single-player life sim for adults, set in a ten-storey apartment 
 | `js/sim.js` | Routines, meters, suspicion, rent and the passing of time |
 | `js/social.js` | Life without you: friendships, couples, affairs, moves, and how many people everyone has slept with |
 | `js/us.js` | Being together: sex friend, girlfriend, fiancée, wife, and women who come on to you |
+| `js/nose.js` | Under his nose: touching a woman while her partner is right there |
 | `js/play.js` | Everything the player can do |
 | `js/scenes.js` | Scene slots and their default text |
 | `js/clothes.js` | Outfits, how revealing they are, and what they leave within reach |
@@ -123,6 +124,19 @@ You can steady things (`STEADY`): whisper to her, shield her, or catch your brea
 **Pressing up against her** (`pressOn()`) is for tight spots: the lift, a toilet, or anywhere once she's close. You choose from behind or from the front, and each woman answers each in her own way (`PRESS` in `js/heat.js`). The conservative ones say nothing. If one likes you and is at 65 arousal or more, she stays where she is and leans back (`hushed()`), even if she'd turn down a grope. The freer ones grind back. Anyone who doesn't want it slaps you, trusts you less, and is done with you until tomorrow.
 
 **Exhibitionists are more open to advances.** `openness()` in `js/sim.js` combines exhibitionism, personality (`EASY` in `js/people.js`), libido and how loyal she is to a partner. It lowers what she needs to feel before a kiss, a grope or sex. From `ANYTIME` up she says yes to any advance, even from a stranger. That's about one woman in ten, mostly free spirits, performers, party girls and divorcées. She still picks somewhere she'd dare, and she doesn't start things with somebody she doesn't like.
+
+## Under his nose
+
+If a woman's partner is with her and doesn't know about you, touching her follows its own rules (`js/nose.js`). `himHere()` says whether he's there. Couples now go out together, so you'll meet them in public as well as at home.
+
+- **Will she?** She has to want you, and to have the nerve (`nerve()`): being very worked up, liking an audience, or low loyalty all help. Otherwise she moves your hand away and tells you not here. If she doesn't want you at all, he sees you try and steps in.
+- **She hides it.** Each woman shifts her body, uses whatever she's carrying, and keeps quiet in her own way (`NOSE`). She may whisper to you, or touch you back where he can't see.
+- **His suspicion** replaces her embarrassment as the third meter. It depends on what you do, whether he's looking, how well she carries it off, and what he's like. A jealous man notices far more than an oblivious one. Kisses, her neck and spanking have to wait until he steps away.
+- **He asks questions.** Let her answer, keep going while she does, answer for him yourself, or take your hands off her. You can also stand in the way, hold still, or keep him talking.
+- **If she can't take any more,** she comes in silence, or makes an excuse to him and slips away with you. He may ring to ask where she is, and she has to go back to him after.
+- **If the meter fills, he's seen** (`foundOut()`). They fight, forgive or split up (`discover()`), and he won't speak to you for some days. A man who likes to watch may let it go on. With “Nobody gets angry” on, he never works it out.
+
+At night he may be asleep in the next room. If they have an open relationship he sees it and doesn't mind. With other people about, a woman who isn't an exhibitionist hides it from them the same way.
 
 ## Going somewhere together
 

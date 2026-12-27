@@ -53,7 +53,7 @@ const HEARD = {
   confident: ['“I know,” she says. But she stands a little easier.', '“Less talk,” she murmurs. She doesn’t mean it.'], mysterious: ['She listens with her eyes closed, and her grip on you loosens.', 'Whatever was wound up in her winds down by a turn.'],
 };
 const STEADY = { whisper: ['Whisper to her', 'Calms her, a bit less each time'], cover: ['Shield her', 'Your next two touches embarrass her less'], breathe: ['Catch your breath', 'Cools you down, and her a little'] };
-const steadies = (S, n) => { const c = S.convo, seen = !isPrivate(S, n); return [...((c.shy || 0) > 0 ? ['whisper'] : []), ...(seen && !c.cover && (c.shy || 0) > 0 ? ['cover'] : []), ...((c.you || 0) >= 25 ? ['breathe'] : [])]; };
+const steadies = (S, n) => { if (himHere(S, n)) { eyes(S, n); return sneakSteadies(S); } const c = S.convo, seen = !isPrivate(S, n); return [...((c.shy || 0) > 0 ? ['whisper'] : []), ...(seen && !c.cover && (c.shy || 0) > 0 ? ['cover'] : []), ...((c.you || 0) >= 25 ? ['breathe'] : [])]; };
 function steady(S, n, k) {
   const c = S.convo; c.mini = true; c.pinned = '';
   if (k === 'whisper') { c.shy = Math.max(0, c.shy - Math.max(6, 26 - (c.calm || 0) * 7)); c.calm = (c.calm || 0) + 1; up(n, 'aro', 1); return [fresh(c, WHISPER), fresh(c, HEARD[P[n.per].vibe])]; }

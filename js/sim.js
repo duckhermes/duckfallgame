@@ -51,6 +51,7 @@ function positions(S) {
     }
   }
   if (S.out) pos[S.out.id] = S.out.to === 'hers' ? { k: 'home', apt: S.npcs[S.out.id].apt } : { k: 'place', id: S.out.to };   // somewhere you've gone together
+  for (const n of all) if (n.g === 'f' && n.rel && pos[n.id].k === 'place') { const m = S.npcs[n.rel.id], at = pos[m.id]; if (((at.k === 'home' && !at.asleep) || at.k === 'place' || (!m.apt && m.role === 'partner')) && hash(S.seed, n.id, tick(S), 'date') < 0.45) pos[m.id] = { ...pos[n.id] }; }   // couples go out together
   if (S.guest) pos[S.guest] = { k: 'home', apt: S.home, visit: 'you' };
   _pos = pos; _key = key; return pos;
 }
@@ -156,7 +157,7 @@ function advance(S, blocks = 1) {
   }
   return out;
 }
-const withPartner = (S, n) => { const p = partnerOf(S, n); if (!p) return false; const a = positions(S)[n.id], b = positions(S)[p.id]; return a.k === b.k && (a.k === 'home' ? a.apt === b.apt : a.k === 'place' && a.id === b.id); };
+const withPartner = (S, n) => { const p = partnerOf(S, n), c = S.convo; if (!p || (c && c.id === n.id && ['lift', 'toilet', 'work'].includes(c.where))) return false; const a = positions(S)[n.id], b = positions(S)[p.id]; return a.k === b.k && (a.k === 'home' ? a.apt === b.apt : a.k === 'place' && a.id === b.id); };
 
 const familyIn = (S, n) => { const p = positions(S), a = p[n.id]; return kinOf(n).some(k => { const b = p[k.id]; return a.k === 'home' && b.k === 'home' && a.apt === b.apt; }); };
 

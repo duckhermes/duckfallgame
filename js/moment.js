@@ -5,10 +5,11 @@
 // Splits a line into pieces: who = 'you', 'her', 'other' or '' for neither, and say = true for speech.
 function voices(text, id) {
   const out = [], bits = text.split(/(“[^”]*”)/), add = (who, say, t) => { const l = out[out.length - 1]; if (l && l.who === who && l.say === say) l.t += t; else out.push({ who, say, t }); };
+  let his = false;
   bits.forEach((p, i) => {
     if (!p) return;
-    if (p[0] === '“') { const next = bits[i + 1] || '', m = next.match(/^\s*says (?:\[\[(n\d+)\]\]|whoever)/); add(/^\s*you (say|tell|ask)\b/i.test(next) ? 'you' : m && m[1] !== id ? 'other' : 'her', true, p); return; }
-    for (const s of p.match(/[^.!?…]*(?:[.!?…]+\s*|$)/g)) { let last = ''; if (s) for (const c of s.replace(/([,:]) (?=(?:and |but |then |while |until )?(?:she|her|you|your)\b)/gi, '$1 \u0001').split('\u0001')) { const m = c.match(/\[\[(n\d+)\]\]|\b(?:(you|your|yours)|she|her|hers|herself)\b/i); if (m) last = m[1] ? m[1] === id ? 'her' : 'other' : m[2] ? 'you' : 'her'; add(last, false, c); } }
+    if (p[0] === '“') { const next = bits[i + 1] || '', m = next.match(/^\s*(?:says (?:\[\[(n\d+)\]\]|whoever)|he says)/), you = /^\s*you (say|tell|ask)\b/i.test(next), prev = bits[i - 1] || ''; his = !you && (m ? m[1] !== id : his && !/\b(?:she|her|you)\b/i.test(prev) && !/\bshe (says|tells|calls)/.test(next)); add(you ? 'you' : his ? 'other' : 'her', true, p); return; }
+    for (const s of p.match(/[^.!?…]*(?:[.!?…]+\s*|$)/g)) { let last = ''; if (s) for (const c of s.replace(/([,:]) (?=(?:and |but |then |while |until )?(?:she|her|he|his|you|your)\b)/gi, '$1 \u0001').split('\u0001')) { const m = c.match(/\[\[(n\d+)\]\]|\b(?:(you|your|yours)|(he|him|his)|she|her|hers|herself)\b/i); if (m) last = m[1] ? m[1] === id ? 'her' : 'other' : m[2] ? 'you' : m[3] ? 'other' : 'her'; add(last, false, c); } }
   });
   return out;
 }
@@ -80,7 +81,8 @@ function compares(S, n, x) {   // satisfied more than once, and it shows him up.
   if (!partnerOf(S, n) || x.compared || x.orgasms.partner < 2) return ''; x.compared = true; const l = PARTNER[P[n.per].vibe]; if (!isOpen(n)) up(n, 'loy', -3); return aboutHim(S, n, isOpen(n) ? l.both : pick(l.better));
 }
 function partnerTalk(S, n, x) {   // now and then, mid-session
-  const q = partnerOf(S, n); if (!q || x.spoke || mouthBusy(x) || x.turn < 2 || x.turn - (x.himAt ?? -9) < 4) return ''; if (Math.random() < 0.5) { const t = compares(S, n, x); if (t) { x.himAt = x.turn; return t; } }
+  const q = partnerOf(S, n); if (q && x.awol && !x.buzzed && x.turn > 2 && !x.spoke && !mouthBusy(x) && Math.random() < 0.3) { x.buzzed = true; x.himAt = x.turn; return fillHim(S, n, pick(BUZZ)); }
+  if (!q || x.spoke || mouthBusy(x) || x.turn < 2 || x.turn - (x.himAt ?? -9) < 4) return ''; if (Math.random() < 0.5) { const t = compares(S, n, x); if (t) { x.himAt = x.turn; return t; } }
   if (Math.random() > 0.2) return ''; const k = isOpen(n) ? 'open' : (q.sus >= 40 || S.convo.where === 'apt') && Math.random() < 0.6 ? 'near' : n.loy >= 45 ? 'guilt' : 'bold', t = unsaid(x, [PARTNER[P[n.per].vibe][k]]); if (!t) return ''; x.himAt = x.turn; return aboutHim(S, n, t);
 }
 
