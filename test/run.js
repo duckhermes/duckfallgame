@@ -59,7 +59,7 @@ for (const [avg, vary] of [[18, 0], [18, 100], [-5, 100], [25, 20], [45, 0], [65
   kiss('home', { att: 100, tr: 100 }); G.act(S, 'more'); ok(S.sex && S.sex.id === n.id, 'kiss leads to a session'); }
 
 // Moving closer: libido, arousal and attraction all have to be high, and touch does nothing until she has welcomed it
-{ for (const p of G.WOMEN) ok(G.CLOSE[p.id].length === 3 && G.CAUGHT[p.vibe], 'reactions ' + p.id); for (const k in G.NOOKS) ok(k === 'lift' || G.PLACES[k], k);
+{ for (const p of G.WOMEN) { const c = G.CLOSE[p.id]; ok(['yes', 'touch', 'later', 'sex'].every(k => c[k].length >= 2 && c[k].some(t => !t.includes('“'))) && G.CAUGHT[p.vibe], 'reactions, some wordless: ' + p.id); } for (const k in G.NOOKS) ok(k === 'lift' || G.PLACES[k], k);
   const S = G.newGame(G.defaultSetup(), 3), n = all(S).find(n => n.g === 'f' && !n.rel), hot = { att: 80, tr: 60, aro: 90, lib: 90 };
   const close = (m, where = 'lift') => { S.did = {}; delete S.talked[n.id]; Object.assign(n, { noDay: 0 }, hot, m); G.meet(S, n, where); S.convo.offer = false; G.act(S, 'close'); return S.convo.near; };
   ok(close({}) === true, 'welcomed'); for (const m of [{ lib: 30 }, { aro: 20 }, { att: 10 }, { tr: 5 }, { noDay: S.day }]) { ok(!close(m), JSON.stringify(m)); const aro = n.aro; G.act(S, 'touch'); G.act(S, 'under'); ok(n.aro === aro, 'no touch without a welcome'); }

@@ -235,7 +235,7 @@ function sexAction(S, action, detail) {
 // Personality-flavoured short reactions during sex
 function sexReact(n) {
   const p = n.per;
-  // very short flavour lines, expanded later
+  // a few spoken lines; the wordless ones are in CLOSE in people.js
   const map = {
     party: ['“Fuck, yes—”', '“Don’t you dare stop.”', 'She laughs breathlessly.'],
     freespirit: ['“Mmm, like that.”', '“Harder is fine.”', 'She guides your hand.'],
@@ -244,7 +244,7 @@ function sexReact(n) {
     shark: ['“Good.”', 'She sets the pace herself.', '“More.”'],
     artist: ['She goes quiet except for her breathing.', 'Her fingers dig into your shoulder.', 'A soft, surprised sound.'],
   };
-  return pick(map[p] || ['She moans.', 'Her breath hitches.', 'She pulls you closer.']);
+  const t = other([...CLOSE[p].sex, ...(map[p] || ['Her breath hitches.', 'She pulls you closer.'])], n.lastReact); n.lastReact = t; return t;
 }
 
 // Leave the session: on to the "after" scene, or back to the conversation if it never got past kissing.

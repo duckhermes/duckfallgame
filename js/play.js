@@ -7,6 +7,7 @@ const isPrivate = (S, n) => ['home', 'apt'].includes(S.convo && S.convo.where) &
 // Quiet corners where the two of you might not be seen, the hours they're quiet, and the odds of being walked in on.
 const NOOKS = { lift: [[0, 1, 2, 3, 4, 5], 0.12], laundry: [[0, 1, 2, 3, 4], 0.16], gym: [[0, 4], 0.14], garden: [[4], 0.12], rooftop: [[4, 5], 0.08] };
 const nook = (S, n) => { const c = S.convo, k = c && (c.where === 'lift' ? 'lift' : c.where === 'place' ? S.loc : ''); return NOOKS[k] && NOOKS[k][0].includes(S.block) && (k === 'lift' || whoAt(S, k).every(x => x.id === n.id)) ? k : ''; };
+const react = (n, kind) => { const t = other(CLOSE[n.per][kind], n.lastReact); n.lastReact = t; return t; };
 function walkIn(S, n, spot) {
   const pos = positions(S), o = Object.values(S.npcs).filter(x => x.apt && x.id !== n.id && !isKin(x, n) && !pos[x.id].asleep && pos[x.id].k !== 'away'); if (!o.length) return '';
   const w = weighted(o.map(x => [x, P[x.per].spots.includes(spot) ? 4 : 1])), p = partnerOf(S, n), c = S.convo; c.near = false; c.beats = 0; c.caught = true;
@@ -97,12 +98,12 @@ function act(S, a, arg) {
     else { say(p.no); up(n, 'tr', -1); }
   }
   if (a === 'close' && f && !S.did['c' + n.id] && (priv || nook(S, n))) {   // stepping closer comes first; hands only follow if she welcomes it
-    used(); if (wants(S, n, 'touch')) { c.near = true; charm(S, n, 2); say('You step in close, and leave her room to step away.', CLOSE[n.per][0]); }
-    else { S.did['c' + n.id] = 1; if (n.att >= 25 && n.noDay < S.day) say('You step in close, and leave her room to step away.', CLOSE[n.per][2]); else { turnedDown(S, n); up(n, 'tr', -3); say('You step in close. She steps back.', p.no); } }
+    used(); if (wants(S, n, 'touch')) { c.near = true; charm(S, n, 2); say('You step in close, and leave her room to step away.', react(n, 'yes')); }
+    else { S.did['c' + n.id] = 1; if (n.att >= 25 && n.noDay < S.day) say('You step in close, and leave her room to step away.', react(n, 'later')); else { turnedDown(S, n); up(n, 'tr', -3); say('You step in close. She steps back.', p.no); } }
   }
   if ((a === 'touch' || (a === 'under' && n.aro >= 65)) && c.near && wants(S, n, 'touch')) {
     used(); const spot = nook(S, n), under = a === 'under';
-    say(under ? pick(['You slip a hand under her clothes. Her skin is hot, and she shifts to make it easier for you.', 'Your fingers find their way beneath the fabric. She grips your arm and pulls you tighter.', 'You slide your hand up her thigh. She parts her legs for it and bites back a moan.']) : pick(['You run your hands over her hips and pull her against you.', 'Your hands wander, over her waist, her back, the curve of her behind. She arches into them.', 'You cup her breast through her clothes and feel her breathing change.']), CLOSE[n.per][1]);
+    say(under ? pick(['You slip a hand under her clothes. Her skin is hot, and she shifts to make it easier for you.', 'Your fingers find their way beneath the fabric. She grips your arm and pulls you tighter.', 'You slide your hand up her thigh. She parts her legs for it and bites back a moan.']) : pick(['You run your hands over her hips and pull her against you.', 'Your hands wander, over her waist, her back, the curve of her behind. She arches into them.', 'You cup her breast through her clothes and feel her breathing change.']), react(n, 'touch'));
     heat(S, n, under ? 12 : 8); charm(S, n, under ? 4 : 3); if (n.rel && !isOpen(n)) up(n, 'loy', -2); risk(S, n, 1);
     if (!priv && spot && Math.random() < NOOKS[spot][1] * (under ? 1.6 : 1)) say(walkIn(S, n, spot));
   }

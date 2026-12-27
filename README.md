@@ -39,7 +39,7 @@ You can stop at any point. `sexOptions()` lists what's allowed each turn and `se
 
 ## Moving closer
 
-“Move closer” works in private, in the lift, and in the laundry, gym, garden or rooftop at quiet hours when nobody else is there (`NOOKS` in `js/play.js`). Each woman welcomes it, responds or puts it off in her own words (`CLOSE` in `js/people.js`). Outside private places someone can walk in, which makes the building news and raises her partner's suspicion.
+“Move closer” works in private, in the lift, and in the laundry, gym, garden or rooftop at quiet hours when nobody else is there (`NOOKS` in `js/play.js`). Each woman welcomes it, responds or puts it off in her own way (`CLOSE` in `js/people.js`). Most of those reactions are body language rather than speech, so keep that balance when adding more. Outside private places someone can walk in, which makes the building news and raises her partner's suspicion.
 
 ## Writing scenes
 
