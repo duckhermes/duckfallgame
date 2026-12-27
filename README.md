@@ -29,7 +29,7 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 
 ## How sex works
 
-1. She says yes, and a short scene from `js/scenes.js` leads in.
+1. She says yes to going to bed, and a short scene from `js/scenes.js` leads in. Or you kiss in private, choose “Take it further”, and she wants to as well.
 2. Each turn you choose what to do. Her arousal and yours fill as bars, and skills change how quickly. The condom talk has to come before penetration.
 3. From 60 you can hold back, or finish and choose where. At 100 you finish whether you meant to or not. She can finish more than once.
 4. The “Afterwards” scene plays, time moves on, and the skills you used go up by one. If she finished, she’s more attracted to you.

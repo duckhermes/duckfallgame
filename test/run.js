@@ -51,6 +51,13 @@ for (const [avg, vary] of [[18, 0], [18, 100], [-5, 100], [25, 20], [45, 0], [65
   S.guest = n.id; S.loc = 'home'; G.meet(S, n, 'home'); start(); S.sex.condom = false; S.sex.blockVaginal = true; ok(!open('vaginal') && G.sexAction(S, 'vaginal') === undefined && open('anal'), 'her limits hold');
   S.sex.playerAro = 62; G.sexAction(S, 'hold'); ok(S.sex.playerAro <= 62, 'holding back never adds'); G.endSex(S); ok(S.convo && !S.scene && n.times === 1, 'stopping early goes back to talking'); }
 
+// A kiss in private can lead straight into a session, and only if she wants that too
+{ const S = G.newGame(G.defaultSetup(), 3), n = all(S).find(n => n.g === 'f' && !n.rel), kiss = (where, m) => { delete S.talked[n.id]; Object.assign(n, { kissed: true, noDay: 0, aro: 0, lib: 50, ...m }); S.loc = 'home'; S.guest = n.id; G.meet(S, n, where); S.convo.offer = false; G.act(S, 'kiss'); };
+  kiss('lift', { att: 100, tr: 100 }); ok(!S.convo.more, 'not in public'); G.act(S, 'more'); ok(!S.sex, 'more needs an offer');
+  kiss('home', { att: 100, tr: 100 }); ok(S.convo.more); G.act(S, 'less'); ok(!S.sex && !S.convo.more, 'leave it'); G.act(S, 'more'); ok(!S.sex, 'the moment is gone');
+  kiss('home', { att: 32, tr: 25 }); ok(S.convo.more && !G.wants(S, n, 'sex')); G.act(S, 'more'); ok(!S.sex && n.noDay === S.day, 'her no counts');
+  kiss('home', { att: 100, tr: 100 }); G.act(S, 'more'); ok(S.sex && S.sex.id === n.id, 'kiss leads to a session'); }
+
 // Random play
 let st = { kissed: 0, nights: 0, scenes: 0, news: 0, msgs: 0, owed: 0, turns: 0, finished: 0 };
 const some = a => a[Math.floor(Math.random() * a.length)];
@@ -59,7 +66,7 @@ for (let g = 0; g < 24; g++) {
   for (let i = 0; i < 2500; i++) {
     if (S.scene) { ok(S.scene.pages.length && S.scene.pages.every(p => !/undefined|\{\w+\}/.test(p)), S.scene.pages.join()); const n = S.npcs[S.scene.id]; if (S.scene.then === 'start' && S.scene.i === 0) ok(G.wants(S, n, 'sex'), 'scene needs consent'); st.scenes++; G.nextPage(S); }
     else if (S.sex) { ok(G.wants(S, S.npcs[S.sex.id], 'sex'), 'session needs consent'); const o = G.sexOptions(S).filter(o => !o.lock); if (S.sex.done || Math.random() < 0.03) { if (S.sex.done) st.finished++; G.endSex(S); } else { const c = some(o), line = G.sexAction(S, c.action, c.detail); ok(line && !/undefined|NaN/.test(line), c.action); st.turns++; } }
-    else if (S.convo) { const a = S.convo.offer ? some(['yes', 'no']) : S.convo.beats < 1 ? 'bye' : some(['topic', 'topic', 'ask', 'gossip', 'compliment', 'flirt', 'flirt', 'gift', 'number', 'favour', 'hang', 'kiss', 'home', 'bed', 'bye']); G.act(S, a, a === 'topic' ? some(S.convo.topics) : undefined); if (S.convo) ok(S.convo.lines.length, 'silent: ' + a); }
+    else if (S.convo) { const a = S.convo.offer ? some(['yes', 'no']) : S.convo.more ? some(['more', 'less']) : S.convo.beats < 1 ? 'bye' : some(['topic', 'topic', 'ask', 'gossip', 'compliment', 'flirt', 'flirt', 'gift', 'number', 'favour', 'hang', 'kiss', 'home', 'bed', 'bye']); G.act(S, a, a === 'topic' ? some(S.convo.topics) : undefined); if (S.convo) ok(S.convo.lines.length, 'silent: ' + a); }
     else { const friends = all(S).filter(n => n.phone), r = Math.random(), inv = S.msgs.findIndex(m => m.invite && m.t === G.tick(S));
       if (inv >= 0) G.accept(S, inv); else if (friends.length && r < 0.4) G.invite(S, some(friends)); else if (r < 0.55) G.lift(S); else if (r < 0.7) { const a = some(S.apts.filter(a => !a.you)).no; G.knock(S, a); const l = G.answerDoor(S, a); if (l.length) G.meet(S, some(l), 'apt'); }
       else if (r < 0.85) { const p = some(Object.keys(G.PLACES).filter(p => G.PLACES[p].open.includes(S.block))); if (p) { G.go(S, p); const l = G.whoAt(S, p); if (l.length) G.meet(S, some(l), 'place'); } } else if (r < 0.92) G.work(S); else G.sleep(S); }

@@ -57,6 +57,13 @@ function act(S, a, arg) {
   const say = (...x) => L.push(...x.filter(Boolean)); const used = () => { c.beats--; };
   if (a === 'bye') { S.convo = null; tell(S, `You leave ${nm(n)} to ${hers(n)} ${BLOCKS[S.block].toLowerCase().replace('late ', '').replace('early ', '')}.`); return; }
   if (a === 'yes' && c.offer) return together(S, n, 'hers');
+  const more = c.more; c.more = false;   // open only straight after a kiss
+  if (a === 'more' && more) {
+    if (startSex(S, n, { fromKiss: true })) return;
+    turnedDown(S, n); say('She catches your hand and holds it still. “Just this, tonight,” she says. You tell her that’s fine, and it is.');
+  }
+  if (a === 'less' && more) say('You let the kiss be a kiss. She straightens your collar, smiling.');
+  if (L.length) { c.lines = L; if (c.beats <= 0) c.lines.push(`${nm(n)} looks at the time. “I should get on.”`); return; }
   if (a === 'no' && c.offer) { c.offer = false; up(n, 'tr', 3); say('“Not tonight,” you tell her. She nods, and kisses your cheek. “Fair enough. Sit with me a bit anyway.”'); c.lines = L; return; }
   if (c.beats <= 0) return;
   if (a === 'topic') {
@@ -91,7 +98,7 @@ function act(S, a, arg) {
   }
   if (a === 'kiss' && f) {
     used(); if (!wants(S, n, 'kiss')) { turnedDown(S, n); say(p.no, 'You step back and leave it there.'); if (n.att < 20) up(n, 'tr', -3); }
-    else { heat(S, n, 10); charm(S, n, 5); if (n.rel && !isOpen(n)) up(n, 'loy', -3); risk(S, n, priv ? 1 : 5); if (!n.kissed) { n.kissed = true; c.lines = [`“Well,” says ${nm(n)}, a little out of breath.`]; S.scene = { id: n.id, pages: fillScene(chooseScene(LIB, S, n, 'kiss'), S, n), i: 0, then: 'kiss' }; return; } say(pick(['She kisses you back, unhurried.', 'She meets you halfway.', 'She smiles against your mouth.'])); }
+    else { heat(S, n, 10); charm(S, n, 5); if (n.rel && !isOpen(n)) up(n, 'loy', -3); risk(S, n, priv ? 1 : 5); c.more = priv; if (!n.kissed) { n.kissed = true; c.lines = [`“Well,” says ${nm(n)}, a little out of breath.`]; S.scene = { id: n.id, pages: fillScene(chooseScene(LIB, S, n, 'kiss'), S, n), i: 0, then: 'kiss' }; return; } say(pick(['She kisses you back, unhurried.', 'She meets you halfway.', 'She smiles against your mouth.'])); }
   }
   if (a === 'home' && f) {
     used(); if (n.att >= 25 && n.tr >= 25 && n.noDay < S.day && !withPartner(S, n)) { S.loc = 'home'; S.guest = n.id; dirty(); c.where = 'home'; c.beats = Math.max(c.beats, 4); say(`“Go on, then,” says ${nm(n)}. “Show me how you live.” She walks around your apartment, reading the spines of your books.`); }
@@ -101,7 +108,7 @@ function act(S, a, arg) {
     if (wants(S, n, 'sex')) return together(S, n);
     used(); turnedDown(S, n); say(n.att >= 45 ? '“I like this,” she says. “But not that. Not tonight.” You tell her that’s fine, and it is.' : p.no);
   }
-  if (L.length) c.lines = L; if (c.beats <= 0) c.lines.push(`${nm(n)} looks at the time. “I should get on.”`);
+  if (L.length) c.lines = L; if (c.beats <= 0 && !c.more) c.lines.push(`${nm(n)} looks at the time. “I should get on.”`);
 }
 function together(S, n, slot) {
   if (!wants(S, n, 'sex') || !isPrivate(S, n)) { S.convo.offer = false; S.convo.lines = ['The moment passes, and neither of you chases it.']; return; }
