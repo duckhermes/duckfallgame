@@ -130,11 +130,28 @@ function grope(S, n, at) {
   if (bold && !n.knowExhib) say(crowd.length ? ONSHOW[v] : 'She keeps glancing at the door. It takes you a moment to see that she’s hoping.'); if (bold || sudden) n.knowExhib = true;
   heat(S, n, (at === 'between' || hurts && masochist(n) ? 12 : 8) * (bold ? 1.5 : 1)); charm(S, n, 3); if (n.rel && !isOpen(n)) up(n, 'loy', -2); risk(S, n, priv ? 1 : 4);
   if (priv || nook(S, n) || (spot && willing(S, n))) c.near = true;
+  say(seenBy(S, n)); return out;
+}
+function seenBy(S, n) {   // who notices, if anybody does
+  const c = S.convo, spot = spotOf(S), crowd = onlookers(S, n); if (isPrivate(S, n)) return '';
   if (crowd.length && Math.random() < 0.45) {
-    const w = pick(crowd), k = noticed(w); say(pick(ONLOOKER[k])(w) + (bold && k !== 'leave' ? ' ' + pick(PLACE_TALK[v].seen) : ''));
+    const w = pick(crowd), k = noticed(w);
     if (w.per === 'gossip') { const q = partnerOf(S, n); if (q && !isOpen(n)) up(q, 'sus', 20); news(S, `${nm(w)} saw where your hands were on ${nm(n)}, and has told everyone twice.`); }
-  } else if (!priv && nook(S, n) && !c.watched && Math.random() < NOOKS[spot][1]) say(walkIn(S, n, spot));
-  return out;
+    return pick(ONLOOKER[k])(w) + (n.exhib >= KINKY && k !== 'leave' ? ' ' + pick(PLACE_TALK[P[n.per].vibe].seen) : '');
+  }
+  return nook(S, n) && !c.watched && Math.random() < NOOKS[spot][1] ? walkIn(S, n, spot) : '';
+}
+// Pressing up against her from behind, where there's no room not to: the lift, a toilet, or once she's close.
+// A conservative woman who's worked up wants it without saying so (hushed); anybody who doesn't want it slaps you.
+const tightSpot = S => { const c = S.convo; return !!c && (c.near || ['lift', 'toilet'].includes(c.where)); };
+const hushed = (S, n) => PRIM.includes(n.per) && Math.min(n.age, S.player.age) >= ADULT && n.noDay < S.day && n.aro >= YIELDS && n.att >= 25 && n.tr >= 10 && pull(n) >= 25;
+const wantsPress = (S, n) => wants(S, n, 'touch') || hushed(S, n);
+function pressOn(S, n) {
+  const c = S.convo, l = PRESS[n.per], priv = isPrivate(S, n), jeans = playerWear(S).bottom.s, cock = cockWord(S), low = (outfitFor(S, n).bottom || outfitFor(S, n).top).s;
+  const you = c.near ? pick([`You turn her round, pull her back against you, and let her feel your ${cock} through your ${jeans}.`, `You step in behind her and press your ${cock} against her ${assWord(n)} ass, through your ${jeans} and her ${low}.`]) : pick([`There isn’t much room in ${c.where === 'lift' ? 'the lift' : 'here'}. You stand close behind her, and let your ${cock} press against her ass through your ${jeans}.`, `You move up behind her until your ${cock} is snug against her ${assWord(n)} ass, with only your ${jeans} and her ${low} in the way.`]);
+  if (!wantsPress(S, n)) { c.near = false; c.beats = 0; c.caught = true; turnedDown(S, n); up(n, 'tr', n.att >= 25 ? -5 : -10); up(n, 'att', -4); return [you, l.slap]; }
+  const bold = !priv && n.exhib >= KINKY, t = other(l.yes, n.lastReact); n.lastReact = t; heat(S, n, 12 * (bold ? 1.5 : 1)); charm(S, n, 3); if (n.rel && !isOpen(n)) up(n, 'loy', -2); risk(S, n, priv ? 1 : 3); c.near = true;
+  return [you, t, seenBy(S, n)];
 }
 function lightly(S, n) {   // barely a touch. It does most to the woman trying hardest not to show it
   const c = S.convo, out = [pick(LIGHTLY)], v = P[n.per].vibe, spot = spotOf(S); if (n.att < 15 && !anytime(n)) { up(n, 'tr', -1); return [...out, 'She shifts out of reach, and carries on as though nothing had happened.']; }
@@ -191,6 +208,7 @@ function act(S, a, arg) {
     else { S.did['c' + n.id] = 1; if (n.att >= 25 && n.noDay < S.day) say('You step in close, and leave her room to step away.', react(n, 'later')); else { turnedDown(S, n); up(n, 'tr', -3); say('You step in close. She steps back.', p.no); } }
   }
   if (a === 'light' && f && n.noDay < S.day) { used(); say(...lightly(S, n).filter(Boolean)); }
+  if (a === 'press' && f && n.noDay < S.day && tightSpot(S)) { used(); say(...pressOn(S, n)); }
   if (a === 'grope' && f && GROPES[arg] && !(arg === 'spank' && noSmack(n)) && !S.did['r' + n.id]) { used(); say(...grope(S, n, arg)); }
   if (a === 'under' && eager(S, n) && c.near && wants(S, n, 'touch')) {
     used(); say(pick(['You slip a hand under her clothes. Her skin is hot, and she shifts to make it easier for you.', 'Your fingers find their way beneath the fabric. She grips your arm and pulls you tighter.', 'You slide your hand up her thigh. She parts her legs for it and bites back a moan.']), react(n, 'touch'));
@@ -230,7 +248,7 @@ function act(S, a, arg) {
     used(); turnedDown(S, n); say(n.att >= 45 ? '“I like this,” she says. “But not that. Not tonight.” You tell her that’s fine, and it is.' : p.no);
   }
   if (n.noDay >= S.day || c.beats <= 0) c.near = false;
-  if (L.length) c.lines = L; if (['topic', 'ask', 'gossip', 'compliment', 'flirt', 'gift', 'grope', 'under'].includes(a) && !(a === 'grope' && S.did['r' + n.id])) herAsk(S, n);
+  if (L.length) c.lines = L; if (['topic', 'ask', 'gossip', 'compliment', 'flirt', 'gift', 'grope', 'press', 'under'].includes(a) && !(a === 'grope' && S.did['r' + n.id]) && !(a === 'press' && PRIM.includes(n.per))) herAsk(S, n);
   if (L.length) c.lines = L; if (c.beats <= 0 && !c.more && !c.caught) c.lines.push(`${nm(n)} looks at the time. “I should get on.”`);
 }
 function together(S, n, slot) {

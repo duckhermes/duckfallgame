@@ -85,6 +85,8 @@ Fighting back is a contest over who leads, first to two rounds, using strength, 
 
 Other people nearby may notice. A gossip puts it on the building news and raises her partner's suspicion. Each woman has her own reactions (`GROPE` in `js/heat.js`).
 
+**Pressing up against her** (`pressOn()`) is for tight spots: the lift, a toilet, or anywhere once she's close. Each woman answers in her own way (`PRESS` in `js/heat.js`). The conservative ones say nothing. If one likes you and is at 65 arousal or more, she stays where she is and leans back (`hushed()`), even if she'd turn down a grope. The freer ones grind back. Anyone who doesn't want it slaps you, trusts you less, and is done with you until tomorrow.
+
 **Exhibitionists are more open to advances.** `openness()` in `js/sim.js` combines exhibitionism, personality (`EASY` in `js/people.js`), libido and how loyal she is to a partner. It lowers what she needs to feel before a kiss, a grope or sex. From `ANYTIME` up she says yes to any advance, even from a stranger. That's about one woman in ten, mostly free spirits, performers, party girls and divorcées. She still picks somewhere she'd dare, and she doesn't start things with somebody she doesn't like.
 
 ## Kinks
