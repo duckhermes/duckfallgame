@@ -10,7 +10,7 @@ The originals are pixel art on roughly a 128 by 128 grid, so the sheet holds the
 
 If the sheet can't be read, including when `index.html` is opened as a file, `simple()` draws a plainer figure.
 
-During sex the sprite follows what she's taken off. The least she's ever shown in is pasties and a thong, in her own pastel.
+During sex the sprite follows what she's taken off. The least she's ever shown in is pasties and a thong that match her skin.
 
 ## Originals
 
