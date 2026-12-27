@@ -115,7 +115,8 @@ function startSex(S, n, opts = {}) {
   S.sex = { id: n.id, turn: 0, playerAro: opts.fromKiss ? 25 : 10, partnerAro: opts.fromKiss ? 20 + n.aro * 0.3 : 15, place, spot, pos: 'standing', surf: SURFACES[place].find(s => SURF[s].kind === 'wall'),
     wear: outfitFor(S, n), you: playerWear(S), act: { lh: 'none', rh: 'none', mouth: 'kiss', cock: 'none' }, held: '', holder: '', condom: null, pace: 'deep', no: noSmack(n) ? ['spank'] : [], used: [], touched: false, done: false, orgasms: { player: 0, partner: 0 }, text: [], plea: null, crowd: spot === S.loc ? onlookers(S, n).map(o => o.id) : [] };
   S.sex.seen = S.sex.crowd.length > 0;
-  S.sex.text = [`${posNow(S.sex)} She’s wearing ${wearText(S.sex.wear)}.`]; if (spot && spot !== 'toilet') S.sex.text.unshift(pick(PLACE_TALK[P[n.per].vibe].yes)); return true;
+  S.sex.text = [`${posNow(S.sex)} She’s wearing ${wearText(S.sex.wear)}.`]; if (spot && spot !== 'toilet') S.sex.text.unshift(placeLine(S, n, 'yes'));
+  if (S.convo.warm) { S.sex.partnerAro = Math.min(85, S.sex.partnerAro + 12); S.sex.playerAro = Math.max(S.sex.playerAro, Math.round((S.convo.you || 0) * 0.6)); } Object.assign(S.convo, { play: 0, you: 0, shy: 0, warm: false, last: '' }); return true;   // what you started carries over
 }
 const cockOut = x => !on(x.you.bottom);
 const isIn = x => x.act.cock === 'vaginal' || x.act.cock === 'anal';

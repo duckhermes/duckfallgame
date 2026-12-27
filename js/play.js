@@ -1,8 +1,8 @@
 // What the player can do. Each function changes S and writes story lines; ui.js only draws.
 const other = (a, last) => { const o = a.filter(x => x !== last); return pick(o.length ? o : a); };
 const speaks = n => Math.random() < (CLOSE[n.per] ? CLOSE[n.per].voice : 1);
-function react(n, kind, more = []) {   // spoken or physical, by how talkative she is, and never the same line twice running
-  const all = [...more, ...CLOSE[n.per][kind]].filter(t => t !== n.lastReact), aloud = speaks(n), l = all.filter(t => t.includes('“') === aloud), t = pick(l.length ? l : all);
+function react(n, kind, more = [], skip) {   // spoken or physical, by how talkative she is, and never the same line twice running
+  const all = [...more, ...CLOSE[n.per][kind]].filter(t => t !== n.lastReact && !(skip && skip.test(t))), aloud = speaks(n), l = all.filter(t => t.includes('“') === aloud), t = pick(l.length ? l : all);
   n.lastReact = t; return t;
 }
 const giftCost = S => roundMoney(baseRent(S.setup) * 0.06, baseRent(S.setup));
@@ -29,11 +29,11 @@ function arrive(S, loc) { go(S, loc); approach(S); }
 function moveTo(S, n, k) {   // the two of you go somewhere else, and she's really there until time moves on
   const c = S.convo, keen = c.near && welcomes(S, n), from = c.from || { at: c.where, loc: S.loc }; S.guest = S.out = null;
   if (k === 'home') { S.loc = 'home'; S.guest = n.id; } else if (k === 'hers') { S.loc = 'apt:' + n.apt; S.out = { id: n.id, to: k }; } else if (PLACES[k]) { S.loc = k; S.out = { id: n.id, to: k }; }
-  dirty(); Object.assign(c, { from, where: k === 'hers' ? 'apt' : PLACES[k] ? 'place' : k, more: false, near: false, play: 0, shy: 0, shyAt: '', watched: '', beats: Math.max(c.beats, 4) }); c.near = keen && (isPrivate(S, n) || !!nook(S, n)); return c.near;
+  dirty(); Object.assign(c, { from, where: k === 'hers' ? 'apt' : PLACES[k] ? 'place' : k, more: false, near: false, play: 0, you: Math.round((c.you || 0) * 0.7), warm: c.warm, cover: 0, calm: 0, pinned: '', last: '', shy: 0, shyAt: '', watched: '', beats: Math.max(c.beats, 4) }); c.near = keen && (isPrivate(S, n) || !!nook(S, n)); return c.near;
 }
 function takeTo(S, n, k) {   // off somewhere together, and straight into it if she wants that; otherwise you carry on where you left off
   const c = S.convo; moveTo(S, n, k); if (startSex(S, n, { fromKiss: true })) { n.kissed = true; S.sex.text.unshift({ lift: 'The doors close. She’s on you before the lift has moved.', home: 'You barely get the door shut behind you.', hers: 'She gets the key in at the third try, with her other hand already in your belt.' }[k] || GOING[k]); return true; }
-  if (!welcomes(S, n)) return false; c.near = true; c.lines = [GOING[k], react(n, 'yes')]; return true;
+  if (!welcomes(S, n)) return false; c.near = true; c.lines = [GOING[k], react(n, 'yes', [], odd(S, n))]; return true;
 }
 // Where you could take her, and whether she'd come. A public place takes a little trust, a quiet one more, and a front door more again, unless she's already in the mood.
 function invites(S, n) {
@@ -75,6 +75,13 @@ const list = (S, ids) => ids.map(i => nm(S.npcs[i])).join(' and ');
 function familyLine(S, n) { const p = kinAs(n, 'parent'), c = kinAs(n, 'child'); return p.length ? `, and shares a place with ${hers(n)} ${p.length > 1 ? 'parents' : S.npcs[p[0]].g === 'f' ? 'mother' : 'father'}, ${list(S, p)}` : c.length ? `, and shares the place with ${list(S, c)}, ${hers(n)} grown-up ${c.length > 1 ? 'children' : S.npcs[c[0]].g === 'f' ? 'daughter' : 'son'}` : ''; }
 
 // ---------- moving and passing time ----------
+function whereAmI(S) {   // [where you are, who else is about]
+  const c = S.convo, n = c && S.npcs[c.id], at = c && c.where, two = 'Just the two of you', place = k => PLACES[k].name;
+  if (at === 'lift') return ['The lift', two]; if (at === 'toilet') return [`${PLACES[S.loc] ? place(S.loc) + ' ' : ''}toilets`, two]; if (at === 'work') return ['At work', ''];
+  if (S.loc === 'home') return ['Your apartment', c ? two : 'On your own'];
+  if (S.loc.startsWith('apt:')) { const o = n ? whoHome(S, +S.loc.slice(4)).filter(x => x.id !== n.id).length : 0; return [n && n.apt === +S.loc.slice(4) ? `${n.first}’s place` : `Apartment ${S.loc.slice(4)}`, n ? o ? `${o === 1 ? 'Somebody else is' : `${o} others are`} home` : two : '']; }
+  const o = whoAt(S, S.loc).filter(x => !n || x.id !== n.id).length; return [place(S.loc), o ? n ? `${o} ${o === 1 ? 'other' : 'others'} here` : `${o} ${o === 1 ? 'person' : 'people'} here` : n ? two : 'Nobody here'];
+}
 function go(S, loc) { S.convo = S.out = null; if (loc !== 'home') S.guest = null; S.loc = loc; dirty(); tell(S); }
 function pass(S, text) { S.convo = null; const o = advance(S); if (S.loc.startsWith('apt:')) S.loc = 'home'; if (PLACES[S.loc] && !PLACES[S.loc].open.includes(S.block)) { o.push(`The ${PLACES[S.loc].name.toLowerCase()} is closing, so you head home.`); S.loc = 'home'; } tell(S, text, ...o); }
 function sleep(S) { S.convo = null; S.loc = 'home'; const n = S.block === 0 ? 1 : 6 - S.block; const o = advance(S, n); tell(S, n === 1 && S.block === 1 ? 'You roll over and sleep in.' : 'You sleep. The building hums, creaks and keeps its secrets.', ...o); }
@@ -141,35 +148,38 @@ function gropeText(S, n, at) {
 }
 function grope(S, n, at) {
   const c = S.convo, p = P[n.per], v = p.vibe, priv = isPrivate(S, n), spot = spotOf(S), out = [], say = (...x) => out.push(...x.filter(Boolean)), before = c.near;
-  if (!wants(S, n, 'touch') && !(c.near && hushed(S, n))) {
+  if (!wants(S, n, 'touch') && !(c.near && hushed(S, n)) && !enjoying(S, n)) {
     c.near = false; if (n.att >= 25 && n.noDay < S.day) { S.did['r' + n.id] = 1; return ['You reach for her. She catches your hand halfway.', react(n, 'later')]; }
     turnedDown(S, n); up(n, 'tr', -6); up(n, 'att', -2); return ['You reach for her.', REBUFF[v], p.no];
   }
-  if (!gropeHere(S, n)) return ['She stops your hand, and holds on to it.', pick(PLACE_TALK[v].home), ledAway(S, n)];
+  if (!gropeHere(S, n)) return ['She stops your hand, and holds on to it.', placeLine(S, n, 'home'), ledAway(S, n)];
   if (at === 'between' && !eager(S, n)) { heat(S, n, 4); return ['Your hand starts down between her legs. She takes your wrist and moves it back up to her hip.', speaks(n) ? '“Not there yet,” she says. She keeps your hand where she’s put it.' : 'She keeps it there, and leans into you. Not yet, then. But not no.']; }
   if (at === 'spank' && n.maso < 35) { n.noSpank = true; up(n, 'tr', -1); return [...gropeText(S, n, at), SMACK[v].no]; }
   const crowd = onlookers(S, n), hurts = at === 'spank', bold = !priv && n.exhib >= KINKY, sudden = !before && !wants(S, n, 'touch', true) && n.tr < 20;
   if (crowd.length && !hurts && !c.play) say(pick(['You turn so your back hides most of it.', 'You don’t go to much trouble to hide it.']));
-  say(...gropeText(S, n, at), hurts && crowd.length ? 'A couple of heads turn at the sound.' : '', hurts ? smackLine(n) : sudden ? pick(BRAZEN[v]) : answer(S, n, () => react(n, 'touch', GROPE[n.per])));
+  say(...gropeText(S, n, at), hurts && crowd.length ? 'A couple of heads turn at the sound.' : '', hurts ? smackLine(n) : sudden ? pick(BRAZEN[v].filter(t => !(odd(S, n) || /^$/).test(t))) : answer(S, n, () => react(n, 'touch', GROPE[n.per], odd(S, n))));
   if (bold && !n.knowExhib) say(crowd.length ? ONSHOW[v] : 'She keeps glancing at the door. It takes you a moment to see that she’s hoping.'); if (bold || sudden) n.knowExhib = true;
-  heat(S, n, (at === 'between' || hurts && masochist(n) ? 12 : 8) * (bold ? 1.3 : 1) * slow(S)); charm(S, n, 3); if (n.rel && !isOpen(n)) up(n, 'loy', -2); risk(S, n, priv ? 1 : 4);
+  heat(S, n, (at === 'between' || hurts && masochist(n) ? 12 : 8) * (bold ? 1.3 : 1) * flow(S, n, at)); charm(S, n, 3); if (n.rel && !isOpen(n)) up(n, 'loy', -2); risk(S, n, priv ? 1 : 4);
   say(...landed(S, n, at)); return out;
 }
 // Each touch she lets you have goes on from the last, for as long as she can take it. Arousal rises with every one, and so does her embarrassment
 // when she could be seen: faster for the shy and the buttoned-up, slower the more worked up she is, and not at all for an exhibitionist.
-const BLUSH = { ass: 6, breasts: 9, spank: 12, press: 10, between: 16, under: 18 }, MELTS = 95, KEEN = 80, LINGER = 5;   // at MELTS she's had all she can stand, but never before the fifth touch; from KEEN she'd rather go on elsewhere than stop
-const slow = S => S.convo.play ? 0.6 : 1;   // the first touch does most; after that it builds
+const BLUSH = { ass: 6, breasts: 9, spank: 12, press: 10, between: 16, under: 18, neck: 5, kiss: 5 }, MELTS = 95, KEEN = 80, LINGER = 5;   // at MELTS she's had all she can stand, but never before the fifth touch; from KEEN she'd rather go on elsewhere than stop
 const here = S => S.convo.where + S.loc, halted = S => S.convo.shyAt === here(S);
-const welcomes = (S, n) => wants(S, n, 'touch') || hushed(S, n);
+// Once it's under way and she hasn't stopped you, cooling off a little doesn't undo her yes. A no still does.
+const enjoying = (S, n) => { const c = S.convo; return !!c && c.id === n.id && c.near && c.play > 0 && n.noDay < S.day && Math.min(n.age, S.player.age) >= ADULT; };
+const welcomes = (S, n) => wants(S, n, 'touch') || hushed(S, n) || enjoying(S, n);
 function blush(S, n, kind) {
   const priv = isPrivate(S, n), spot = spotOf(S); if (pliable(S, n) || anytime(n) || (!priv && n.exhib >= KINKY)) return 0;
-  return Math.max(priv ? 0 : 3, BLUSH[kind] + (PRIM.includes(n.per) ? 6 : 0) - n.aro * (priv ? 0.3 : 0.1) + (priv ? 0 : Math.max(0, KEEN - n.aro) * 0.35) + (priv ? 0 : ((spot ? exposure(S, n, spot) : 40) + 6 - dare(n)) * 0.8));
+  const tight = ['lift', 'toilet'].includes(S.convo.where) ? 8 : 0;   // nobody else fits
+  return Math.max(priv ? 0 : 3, BLUSH[kind] + (PRIM.includes(n.per) ? 6 : 0) - n.aro * (priv ? 0.3 : 0.1) + (priv ? 0 : Math.max(0, KEEN - n.aro) * 0.35) + (priv ? 0 : ((spot ? exposure(S, n, spot) : 40) + 6 - tight - dare(n)) * 0.8));
 }
 function landed(S, n, kind) {
-  const c = S.convo, v = P[n.per].vibe, priv = isPrivate(S, n), add = blush(S, n, kind); c.play = (c.play || 0) + 1; c.near = true; c.beats = Math.max(c.beats, 1);
+  const c = S.convo, add = blush(S, n, kind) * (c.cover ? 0.35 : 1) * 0.9; c.mini = c.warm = true; if (c.cover) c.cover--; c.play = (c.play || 0) + 1; c.you = Math.min(100, (c.you || 0) + TOLL[kind]); c.near = true; c.beats = Math.max(c.beats, 1);
   const seen = seenBy(S, n); if (!c.near) { c.play = 0; return [seen]; } c.shy = Math.min(100, (c.shy || 0) + add + (seen && add ? 8 : 0));
-  if (n.aro >= MELTS && c.play >= LINGER) return [seen, ...melts(S, n)]; if (c.shy >= 100) return [seen, ...flees(S, n)];
-  return [seen, c.shy >= 50 && Math.random() < 0.6 ? fresh(c, NERVES[v]) : ''];
+  const said = flowSaid(c); if (n.aro >= MELTS && c.play >= LINGER) return [said, seen, ...melts(S, n)]; if (c.shy >= 100) return [said, seen, ...flees(S, n)];
+  const back = answersBack(S, n); if (c.you >= 100) { c.brink = true; return [said, seen, back, pick(BRINK).replace('{jeans}', playerWear(S).bottom.s)]; }
+  return [said, seen, back, c.shy >= 50 && Math.random() < 0.6 ? fresh(c, nerves(S, n)) : ''];
 }
 function melts(S, n) {   // too turned on to stand there any longer
   const c = S.convo, v = P[n.per].vibe, out = [LIMIT[n.per].hot]; if (!wants(S, n, 'sex')) { Object.assign(c, { near: false, play: 0 }); n.aro = 75; return [...out, 'Then she steps back and holds you off at arm’s length, breathing hard. “If you don’t stop, I won’t either,” she says. “Give me a minute.”']; }
@@ -177,10 +187,10 @@ function melts(S, n) {   // too turned on to stand there any longer
 }
 function flees(S, n) {   // too embarrassed to carry on here, which isn't a no
   const c = S.convo; Object.assign(c, { near: false, play: 0 }); if (isPrivate(S, n)) { c.shy = 40; return ['She catches your hands and holds them still, out of breath, laughing a little into your shoulder. She needs a moment.']; }
-  c.shyAt = here(S); return [LIMIT[n.per].shy, ledAway(S, n)];
+  c.shyAt = here(S); return [alone(S, n) && LIMIT[n.per].alone || LIMIT[n.per].shy, ledAway(S, n)];
 }
 function ledAway(S, n) {   // worked up enough to want the rest of it somewhere nobody's looking
-  const c = S.convo, v = P[n.per].vibe; if (isPrivate(S, n) || n.aro < KEEN || !welcomes(S, n) || withPartner(S, n)) return ''; c.ask = elsewhere(S, n); c.follow = true; c.near = false; c.play = 0; return placed(FOLLOW[v], c.ask, v !== 'mysterious');
+  const c = S.convo, v = P[n.per].vibe; if (isPrivate(S, n) || n.aro < KEEN || !welcomes(S, n) || withPartner(S, n)) return ''; c.ask = elsewhere(S, n); c.follow = true; c.near = false; c.play = 0; return inLift(S) ? `She reaches past you and presses a button. ${askLine(v, c.ask)}` : placed(FOLLOW[v], c.ask, v !== 'mysterious');
 }
 function seenBy(S, n) {   // who notices, if anybody does
   const c = S.convo, spot = spotOf(S), crowd = onlookers(S, n); if (isPrivate(S, n)) return '';
@@ -189,7 +199,7 @@ function seenBy(S, n) {   // who notices, if anybody does
     if (w.per === 'gossip') { const q = partnerOf(S, n); if (q && !isOpen(n)) up(q, 'sus', 20); news(S, `${nm(w)} saw where your hands were on ${nm(n)}, and has told everyone twice.`); }
     return pick(ONLOOKER[k])(w) + (n.exhib >= KINKY && k !== 'leave' ? ' ' + pick(PLACE_TALK[P[n.per].vibe].seen) : '');
   }
-  return nook(S, n) && !c.watched && Math.random() < NOOKS[spot][1] * (c.play > 1 ? 0.25 : 1) ? walkIn(S, n, spot) : '';
+  return nook(S, n) && !c.watched && Math.random() < NOOKS[spot][1] * (c.play > 1 ? 0.15 : 0.4) ? walkIn(S, n, spot) : '';
 }
 // Pressing up against her from behind, where there's no room not to: the lift, a toilet, or once she's close.
 // A conservative woman who's worked up wants it without saying so (hushed); anybody who doesn't want it slaps you.
@@ -199,7 +209,7 @@ function pressOn(S, n) {
   const c = S.convo, l = PRESS[n.per], priv = isPrivate(S, n), jeans = playerWear(S).bottom.s, cock = cockWord(S), low = (outfitFor(S, n).bottom || outfitFor(S, n).top).s;
   const st = stageNow(S, n), you = st ? fresh(c, st === 1 ? ['You rock against her ass, slowly, so she gets the whole length of you.', 'You take hold of her hips and grind into her.'] : [`You’re grinding against each other in earnest now, your ${cock} riding her ass through the cloth.`, 'You hold her hips still and push against her, hard, again and again.']) : c.near ? pick([`You turn her round, pull her back against you, and let her feel your ${cock} through your ${jeans}.`, `You step in behind her and press your ${cock} against her ${assWord(n)} ass, through your ${jeans} and her ${low}.`]) : pick([`There isn’t much room in ${c.where === 'lift' ? 'the lift' : 'here'}. You stand close behind her, and let your ${cock} press against her ass through your ${jeans}.`, `You move up behind her until your ${cock} is snug against her ${assWord(n)} ass, with only your ${jeans} and her ${low} in the way.`]);
   if (!welcomes(S, n)) { c.near = false; c.beats = 0; c.caught = true; turnedDown(S, n); up(n, 'tr', n.att >= 25 ? -5 : -10); up(n, 'att', -4); return [you, l.slap]; }
-  const bold = !priv && n.exhib >= KINKY, t = answer(S, n, () => other(l.yes, n.lastReact)); n.lastReact = t; heat(S, n, 12 * (bold ? 1.3 : 1) * slow(S)); charm(S, n, 3); if (n.rel && !isOpen(n)) up(n, 'loy', -2); risk(S, n, priv ? 1 : 3);
+  const bold = !priv && n.exhib >= KINKY, t = answer(S, n, () => other(l.yes, n.lastReact)); n.lastReact = t; heat(S, n, 12 * (bold ? 1.3 : 1) * flow(S, n, 'press')); charm(S, n, 3); if (n.rel && !isOpen(n)) up(n, 'loy', -2); risk(S, n, priv ? 1 : 3);
   return [you, t, ...landed(S, n, 'press')];
 }
 function lightly(S, n) {   // barely a touch. It does most to the woman trying hardest not to show it
@@ -213,19 +223,21 @@ function act(S, a, arg) {
   const c = S.convo, n = S.npcs[c.id], p = P[n.per], L = [], f = n.g === 'f', priv = isPrivate(S, n);
   const say = (...x) => L.push(...x.filter(Boolean)); const used = () => { c.beats--; }, touching = () => { if (!c.play) used(); };   // once your hands are on her, it goes on for as long as she lets it
   if (a === 'bye') { S.convo = null; tell(S, `You leave ${nm(n)} to ${hers(n)} ${BLOCKS[S.block].toLowerCase().replace('late ', '').replace('early ', '')}.`); return; }
+  if (c.brink && a !== 'brink') return; c.mini = false; if (c.pinned && c.pinned === (a === 'grope' ? arg : a)) return;
+  if (a === 'brink') { if (c.brink) c.lines = brink(S, n, arg !== 'let'); return; }
   if (a === 'yes' && c.offer) return together(S, n, 'hers');
   const ask = c.ask, force = c.force; let turned = ''; c.ask = ''; c.force = false;
   if (a === 'asked') {
     if (!ask) return; S.did['a' + n.id] = 1; const { follow, hot } = c; c.follow = c.hot = false;
     if (arg !== 'yes' && !(arg === 'push' && force)) { up(n, 'tr', 1); if (follow) { c.lines = ['You stay where you are. A minute later she comes back, still pink, laughs at herself, and picks up the conversation from a safe distance.']; return; } if (hot) { n.aro = Math.min(n.aro, 75); Object.assign(c, { near: false, play: 0 }); } if (force) { c.lines = [`“Stop,” you say, and she does, at once, both hands off you. ${speaks(n) ? '“Got it,” she says, a bit breathless. “Not now.”' : 'She steps back, nods, and gives you room.'}`]; return; } c.lines = [speaks(n) ? pick(['“Your loss,” she says, not offended at all.', '“Fair enough. I’ll ask again.”', '“Worth a try,” she says, and gives you a crooked smile.']) : 'She nods, lets out a breath, and goes back to being good.']; return; }
-    if (ask === 'kiss') { a = 'kiss'; if (arg === 'push') { heat(S, n, 5); turned = leads(S, n) ? 'You turn the two of you round, so it’s her back against the wall, and you get there first.' : 'You try to turn her. She’s having none of it, and laughs into your mouth.'; } } else if (ask === 'close') { c.near = true; c.lines = ['You close the last of the distance.', react(n, 'yes')]; return; }
+    if (ask === 'kiss') { a = 'kiss'; if (arg === 'push') { heat(S, n, 5); turned = leads(S, n) ? 'You turn the two of you round, so it’s her back against the wall, and you get there first.' : 'You try to turn her. She’s having none of it, and laughs into your mouth.'; } } else if (ask === 'close') { c.near = true; c.lines = ['You close the last of the distance.', react(n, 'yes', [], odd(S, n))]; return; }
     else { if (!(ask === 'sex' ? startSex(S, n, { fromKiss: true }) && (n.kissed = true) : takeTo(S, n, ask))) { c.lines = ['The moment passes, and neither of you chases it.']; return; }
       if (force && S.sex) { startFight(S, n); if (arg === 'yes') sexTurn(S, 'fight', 'yield'); else S.sex.text.push('You push back. She likes that. For a second neither of you gives way.'); } return; }
   }
   const spot = spotOf(S), quiet = nook(S, n) || (spot && willing(S, n) ? spot : ''), more = c.more || (c.near && n.kissed); c.more = false;   // open only straight after a kiss, or while she's close
   if (a === 'more' && more) {
     if (startSex(S, n, { fromKiss: true })) return;
-    if (!priv && wants(S, n, 'sex')) { const k = elsewhere(S, n); c.ask = k; c.lines = [pick(PLACE_TALK[p.vibe][['home', 'hers'].includes(k) ? 'home' : 'alt']), askLine(p.vibe, k)]; return; }
+    if (!priv && wants(S, n, 'sex')) { const k = elsewhere(S, n); c.ask = k; c.lines = [placeLine(S, n, ['home', 'hers'].includes(k) ? 'home' : 'alt'), askLine(p.vibe, k)]; return; }
     c.near = false; turnedDown(S, n); say('She catches your hand and holds it still. “Just this, tonight,” she says. You tell her that’s fine, and it is.');
   }
   if (a === 'less' && more) say('You let the kiss be a kiss. She straightens your collar, smiling.');
@@ -253,22 +265,26 @@ function act(S, a, arg) {
     else { say(p.no); up(n, 'tr', -1); }
   }
   if (a === 'close' && f && !S.did['c' + n.id] && !halted(S) && (priv || quiet)) {   // stepping closer comes first; hands only follow if she welcomes it
-    used(); if (wants(S, n, 'touch')) { c.near = true; charm(S, n, 2); say('You step in close, and leave her room to step away.', react(n, 'yes')); }
+    used(); if (wants(S, n, 'touch')) { c.near = true; charm(S, n, 2); say('You step in close, and leave her room to step away.', react(n, 'yes', [], odd(S, n))); }
     else { S.did['c' + n.id] = 1; if (n.att >= 25 && n.noDay < S.day) say('You step in close, and leave her room to step away.', react(n, 'later')); else { turnedDown(S, n); up(n, 'tr', -3); say('You step in close. She steps back.', p.no); } }
   }
   if (a === 'light' && f && n.noDay < S.day) { touching(); say(...lightly(S, n).filter(Boolean)); }
   if (a === 'press' && f && n.noDay < S.day && tightSpot(S) && !halted(S)) { touching(); say(...pressOn(S, n)); }
   if (a === 'grope' && f && GROPES[arg] && !(arg === 'spank' && noSmack(n)) && !S.did['r' + n.id] && !halted(S)) { touching(); say(...grope(S, n, arg)); }
   if (a === 'under' && eager(S, n) && c.near && welcomes(S, n) && !halted(S)) {
-    touching(); say(fresh(c, stageNow(S, n) > 1 ? ['Two of your fingers slide into her, and she has to bite your shoulder.', 'Your hand is inside her clothes, and she’s moving on it as if nobody had ever told her to keep still.', 'You find bare skin, then wet skin, and she says your name into your neck.'] : ['You slip a hand under her clothes. Her skin is hot, and she shifts to make it easier for you.', 'Your fingers find their way beneath the fabric. She grips your arm and pulls you tighter.', 'You slide your hand up her thigh. She parts her legs for it and bites back a moan.']), answer(S, n, () => react(n, 'touch')));
+    touching(); say(fresh(c, stageNow(S, n) > 1 ? ['Two of your fingers slide into her, and she has to bite your shoulder.', 'Your hand is inside her clothes, and she’s moving on it as if nobody had ever told her to keep still.', 'You find bare skin, then wet skin, and she says your name into your neck.'] : ['You slip a hand under her clothes. Her skin is hot, and she shifts to make it easier for you.', 'Your fingers find their way beneath the fabric. She grips your arm and pulls you tighter.', 'You slide your hand up her thigh. She parts her legs for it and bites back a moan.']), answer(S, n, () => react(n, 'touch', [], odd(S, n))));
     const bold = !priv && spot && n.exhib >= KINKY; if (bold && !n.knowExhib) { n.knowExhib = true; say('She keeps glancing at the door. It takes you a moment to see that she’s hoping.'); }
-    heat(S, n, 12 * (bold ? 1.3 : 1) * slow(S)); charm(S, n, 4); if (n.rel && !isOpen(n)) up(n, 'loy', -2); risk(S, n, 1);
+    heat(S, n, 12 * (bold ? 1.3 : 1) * flow(S, n, 'under')); charm(S, n, 4); if (n.rel && !isOpen(n)) up(n, 'loy', -2); risk(S, n, 1);
     say(...landed(S, n, 'under'));
   }
-  if (a === 'back' && c.near) { c.near = false; c.play = 0; c.shy = Math.max(0, (c.shy || 0) - 20); say('You ease back. She fixes her hair, still watching you.'); }
+  if (a === 'neck' && f && c.near && welcomes(S, n) && !halted(S)) {
+    touching(); say(fresh(c, THROAT[stageNow(S, n)]), answer(S, n, () => react(n, 'touch', [], odd(S, n)))); heat(S, n, 8 * flow(S, n, 'neck')); charm(S, n, 3); if (n.rel && !isOpen(n)) up(n, 'loy', -1); risk(S, n, priv ? 1 : 3); say(...landed(S, n, 'neck'));
+  }
+  if (a === 'steady' && f && c.near && steadies(S, n).includes(arg)) say(...steady(S, n, arg));
+  if (a === 'back' && c.near) { c.you = Math.max(0, (c.you || 0) - 20); c.near = false; c.play = 0; c.shy = Math.max(0, (c.shy || 0) - 20); say('You ease back. She fixes her hair, still watching you.'); }
   if (a === 'here' && f && n.kissed && spot) {   // anywhere at all, if she's bold enough for it; otherwise she says where she would
     used(); if (!wants(S, n, 'sex')) { turnedDown(S, n); say(p.no); }
-    else if (startSex(S, n, { fromKiss: true })) return; else { const k = elsewhere(S, n); c.ask = k; c.lines = [pick(PLACE_TALK[p.vibe][['home', 'hers'].includes(k) ? 'home' : 'alt']), askLine(p.vibe, k)]; return; }
+    else if (startSex(S, n, { fromKiss: true })) return; else { const k = elsewhere(S, n); c.ask = k; c.lines = [placeLine(S, n, ['home', 'hers'].includes(k) ? 'home' : 'alt'), askLine(p.vibe, k)]; return; }
   }
   if (a === 'gift' && !S.did['g' + n.id]) { const cost = giftCost(S); if (S.money < cost) say('You check your wallet and think better of it.'); else { used(); S.money -= cost; S.did['g' + n.id] = 1; up(n, 'tr', 4); if (f) { charm(S, n, 5); risk(S, n, 1); } say(f ? pick(['You’ve brought her the small thing she mentioned once, in passing.', 'You hand her flowers, badly wrapped.', 'You’ve brought the good chocolate.']) : 'You’ve brought a couple of good beers.', `“You didn’t have to,” says ${nm(n)}, already unwrapping.`.replace('unwrapping', f ? 'smiling' : 'opening one')); } }
   if (a === 'number') { used(); if (n.tr >= 12) { n.phone = true; say(`${nm(n)} types ${hers(n)} number into your phone, and adds a duck emoji for reasons of ${hers(n)} own.`); } else say(`“Let’s bump into each other a few more times first,” says ${nm(n)}.`); }
@@ -282,7 +298,7 @@ function act(S, a, arg) {
   }
   if (a === 'kiss' && f) {
     touching(); if (!wants(S, n, 'kiss')) { turnedDown(S, n); say(p.no, 'You step back and leave it there.'); if (n.att < 20) up(n, 'tr', -3); }
-    else { heat(S, n, 10); charm(S, n, 5); if (n.rel && !isOpen(n)) up(n, 'loy', -3); risk(S, n, priv ? 1 : 5); c.more = !c.play && (priv || !!quiet); if (!n.kissed) { n.kissed = true; c.lines = [speaks(n) ? `“Well,” says ${nm(n)}, a little out of breath.` : react(n, 'kiss')]; S.scene = { id: n.id, pages: [...(turned ? [turned] : []), ...fillScene(chooseScene(LIB, S, n, 'kiss'), S, n)], i: 0, then: 'kiss' }; return; } say(turned, react(n, 'kiss')); }
+    else { const going = c.near && c.play; heat(S, n, 10 * (going ? flow(S, n, 'kiss') : 1)); charm(S, n, 5); if (n.rel && !isOpen(n)) up(n, 'loy', -3); risk(S, n, priv ? 1 : 5); c.more = !c.play && (priv || !!quiet); if (!n.kissed) { n.kissed = true; c.lines = [speaks(n) ? `“Well,” says ${nm(n)}, a little out of breath.` : react(n, 'kiss')]; S.scene = { id: n.id, pages: [...(turned ? [turned] : []), ...fillScene(chooseScene(LIB, S, n, 'kiss'), S, n)], i: 0, then: 'kiss' }; return; } say(turned || (going ? fresh(c, ['You kiss her, with your hands still on her.', 'You find her mouth again.', 'You kiss her hard, and swallow the sound she makes.']) : ''), react(n, 'kiss')); if (going) say(...landed(S, n, 'kiss')); }
   }
   if (a === 'lead' && f && invites(S, n).some(o => o.k === arg && !o.lock)) {
     used(); if (!joins(S, n, arg)) say(withPartner(S, n) ? `She glances at ${nm(partnerOf(S, n))}. “Not a good moment,” she murmurs.` : arg === 'toilet' ? 'She looks at the door, then at you. “In there? Not today,” she says.' : '“Not today,” she says, and it sounds like it might be true another day.');
@@ -292,7 +308,7 @@ function act(S, a, arg) {
     if (wants(S, n, 'sex')) return together(S, n);
     used(); turnedDown(S, n); say(n.att >= 45 ? '“I like this,” she says. “But not that. Not tonight.” You tell her that’s fine, and it is.' : p.no);
   }
-  if (n.noDay >= S.day || c.beats <= 0) c.near = false; if (!c.near) c.play = 0;
+  if (n.noDay >= S.day || c.beats <= 0) c.near = false; if (!c.near) { c.play = 0; c.pinned = ''; }
   if (L.length) c.lines = L; if (['topic', 'ask', 'gossip', 'compliment', 'flirt', 'gift'].includes(a)) herAsk(S, n);
   if (L.length) c.lines = L; if (c.beats <= 0 && !c.more && !c.caught) c.lines.push(`${nm(n)} looks at the time. “I should get on.”`);
 }

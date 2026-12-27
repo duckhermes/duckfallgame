@@ -91,7 +91,6 @@ const HINT = {
   aro: ['Her mind is on other things.', 'There’s a little colour in her cheeks.', 'She’s restless, and standing closer.', 'She’s flushed, and finding excuses to touch your arm.', 'She’s barely hiding how much she wants company.'],
   sus: ['Suspects nothing.', 'Has asked an odd question or two.', 'Is paying closer attention.', 'Is watching the clock, and you.', 'Is one clue away from knowing.'],
 };
-const SHY = ['She’s at ease.', 'She’s glancing about a little.', 'She’s flushed, and checking who might see.', 'She’s squirming, and running out of nerve.', 'She’s about to lose her nerve.'];
 const swap = s => s.replace(/\bShe\b/g, 'He').replace(/\bshe\b/g, 'he').replace(/\bHer\b/g, 'His').replace(/\bher (?=eyes|mind|cheeks|heart)/g, 'his ').replace(/\bmentions him\b/g, 'mentions her');
 const hint = (n, k) => { const t = step(n[k], HINT[k]); return n.g === 'm' ? swap(t) : t; };
 

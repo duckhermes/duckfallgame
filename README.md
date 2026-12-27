@@ -16,6 +16,7 @@ A mostly text, single-player life sim for adults, set in a ten-storey apartment 
 | `js/heat.js` | How she makes a move, how she feels about where you are, and her enjoyment |
 | `js/strokes.js` | How you move inside her, each woman's reactions and size lines, and holding back at the edge |
 | `js/moment.js` | What she says in the moment, how she takes it when you come, a condom failing, her partner, and who's speaking or acting |
+| `js/tease.js` | The teasing battle: meters, weak spots, her moves, and what she says when nobody else is about |
 | `js/sprites.js`, `assets/sprites/` | The picture of a woman and its caption, shown while you talk (`sprites.html` previews it) |
 | `js/sex.js` | Turn-by-turn sex: body parts, positions, undressing, her moves, and the text |
 | `js/store.js` | Saves, on the device and in private Claude storage |
@@ -42,7 +43,7 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 4. Arousal fills for both of you. She comes every time hers reaches 100. From 60 you can hold back or finish. At 100 you choose: resist and carry on, or finish and where. Resisting always works, and you aren't asked again for five actions (`RESPITE`). From her second orgasm she says or shows how much she's enjoying it (`AGAIN`); past five she's euphoric (`RAPTURE`). About three women in ten squirt (`squirt` from `SQUIRTER` up). It doesn't happen every time, you learn it when it does, and each has her own reaction (`GUSH`).
 5. The “Afterwards” scene plays, time moves on, and the skills you used go up by one, and your overall sex skill rises too.
 
-**The moment.** She says at most one thing a turn before she comes, chosen by what's doing the most for her (`TALK` in `js/moment.js`). Text is coloured by who's acting: blue for you, pink for her, green for anyone else, and bold for speech. `voices()` works that out when it's drawn, so scenes need no markup.
+**The moment.** She says at most one thing a turn before she comes, chosen by what's doing the most for her (`TALK` in `js/moment.js`). Text is coloured by who's acting: blue for you, pink for her, green for anyone else, and bold for speech. `voices()` works that out when it's drawn, so scenes need no markup. The teasing battle is coloured the same way.
 
 **When you come.** At the edge she tells you what she wants (`wish()`): she begs for it, isn't sure, or says no, which locks that choice. It depends on how worked up she is, protection, libido, personality and whether she has a partner to hide it from. If she wasn't sure and you do it anyway, she either forgives you or is angry. If she's angry you lose trust, and she's done with you until tomorrow. She may also be left wanting, or ask for another round (`goAgain()`), up to four. Each woman has her own lines (`FINALE`).
 
@@ -63,6 +64,8 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 ## Anywhere
 
 `willing()` compares her nerve (`dare()`: 60% exhibitionism, 40% arousal) with how exposed the place is (`exposure()`: `EXPOSED`, plus 7 for each person who'd see, up to 36). If it's too public she says so and offers the toilets, the lift or your apartment instead (`elsewhere()`). She never does it in front of family, or a partner who doesn't know.
+
+In the lift, the toilets, or anywhere empty, she talks as if you're alone (`ALONE`), and lines about being watched never show (`placeLine()`, `odd()`). The top bar says where you are and who else is there (`whereAmI()`).
 
 People nearby watch, leave or pretend not to notice. It makes the building news, raises her partner's suspicion, and in the lobby, café or bar you can be thrown out.
 
@@ -94,10 +97,15 @@ Fighting back is a contest over who leads, first to two rounds, using strength, 
 
 Other people nearby may notice. A gossip puts it on the building news and raises her partner's suspicion. Each woman has her own reactions (`GROPE` in `js/heat.js`).
 
-**It goes on for as long as she can take it.** The first touch uses up one choice, and the rest are free. Each one goes further than the last, and `landed()` raises her arousal and, where she could be seen, her embarrassment (`blush()`). It rises faster if she's shy, conservative, not very worked up yet, or in a busy place. Exhibitionists don't feel it. It ends in one of two ways, in her own words (`LIMIT` in `js/heat.js`):
+**It's a small battle of its own** (`js/tease.js`), and three meters decide it. The first touch uses up one choice, and the rest are free.
 
-- **Too turned on** (95 arousal, after at least five touches): she asks for sex, there if she'd dare or somewhere else if not.
-- **Too embarrassed:** she stops, but it isn't a no. From 80 arousal (`KEEN`) she heads somewhere more private, and you can follow her or let her go. Below that she just stops. You can't carry on in that spot, but you can take her somewhere else.
+| Meter | What moves it | At the top |
+| --- | --- | --- |
+| Her arousal | Every touch. Changing what you do builds it faster, repeating yourself wears off, and each woman has one weak spot (`weakSpot()`) that you find by trying | She's too turned on, after at least five touches. She asks for sex, there if she'd dare or somewhere else if not |
+| Her embarrassment | Each touch where she could be seen (`blush()`). It rises faster if she's shy, conservative, not very worked up yet, or in a busy place. Exhibitionists don't feel it | She stops, but it isn't a no. From 80 arousal (`KEEN`) she heads somewhere more private, and you can follow. Below that she just stops, and you can take her somewhere else |
+| Your arousal | Your own touches (`TOLL`), and hers: she answers back (`answersBack()`), more as she warms up. Dominant women may pin your wrist for a turn | You hold back, or finish in your clothes |
+
+You can steady things (`STEADY`): whisper to her, shield her, or catch your breath. What you've built carries over into sex.
 
 **Pressing up against her** (`pressOn()`) is for tight spots: the lift, a toilet, or anywhere once she's close. Each woman answers in her own way (`PRESS` in `js/heat.js`). The conservative ones say nothing. If one likes you and is at 65 arousal or more, she stays where she is and leans back (`hushed()`), even if she'd turn down a grope. The freer ones grind back. Anyone who doesn't want it slaps you, trusts you less, and is done with you until tomorrow.
 
