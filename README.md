@@ -14,6 +14,7 @@ A text-only, single-player life sim for adults, set in a ten-storey apartment bu
 | `js/scenes.js` | Scene slots and their default text |
 | `js/clothes.js` | Outfits, how revealing they are, and what they leave within reach |
 | `js/heat.js` | How she makes a move, how she feels about where you are, and her enjoyment |
+| `js/strokes.js` | How you move inside her, each woman's reactions and size lines, and holding back at the edge |
 | `js/sex.js` | Turn-by-turn sex: body parts, positions, undressing, her moves, and the text |
 | `js/store.js` | Saves, on the device and in private Claude storage |
 | `js/ui.js`, `css/style.css` | Screens |
@@ -36,12 +37,14 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 1. She says yes to going to bed, and a short scene from `js/scenes.js` leads in. Or you're kissing or close, choose “Take it further”, and she wants to as well. It can happen anywhere she's willing to (see “Anywhere” below).
 2. Each turn you set what your left hand, right hand, mouth and penis are doing, and press “Go on”. They keep doing it until you change them. Undressing, changing position and asking her for something each take a turn of their own.
 3. The text describes each part in turn with her reaction, then what she does with her hands, mouth and body.
-4. Arousal fills for both of you. From 60 you can hold back or choose where to finish; at 100 you finish either way. She can finish more than once.
+4. Arousal fills for both of you. She comes every time hers reaches 100. From 60 you can hold back or finish. At 100 you choose: resist and carry on, which gets harder each time, or finish and where.
 5. The “Afterwards” scene plays, time moves on, and the skills you used go up by one, and your overall sex skill rises too.
 
 **What's possible** is worked out by `actLock()` from four things: the position (`POS`, by surface, with surfaces listed per place in `SURFACES`), what's still on (`coverB()` and `coverG()`), what your other hand is doing, and whether she's holding that hand. Hands can go under a skirt or dress, but not leggings or jeans.
 
 **Dominance** (`dom`) decides who leads when you both reach for something: catching your hand, changing position, who undresses first. It never decides whether she wants it. The condom talk comes before penetration, her answer stands, anything in `x.no` stays locked, and you can stop at any point.
+
+**Strokes** (`PACES`): deep, quick, slow and rough, or quick and rough. Each woman reacts in her own way (`THRUST`), has a favourite (`FAVE`), and has something to say about your size when you first push in (`SIZED`).
 
 **Sex skill** (`player.sex`, 0 to 100) makes your touch work better, and makes `enjoy()` describe her enjoyment in more detail: a clumsy line for a beginner, up to four sentences from 85.
 
@@ -83,4 +86,4 @@ You find out by seeing it happen, or by asking once they trust you.
 
 ## Writing scenes
 
-The scene editor is hidden for now. Set `SCENE_EDITOR` to `true` in `js/ui.js` to bring it back. A scene can be for any woman, one personality, or one character. Put `---` on its own line to start a new page, and use tags such as `{name}`, `{you}` and `{partner}`. They lead into a session or follow it, rather than replacing it. Your scenes are stored with your saves, not in this repository, unless you add them to `js/scenes.js`.
+The scene editor is hidden for now. Set `SCENE_EDITOR` to `true` in `js/ui.js` to bring it back. A scene can be for any woman, one personality, or one character. Put `---` on its own line to start a new page, and use tags such as `{name}`, `{you}` and `{partner}`. They lead into a session or follow it, rather than replacing it. First kisses have their own default for each personality (`FIRST_KISS`). Your scenes are stored with your saves, not in this repository, unless you add them to `js/scenes.js`.
