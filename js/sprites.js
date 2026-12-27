@@ -1,100 +1,75 @@
-// Procedural 64x64 pixel-art style female body sprites.
-// Closer to clean isometric three-quarter pixel art.
-// Parameters: height, build, bust, hips (0-100), facing: 'left' | 'right'
+// Simple sprite display for conversation popups.
+// Uses body stats + pastel clothing tint.
 
-function createBodySprite(opts = {}) {
-  const {
-    height = 55,
-    build = 50,
-    bust = 60,
-    hips = 55,
-    facing = 'right',
-    skin = '#e8b89a',
-    shade = '#c9957a',
-  } = opts;
+const PASTEL = ['#f5c6d6', '#d4c4f0', '#c8e0f0', '#d8f0c8', '#f0e0c8', '#f0d0c8', '#e8d0f0', '#c8f0e0'];
 
+function bustTier(bust) {
+  if (bust < 20) return 'flat';
+  if (bust < 35) return 'small';
+  if (bust < 50) return 'medium';
+  if (bust < 65) return 'busty';
+  if (bust < 78) return 'voluptuous';
+  if (bust < 90) return 'huge';
+  return 'enormous';
+}
+
+function outfitName(tier, color) {
+  const names = {
+    flat: ['a simple top', 'a light blouse', 'a fitted tee'],
+    small: ['a soft tank', 'a modest blouse', 'a light sweater'],
+    medium: ['a pastel top', 'a soft blouse', 'a light dress'],
+    busty: ['a low-cut top', 'a fitted blouse', 'a soft dress'],
+    voluptuous: ['a revealing top', 'a fitted dress', 'a low blouse'],
+    huge: ['a tight top', 'a low dress', 'a revealing blouse'],
+    enormous: ['a very tight top', 'a low-cut dress', 'a revealing outfit'],
+  };
+  return pick(names[tier] || names.medium);
+}
+
+function createSprite(n) {
   const canvas = document.createElement('canvas');
   canvas.width = 64;
   canvas.height = 64;
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
-  if (facing === 'left') {
-    ctx.save();
-    ctx.translate(64, 0);
-    ctx.scale(-1, 1);
-  }
+  const skin = n.skin || '#e8b89a';
+  const color = n.clothColor || PASTEL[Math.floor(Math.random() * PASTEL.length)];
+  const bust = n.bust || 50;
+  const hips = n.hips || 50;
 
-  const h = (height - 50) / 50;   // -1 to 1
-  const b = (build - 50) / 50;
-  const bu = (bust - 50) / 50;
-  const hi = (hips - 50) / 50;
-
-  const cx = 32;
-  const cy = 32;
-
-  // Head
+  // simple body
   ctx.fillStyle = skin;
-  drawEllipse(ctx, cx, 14 - h * 2, 6, 7);
+  ctx.fillRect(28, 10, 8, 10); // head
+  ctx.fillRect(30, 20, 4, 6);  // neck
+  ctx.fillRect(26, 26, 12, 18); // torso
 
-  // Neck
-  ctx.fillRect(cx - 2, 20 - h * 2, 4, 5);
-
-  // Torso base
-  const torsoTop = 24 - h * 2;
-  const torsoBot = 40 + h * 2;
-  const torsoW = 14 + b * 6;
+  // bust hint
+  const bw = 6 + (bust - 50) * 0.08;
   ctx.fillStyle = skin;
   ctx.beginPath();
-  ctx.moveTo(cx - torsoW * 0.35, torsoTop);
-  ctx.lineTo(cx + torsoW * 0.45, torsoTop + 1);
-  ctx.lineTo(cx + torsoW * 0.5, torsoBot);
-  ctx.lineTo(cx - torsoW * 0.4, torsoBot + 1);
-  ctx.closePath();
+  ctx.ellipse(30, 32, bw, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(34, 32, bw * 0.9, 3.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Bust (pixel-friendly stacked shapes)
-  const bustY = torsoTop + 4;
-  const bustR = 6 + bu * 3.5;
-  ctx.fillStyle = skin;
-  drawEllipse(ctx, cx - bustR * 0.4, bustY, bustR * 0.7, bustR * 0.55);
-  drawEllipse(ctx, cx + bustR * 0.25, bustY, bustR * 0.65, bustR * 0.5);
-
-  // Underbust shade
-  ctx.fillStyle = shade;
-  ctx.globalAlpha = 0.5;
-  ctx.fillRect(cx - bustR * 0.5, bustY + bustR * 0.4, bustR, 2);
+  // clothing overlay (pastel)
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.85;
+  ctx.fillRect(26, 28, 12, 14);
   ctx.globalAlpha = 1;
 
-  // Hips
-  const hipY = torsoBot - 2;
-  const hipW = 15 + hi * 5;
+  // legs
   ctx.fillStyle = skin;
-  drawEllipse(ctx, cx, hipY, hipW * 0.55, 6 + hi * 1.5);
+  ctx.fillRect(28, 44, 3, 12);
+  ctx.fillRect(33, 44, 3, 12);
 
-  // Legs
-  const legW = 5 + b * 1.5;
-  const legH = 14 + h * 3;
-  ctx.fillStyle = skin;
-  ctx.fillRect(cx - hipW * 0.3 - legW / 2, hipY + 3, legW, legH);
-  ctx.fillRect(cx + hipW * 0.15 - legW / 2, hipY + 3, legW, legH);
-
-  // Soft crotch shade (no detail)
-  ctx.fillStyle = shade;
-  ctx.globalAlpha = 0.4;
-  ctx.fillRect(cx - 2, hipY + 2, 4, 3);
-  ctx.globalAlpha = 1;
-
-  if (facing === 'left') ctx.restore();
   return canvas;
 }
 
-function drawEllipse(ctx, x, y, rx, ry) {
-  ctx.beginPath();
-  ctx.ellipse(x, y, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function bodySpriteURL(opts) {
-  return createBodySprite(opts).toDataURL();
+function spriteDesc(n) {
+  const tier = bustTier(n.bust || 50);
+  const color = n.clothColor || PASTEL[0];
+  const outfit = outfitName(tier, color);
+  const hair = n.hair || 'dark';
+  return `${outfit} in a soft pastel, with ${hair} hair.`;
 }
