@@ -1,11 +1,13 @@
 # Sprite Templates
 
-These are the locked image templates generated for the layered sprite system.
+Image templates for the layered female sprite system.
 
-## Base
+## Expected files (place in this folder)
+
+### Base
 - `base_medium.jpg` — locked medium bust base (bald, minimal coverage)
 
-## Hair (on medium base, tank top)
+### Hair styles (on medium base)
 - `hair_pixie.jpg`
 - `hair_bob.jpg`
 - `hair_shoulder.jpg`
@@ -17,7 +19,10 @@ These are the locked image templates generated for the layered sprite system.
 - `hair_twintails.jpg`
 - `hair_curly.jpg`
 
-## Clothing layers
-Clothing overlays (revealing bra, tank, blouse, dress variants by hem/neckline) were generated for all 7 sizes and should be layered at runtime with tinting.
+### Clothing
+Clothing overlays (revealing bra, tank, blouse, dress variants) for the 7 bust sizes should also live here and be tinted at runtime.
 
-Use these as the visual templates. Runtime code can tint the clothing and hair layers.
+## Usage
+`js/sprites.js` should load these as image layers (base + hair + clothing tint) when present, with the current procedural drawing as fallback.
+
+The actual image files need to be added to this folder (they are large binaries and were not auto-uploaded).
