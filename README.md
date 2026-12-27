@@ -15,6 +15,7 @@ A mostly text, single-player life sim for adults, set in a ten-storey apartment 
 | `js/clothes.js` | Outfits, how revealing they are, and what they leave within reach |
 | `js/heat.js` | How she makes a move, how she feels about where you are, and her enjoyment |
 | `js/strokes.js` | How you move inside her, each woman's reactions and size lines, and holding back at the edge |
+| `js/moment.js` | What she says in the moment, how she takes it when you come, a condom failing, her partner, and who's speaking or acting |
 | `js/sprites.js`, `assets/sprites/` | The picture of a woman and its caption, shown while you talk (`sprites.html` previews it) |
 | `js/sex.js` | Turn-by-turn sex: body parts, positions, undressing, her moves, and the text |
 | `js/store.js` | Saves, on the device and in private Claude storage |
@@ -40,6 +41,14 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 3. The text describes each part in turn with her reaction, then what she does with her hands, mouth and body.
 4. Arousal fills for both of you. She comes every time hers reaches 100. From 60 you can hold back or finish. At 100 you choose: resist and carry on, or finish and where. Resisting always works, and you aren't asked again for five actions (`RESPITE`). From her second orgasm she says or shows how much she's enjoying it (`AGAIN`); past five she's euphoric (`RAPTURE`). About three women in ten squirt (`squirt` from `SQUIRTER` up). It doesn't happen every time, you learn it when it does, and each has her own reaction (`GUSH`).
 5. The “Afterwards” scene plays, time moves on, and the skills you used go up by one, and your overall sex skill rises too.
+
+**The moment.** She says at most one thing a turn before she comes, chosen by what's doing the most for her (`TALK` in `js/moment.js`). Text is coloured by who's acting: blue for you, pink for her, green for anyone else, and bold for speech. `voices()` works that out when it's drawn, so scenes need no markup.
+
+**When you come.** At the edge she tells you what she wants (`wish()`): she begs for it, isn't sure, or says no, which locks that choice. It depends on how worked up she is, protection, libido, personality and whether she has a partner to hide it from. If she wasn't sure and you do it anyway, she either forgives you or is angry. If she's angry you lose trust, and she's done with you until tomorrow. She may also be left wanting, or ask for another round (`goAgain()`), up to four. Each woman has her own lines (`FINALE`).
+
+**A condom can fail** by accident, more often when you're rough (`condomFails()`), at most once a session. She always notices. She either stops you until you put on another, or is too turned on to mind.
+
+**Her partner** comes up if she has one (`PARTNER`): guilt if she's loyal, none if she isn't, worry if he's suspicious or you're at her place. If he knows, she's relaxed about it. Once she's come more than once she may compare the two of you, which wears at her loyalty.
 
 **What's possible** is worked out by `actLock()` from four things: the position (`POS`, by surface, with surfaces listed per place in `SURFACES`), what's still on (`coverB()` and `coverG()`), what your other hand is doing, and whether she's holding that hand. Hands can go under a skirt or dress, but not leggings or jeans.
 

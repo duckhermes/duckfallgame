@@ -79,10 +79,10 @@ function strokeText(S, n, x, act, first) {
   return pick(STROKE[x.beat][ride ? 'ride' : 'top']).replace('{c}', cockWord(S)).replace('{hole}', act === 'anal' ? 'ass' : `${wetWord(x)} pussy`).replace('{who}', who).replace('{She}', first ? nm(n) : 'She');
 }
 function strokeReact(S, n, x) {
-  const hush = x.act.mouth === 'kiss', b = x.beat, own = THRUST[n.per][Object.keys(PACES).indexOf(b)], l = [own, ...MANNER_THRUST[P[n.per].vibe][b]].filter(t => !(x.en || []).includes(t) && !(hush && t.includes('“'))); let t = '';
+  const hush = x.act.mouth === 'kiss' || x.spoke, b = x.beat, own = THRUST[n.per][Object.keys(PACES).indexOf(b)], l = [own, ...MANNER_THRUST[P[n.per].vibe][b]].filter(t => !(x.en || []).includes(t) && !(hush && t.includes('“'))); let t = '';
   if (l.length) { t = l.includes(own) && Math.random() < 0.6 ? own : pick(l); x.en = [t, ...(x.en || [])].slice(0, 14); }
   if (FAVE[n.per] === b && !n.knowStroke) { n.knowStroke = true; t += `${t ? ' ' : ''}You’ve found the way she likes it best.`; }
-  if (/rough/.test(b) && NOISE[x.surf] && Math.random() < 0.35) t += `${t ? ' ' : ''}${NOISE[x.surf]}`; return t;
+  if (/rough/.test(b) && NOISE[x.surf] && !(x.en || []).includes(NOISE[x.surf]) && Math.random() < 0.35) { x.en = [NOISE[x.surf], ...(x.en || [])].slice(0, 20); t += `${t ? ' ' : ''}${NOISE[x.surf]}`; } return t;
 }
 
 // ---------- right on the edge ----------

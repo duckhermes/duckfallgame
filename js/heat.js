@@ -190,7 +190,6 @@ const SAVOUR = {
   mysterious: [['Something in her face unlocks.'], ['She’s letting you see it now, all of it.', 'The quiet has gone out of her breathing.'], ['Every secret she has is written across her face.', 'She’s wide open, and shaking, and hiding nothing.']],
 };
 const SOUND = {
-  said: [['“Mm. That’s good.”', '“Oh, you’re good at this.”'], ['“There. Right there. Oh God.”', '“How do you know how to do that?”', '“Don’t change anything. Please.”'], ['“I’m so close, I’m so close, don’t you dare—”', '“Oh fuck. Oh, fuck. Yes.”', '“Nobody’s ever— oh God, keep going—”']],
   heard: [['She hums under her breath.'], ['A long, unsteady moan gets away from her.', 'Her breath comes in short, high catches.'], ['She’s making one sound, over and over, higher each time.', 'She sobs with pleasure, once, and bites down on the next.']],
 };
 const AFTERSHOCK = ['It goes on for a long time, wave after wave, and you hold her through every one.', 'Aftershocks keep catching her by surprise, and each one makes her gasp and grab for you.', 'She’s wet to her thighs, boneless, staring at nothing, with a slow and disbelieving smile.', 'When it finally lets go of her she’s trembling, and laughing, and already moving for more.'];
@@ -198,7 +197,7 @@ const SKILL_NAMES = ['Beginner', 'Learning', 'Capable', 'Skilled', 'Masterful'],
 function enjoy(S, n, x) {   // one sentence for a learner, up to four for somebody who knows what they're doing
   const tier = sexTier(S), st = stageOf(x.partnerAro), v = P[n.per].vibe, busy = x.act.cock === 'blow' || x.act.mouth === 'kiss', acts = Object.values(x.act).filter(a => ENJOY[a]).sort((a, b) => GAIN[b][1] - GAIN[a][1]);
   const fresh = l => { const o = l.filter(t => !(x.en || []).includes(t)); if (!o.length) return ''; const t = pick(o); x.en = [t, ...(x.en || [])].slice(0, 14); return t; }; if (!acts.length) return '';
-  if (!tier) return Math.random() < 0.6 ? fresh(FUMBLE[st]) : ''; const best = () => fresh(ENJOY[acts[0]][st]) || (acts[1] ? fresh(ENJOY[acts[1]][st]) : ''), sound = () => busy ? '' : fresh(SOUND[speaks(n) ? 'said' : 'heard'][st]);
+  if (!tier) return Math.random() < 0.6 ? fresh(FUMBLE[st]) : ''; const best = () => fresh(ENJOY[acts[0]][st]) || (acts[1] ? fresh(ENJOY[acts[1]][st]) : ''), sound = () => busy || x.spoke ? '' : speaks(n) && aloud(x, talk(n, x)) || fresh(SOUND.heard[st]);
   const out = tier === 1 ? [best() || fresh(GLOW[st])] : tier === 2 ? [best(), Math.random() < 0.5 ? fresh(GLOW[st]) : fresh(SAVOUR[v][st])] : [best(), fresh(GLOW[st]), fresh(SAVOUR[v][st]), sound()]; if (tier === 2 && Math.random() < 0.5) out.push(sound()); return out.filter(Boolean).join(' ');
 }
 
