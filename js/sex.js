@@ -114,7 +114,35 @@ function startSex(S, n, opts = {}) {
 const cockOut = x => !on(x.you.bottom);
 const isIn = x => x.act.cock === 'vaginal' || x.act.cock === 'anal';
 // Who gets their way when both reach for something.
-function leads(S, n) { const win = Math.random() < clamp(0.5 + ((S.player.dom ?? 50) - n.dom) / 100, 0.1, 0.95); if (win) S.player.dom = Math.min(100, (S.player.dom ?? 50) + 0.3); return win; }
+function leads(S, n) { const l = S.sex && S.sex.lead; if (l) return Math.random() < (l === 'you' ? 0.92 : 0.12); const win = Math.random() < clamp(0.5 + ((S.player.dom ?? 50) - n.dom) / 100, 0.1, 0.95); if (win) S.player.dom = Math.min(100, (S.player.dom ?? 50) + 0.3); return win; }
+
+// The struggle. x.fight is on until somebody has won two rounds; whoever wins leads for a while, and if it's you, x.claim lets you say what you want.
+const forceful = (n, heat) => n.dom >= 60 && heat >= 60;
+function startFight(S, n) { const x = S.sex, l = sexMoves(S).filter(m => m.kind === 'pos').map(m => m.arg.split('.')).filter(([k]) => POS[k].role === 'bottom' && !POS[k].up && !POS[k].down), near = l.filter(([, s]) => s === x.surf), to = pick(near.length ? near : l); x.plea = null; x.fights = (x.fights || 0) + 1; x.fight = { you: 0, her: 0, last: '', to }; }
+function fightOdds(S, n, t) {
+  const p = S.player, x = S.sex, [me, her] = t === 'strength' ? [p.muscle * 0.7 + (p.dom ?? 50) * 0.3 + 8, n.muscle * 0.7 + n.dom * 0.3] : t === 'tease' ? [(p.sex ?? 20) * 0.6 + x.partnerAro * 0.5, n.dom * 0.75] : [p.dom ?? 50, n.dom];
+  return clamp(0.5 + (me - her) / 130 + (WEAKNESS[P[n.per].vibe] === t ? 0.12 : 0) - (x.fight && x.fight.last === t ? 0.15 : 0), 0.1, 0.9);
+}
+const CLAIMS = ['behind', 'bent', 'press', 'lifted', 'low', 'kneelup', 'mission', 'knees'];
+function fightMoves(S) {
+  const x = S.sex, n = S.npcs[x.id]; if (x.fight) return [...Object.keys(TACTICS).map(t => { const o = fightOdds(S, n, t); return { tab: 'fight', kind: 'fight', arg: t, label: TACTICS[t][0], hint: `${TACTICS[t][1]}. ${o >= 0.6 ? 'Good odds' : o >= 0.42 ? 'About even' : 'Long odds'}`, lock: '' }; }), { tab: 'fight', kind: 'fight', arg: 'yield', label: 'Give in to her', hint: 'Let her have what she wants', lock: '' }];
+  const o = []; for (const k of CLAIMS) { if (k === x.pos || (k === 'knees' && !cockOut(x))) continue; const s = [x.surf, ...SURFACES[x.place]].find(s => SURF[s].kind === POS[k].kind && !(SURF[s].no || []).includes(k)); if (s && o.length < 5) o.push({ tab: 'claim', kind: 'claim', arg: `${k}.${s}`, label: cap(posText(POS[k].go, s)), hint: '', lock: '' }); }
+  return [...o, { tab: 'claim', kind: 'claim', arg: 'beg', label: 'Make her ask for it', hint: 'She’ll tell you exactly what she wants', lock: '' }, { tab: 'claim', kind: 'claim', arg: 'stay', label: 'Keep her right here', hint: 'Carry on, with you in charge', lock: '' }];
+}
+function fightTurn(S, n, x, t) {
+  const f = x.fight, v = FORCE[P[n.per].vibe], heatUp = (h, p) => { x.partnerAro = Math.min(99, x.partnerAro + h); x.playerAro = Math.min(99, x.playerAro + p); };
+  const herWay = say => { const [k, s] = f.to; x.fight = null; x.lead = 'her'; x.leadFor = 6; setPos(S, k, s); if (!POS[k].hands && !POS[k].no.split(' ').includes('hold')) { x.held = 'rh'; x.holder = 'lh'; x.act.rh = 'hold'; if (x.act.lh === 'hold') x.act.lh = 'none'; } heatUp(8, 4); return [say, `${posNow(x)}${x.held ? ' She has your right hand pinned.' : ''}`, v.won]; };
+  if (t === 'yield') return herWay('You stop pushing, and let her take you where she wants you.');
+  const win = Math.random() < fightOdds(S, n, t); f.last = t; f[win ? 'you' : 'her']++; heatUp(win ? 7 : 5, 4); const line = pick(TACTICS[t][win ? 2 : 3]);
+  if (f.her >= 2) return herWay(`${line} That settles it.`);
+  if (f.you >= 2) { x.fight = null; x.claim = true; x.lead = 'you'; x.leadFor = 6; x.held = x.holder = ''; settle(S); for (const h of ['lh', 'rh']) if (x.act[h] === 'hold') x.act[h] = 'none'; S.player.dom = Math.min(100, (S.player.dom ?? 50) + 1.5); return [line, v.lost]; }
+  return [line, win ? pick(['She’s breathing hard, and she’s not finished.', 'She grins, and comes at you again.']) : pick(['She has the better of you, for now.', 'She presses her advantage, and presses the rest of herself with it.'])];
+}
+function claimTurn(S, n, x, arg) {
+  x.claim = false; if (arg === 'stay') return ['You keep her exactly where she is, and she doesn’t argue.', posNow(x)];
+  if (arg === 'beg') { x.partnerAro = Math.min(99, x.partnerAro + 10); const q = [['cock', 'vaginal'], ['mouth', 'oral'], ['lh', 'finger'], ['lh', 'rub']].find(([p, a]) => actLock(S, p, a) === ''); if (q) x.plea = { kind: 'act', part: q[0], act: q[1], key: q[1], label: ACTS[q[0]][q[1]][0] }; return [pick(BEG)]; }
+  const [k, s] = arg.split('.'); setPos(S, k, s); x.partnerAro = Math.min(99, x.partnerAro + 6); return ['You tell her what you want, and then you take her there.', posNow(x), pick(['She lets herself be moved, watching you with dark eyes.', 'She goes where you put her, and you can feel how much she likes it.'])];
+}
 
 // '' means it's available, text says what's in the way, null means this position rules it out.
 function actLock(S, part, act) {
@@ -160,7 +188,7 @@ const herNext = x => ['top', 'bottom', 'bra', 'under'].find(k => on(x.wear[k]));
 
 // ---------- everything else you can choose ----------
 function sexMoves(S) {
-  const x = S.sex; if (!x || x.done) return []; const o = [], n = S.npcs[x.id], hand = freeHand(x), busy = POS[x.pos].hands ? 'Your hands are holding her up' : hand ? '' : 'She has your hands';
+  const x = S.sex; if (!x || x.done) return []; if (x.fight || x.claim) return fightMoves(S); const o = [], n = S.npcs[x.id], hand = freeHand(x), busy = POS[x.pos].hands ? 'Your hands are holding her up' : hand ? '' : 'She has your hands';
   const add = (tab, kind, arg, label, hint = '', lock = '') => o.push({ tab, kind, arg, label, hint, lock });
   for (const [k, l] of stripList(x)) add('her', 'strip', k, l, '', busy); if (herNext(x)) add('her', 'ask', 'strip', 'Ask her to undress', n.knowExhib && n.exhib >= KINKY ? 'She’ll enjoy it' : 'One thing at a time');
   if (on(x.you.top)) add('you', 'mine', 'top', `Take off your ${x.you.top.s}`, '', busy); if (on(x.you.bottom)) add('you', 'mine', 'bottom', `Get your ${x.you.bottom.s} off`, '', busy);
@@ -244,7 +272,8 @@ function herTurn(S, n, x, g, fresh, self) {
   return out;
 }
 function herMove(S, n, x) {   // someone who likes to lead sometimes rearranges you
-  const st = stageOf(x.partnerAro); if (n.dom < 60 - st * 10 || x.turn < 3 || isIn(x) && POS[x.pos].role === 'bottom' || Math.random() > 0.05 + st * 0.05 + n.dom / 1200) return ''; const o = sexMoves(S).filter(m => m.kind === 'pos').map(m => m.arg.split('.')).filter(([k]) => POS[k].role === 'bottom' && (!POS[k].up || cockOut(x))); if (!o.length) return '';
+  const st = stageOf(x.partnerAro); if (forceful(n, x.partnerAro) && x.turn > 2 && !x.lead && (x.fights || 0) < 2 && !isIn(x) && Math.random() < 0.12 + n.dom / 500) { startFight(S, n); return `${pick(['She’s had enough of waiting.', 'Something in her snaps.', 'Her patience runs out.'])} She gets a grip on you and pushes, hard, breath hot on your cheek. She means to have you her way.`; }
+  if (n.dom < 60 - st * 10 || x.turn < 3 || isIn(x) && POS[x.pos].role === 'bottom' || Math.random() > 0.05 + st * 0.05 + n.dom / 1200) return ''; const o = sexMoves(S).filter(m => m.kind === 'pos').map(m => m.arg.split('.')).filter(([k]) => POS[k].role === 'bottom' && (!POS[k].up || cockOut(x))); if (!o.length) return '';
   if (leads(S, n)) return 'She tries to turn you over. You hold her where she is, and she grins about it.'; const [k, s] = pick(o); setPos(S, k, s); return `She’s had enough of being led, and moves you both. ${posNow(x)}`;
 }
 // She says, or shows, what she wants next. The player can go along with it or not; x.plea lasts one turn.
@@ -255,7 +284,7 @@ function herPlea(S, n, x) {
   if (st && x.turn > 2) { const role = n.dom >= 55 ? 'bottom' : 'top', l = sexMoves(S).filter(m => m.kind === 'pos' && POS[m.arg.split('.')[0]].role === role && !POS[m.arg.split('.')[0]].up); if (l.length) { const near = l.filter(m => m.arg.endsWith('.' + x.surf)), m = pick(near.length ? near : l); o.push([{ kind: 'pos', arg: m.arg, key: role, label: m.label }, 1.5]); } }
   const news = o.filter(i => i[0].key !== x.lastPlea); if (!news.length) return ''; x.plea = weighted(news); x.lastPlea = x.plea.key; const hush = x.act.cock === 'blow' || x.act.mouth === 'kiss'; return PLEA[x.plea.key][!hush && speaks(n) ? 0 : 1];
 }
-const pleaOpen = S => { const x = S.sex, q = x && !x.done && x.plea; return !!q && (q.kind === 'act' ? actLock(S, q.part, q.act) === '' : sexMoves(S).some(m => m.kind === q.kind && m.arg === q.arg && !m.lock)); };   // you may have changed something since she asked
+const pleaOpen = S => { const x = S.sex, q = x && !x.done && !x.fight && !x.claim && x.plea; return !!q && (q.kind === 'act' ? actLock(S, q.part, q.act) === '' : sexMoves(S).some(m => m.kind === q.kind && m.arg === q.arg && !m.lock)); };   // you may have changed something since she asked
 function crowdTurn(S, n, x) {   // people nearby notice, and it does something to her
   if (Math.random() < 0.03 && ['cafe', 'bar', 'lobby'].includes(x.spot)) { x.done = x.caught = true; return 'A hand comes down on your shoulder. “Not in here,” says whoever’s in charge, looking hard at a spot above your heads. “Out. Both of you.”'; }
   if (!x.crowd.length || Math.random() > 0.55) return ''; const w = S.npcs[pick(x.crowd)], k = w.voy >= KINKY ? 'watch' : Math.random() < 0.45 ? 'leave' : 'stay'; if (k === 'watch') w.knowVoy = true; if (k === 'leave') x.crowd = x.crowd.filter(i => i !== w.id);
@@ -277,11 +306,12 @@ function sexTurn(S, kind = 'go', arg = '') {
     if (!pleaOpen(S)) return false; const x = S.sex, q = x.plea; if (q.kind === 'act') sexPick(S, q.part, q.act); x.partnerAro = Math.min(99, x.partnerAro + 4);
     return q.kind === 'act' ? sexTurn(S) : sexTurn(S, q.kind, q.arg);
   }
-  const x = S.sex; if (!x || x.done || (kind !== 'go' && !sexMoves(S).some(m => m.kind === kind && m.arg === arg && !m.lock))) return false;
+  const x = S.sex; if (!x || x.done || (kind === 'go' && (x.fight || x.claim)) || (kind !== 'go' && !sexMoves(S).some(m => m.kind === kind && m.arg === arg && !m.lock))) return false;
   const n = S.npcs[x.id], g = { p: 0, n: 0 }, you = [], her = [], end = []; let around = '', skip = '', fresh = false, act = true, where = '';
   x.plea = null;
   if (kind === 'condom') { x.text = [condomTalk(S, n, x, arg === 'ask')]; return true; }
-  x.turn++;
+  x.turn++; if (kind === 'fight' || kind === 'claim') { x.text = kind === 'fight' ? fightTurn(S, n, x, arg) : claimTurn(S, n, x, arg); return true; }
+  if (x.leadFor && !--x.leadFor) x.lead = '';
   if (kind === 'pos') {
     const [k, s] = arg.split('.'), top = POS[k].role === 'top'; act = false;
     if (top && n.dom >= 55 && !leads(S, n)) you.push('You try to move her. She shakes her head, smiling, and keeps you right where you are.'); else { setPos(S, k, s); you.push(`${top ? n.dom <= 35 ? 'She lets you move her exactly how you like.' : 'You move her, and she goes with it.' : pick(['You let her have the upper hand.', 'You give way, and she takes over.', 'You let her put you where she wants you.'])} ${posNow(x)}`); }
@@ -306,10 +336,10 @@ function sexTurn(S, kind = 'go', arg = '') {
   const joy = act && kind !== 'cum' && x.partnerAro < 100 ? enjoy(S, n, x) : '';
   if (x.partnerAro >= 100) { x.orgasms.partner++; x.partnerAro = 60; end.push(speaks(n) && x.act.cock !== 'blow' ? pick([`“Oh God, don’t stop—” ${nm(n)} comes hard, shaking against you.`, `“Yes, there, there—” Her whole body locks, and then lets go.`]) : pick([`${nm(n)} comes without a word, every muscle tight, then loose.`, `Her back bows, her mouth opens, and she comes in long, shaking waves.`]) + (isIn(x) ? ' You feel it all the way along you.' : '') + (sexTier(S) ? ' ' + pick(AFTERSHOCK) : '')); }
   else if (x.playerAro < 100 && kind !== 'pos' && Math.random() < (sexTier(S) > 1 ? 0.25 : 0.5)) end.push(sexReact(n, x));
-  if (x.playerAro >= 100) end.push(finish(S, n, x, where));
-  if (!x.done && x.playerAro < 100 && kind !== 'cum') { const t = herPlea(S, n, x); if (t) end.push(t); }
-  if (x.spot && x.seen && !x.done) { const t = crowdTurn(S, n, x); if (t) around = t; if (x.caught) x.plea = null; }
-  else if (x.spot && !x.done && !S.convo.watched && Math.random() < (NOOKS[x.spot] || [0, 0.2])[1] * 0.35) { end.push(walkIn(S, n, x.spot)); if (S.convo.watched) x.partnerAro = Math.min(99, x.partnerAro + 10); if (S.convo.caught) x.done = x.caught = true; }
+  if (x.playerAro >= 100) { x.fight = null; end.push(finish(S, n, x, where)); }
+  if (!x.done && !x.fight && x.playerAro < 100 && kind !== 'cum') { const t = herPlea(S, n, x); if (t) end.push(t); }
+  if (x.spot && x.seen && !x.done) { const t = crowdTurn(S, n, x); if (t) around = t; if (x.caught) x.plea = x.fight = null; }
+  else if (x.spot && !x.done && !S.convo.watched && Math.random() < (NOOKS[x.spot] || [0, 0.2])[1] * 0.35) { end.push(walkIn(S, n, x.spot)); if (S.convo.watched) x.partnerAro = Math.min(99, x.partnerAro + 10); if (S.convo.caught) { x.done = x.caught = true; x.fight = null; } }
   x.text = [you.join(' '), joy, her.join(' '), end.join(' '), around].filter(Boolean); return true;
 }
 function finish(S, n, x, where) {
@@ -325,6 +355,7 @@ function endSex(S) {
   const x = S.sex, n = S.npcs[x.id]; S.sex = null; S.convo.offer = S.convo.near = false; const p = partnerOf(S, n);
   if (x.seen && (x.touched || x.done)) { news(S, `You and ${nm(n)} were seen at it ${x.spot === 'rooftop' ? 'on' : 'in'} the ${PLACES[x.spot].name.toLowerCase()}, in front of everyone. Nobody is talking about anything else.`); if (p && !isOpen(n)) up(p, 'sus', 40); }
   if (x.caught) { S.convo.lines = [`You both scramble for your clothes. ${nm(n)} is dressed first.`]; S.convo.beats = 0; return; }
+  if (x.fight && !x.done) { S.convo.lines = [`“Stop,” you say, and she does, that second. Her hands come off you. “Okay,” says ${nm(n)}, getting her breath back. “You all right?”`, 'You are. She sits down next to you, not touching, until you lean over and bump her shoulder.']; up(n, 'tr', 2); return; }
   if (!x.touched && !x.done) { S.convo.lines = [`You slow down, and stop there. ${nm(n)} rests her head on your shoulder for a while.`]; return; }
   for (const k of x.used) S.player.skills[k] = Math.min(95, S.player.skills[k] + 1);
   if (x.orgasms.partner) charm(S, n, 3); const was = S.player.sex ?? 20, now = Math.min(100, was + Math.max(1, Math.round((3 + x.orgasms.partner * 2) * (1 - was / 130)))); S.player.sex = now;

@@ -57,6 +57,12 @@ People nearby watch, leave or pretend not to notice. It makes the building news,
 
 `forward()` is how likely she is to start something, from arousal, dominance, libido and personality. She may ask while you're talking, come over when you arrive somewhere, or knock at your door. It's always a question (`c.ask`), and “Not now” costs nothing. Each woman asks at most once a day.
 
+## When she gets forceful
+
+Dominant women (60 or more) who are worked up may push you against a wall or try to take over (`forceful()`). You can let her, fight back or stop her.
+
+Fighting back is a contest over who leads, first to two rounds, using strength, teasing or nerve (`TACTICS`, with odds in `fightOdds()`). If you win, you say what you want and lead for six turns. If she wins, she does. It only starts if she wants you, and stopping is never part of the contest: it always works at once.
+
 ## Outfits
 
 `outfitFor()` picks clothes from `WARDROBE` by personality, place and time of day, and keeps them for the day. Exhibitionists choose more revealing things and skip underwear more often. `outfitText()` describes what you'd notice, such as cleavage, thin fabric or no bra.
