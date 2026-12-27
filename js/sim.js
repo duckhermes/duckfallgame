@@ -64,13 +64,16 @@ const isOpen = n => !!(n.rel && n.rel.open);
 const barrier = n => n.rel && !isOpen(n) ? n.loy * 0.6 : 0;
 // Arousal only ever adds to attraction and trust that are already there.
 const pull = n => n.att + (n.att >= 40 && n.tr >= 30 ? n.aro * 0.2 : 0) - barrier(n);
-// The one consent check. No setting, cheat or meter skips it, and a no lasts until the next day.
-function wants(S, n, what) {
+// How open an exhibitionist is to advances, 0 to 100. It eases what she needs to feel first; from ANYTIME up she says yes to any advance, even from somebody she's just met.
+const ANYTIME = 50, openness = n => n.g !== 'f' || n.exhib < KINKY ? 0 : clamp(n.exhib - 50 + (EASY[n.per] || 0) + (n.lib - 50) * 0.3 - barrier(n) * 0.5, 0, 100), anytime = n => openness(n) >= ANYTIME;
+// The one consent check. No setting, cheat or meter skips it, and a no lasts until the next day. hers: she'd be the one starting it, which takes real feelings however open she is.
+function wants(S, n, what, hers) {
   if (n.g !== 'f' || n.age < ADULT || S.player.age < ADULT || n.noDay >= S.day) return false;
   if (what === 'show') return n.exhib >= KINKY && n.aro >= 35 && n.att >= 30 && n.tr >= 15 && pull(n) >= 28;   // she offers this one herself
-  if (what === 'touch') return n.lib >= 55 && n.aro >= 50 - ((P[n.per].pace || 1) - 1) * 20 && n.att >= 35 && n.tr >= 20 && pull(n) >= 35;   // bold ones need less warming up
-  if (what === 'kiss') return n.att >= 30 && n.tr >= 20 && pull(n) >= 28;
-  return n.att >= 45 && n.tr >= 35 && pull(n) >= 48 - n.lib * 0.08;
+  if (!hers && anytime(n)) return true; const k = hers ? 1 : 1 - openness(n) / 120;
+  if (what === 'touch') return n.lib >= 55 * k && n.aro >= (50 - ((P[n.per].pace || 1) - 1) * 20) * k && n.att >= 35 * k && n.tr >= 20 * k && pull(n) >= 35 * k;   // bold ones need less warming up
+  if (what === 'kiss') return n.att >= 30 * k && n.tr >= 20 * k && pull(n) >= 28 * k;
+  return n.att >= 45 * k && n.tr >= 35 * k && pull(n) >= (48 - n.lib * 0.08) * k;
 }
 const up = (n, k, v) => { n[k] = clamp(n[k] + v, 0, 100); };
 const PACE = 0.48;   // overall speed of courtship; some personalities thaw faster or slower
@@ -138,7 +141,7 @@ function advance(S, blocks = 1) {
     for (const p of all) if (p.sus >= 100 && p.rel) discover(S, p, S.npcs[p.rel.id]);
     for (const n of all) if (n.g === 'f' && n.phone && n.noDay < S.day && !S.msgs.some(m => m.from === n.id && tick(S) - m.t < 12)) {
       const at = pos[n.id], alone = n.apt && at.k === 'home' && !at.asleep && at.apt === n.apt && !withPartner(S, n) && !familyIn(S, n);
-      if (alone && wants(S, n, 'sex') && n.aro > 45 && Math.random() < 0.35) message(S, n, n.times ? 'I’m home, and I’m on my own. Come over?' : 'I can’t stop thinking about you. Come over tonight? You know what I mean by it.', 'sex');
+      if (alone && wants(S, n, 'sex', true) && n.aro > 45 && Math.random() < 0.35) message(S, n, n.times ? 'I’m home, and I’m on my own. Come over?' : 'I can’t stop thinking about you. Come over tonight? You know what I mean by it.', 'sex');
       else if (alone && n.att > 35 && Math.random() < 0.08) message(S, n, 'Bored. Entertain me? Door’s open.', 'visit');
       else if (n.tr > 30 && Math.random() < 0.03) message(S, n, pick(['Saw something today that made me think of you. It was a very stupid hat.', 'You were right about that film, by the way.', 'Are you around this week? You’re easy company.']));
     }

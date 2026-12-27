@@ -26,8 +26,8 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 
 - Every character is 18 or older. The generator, cheats, sliders and imports can't go below that. Under-18s are only a line in a parent's profile and never join the cast, however much time passes.
 - Grown-up sons and daughters who live at home are ordinary adult residents. Relatives are never paired with each other (`isKin()` in `js/gen.js`).
-- Intimate scenes play only when `wants()` in `js/sim.js` says yes. Arousal never replaces attraction and trust, cheats don't skip the check, and a no lasts until the next day.
-- Touching follows the same rule. You move closer first, and hands only follow if `wants(…, 'touch')` says she's in the mood: high libido, high arousal, and enough attraction and trust.
+- Intimate scenes play only when `wants()` in `js/sim.js` says yes. Arousal never replaces attraction and trust, though an exhibitionist's openness can. Cheats don't skip the check, and a no lasts until the next day.
+- Touching follows the same rule. Your hands land only if `wants(…, 'touch')` says she's in the mood: high libido, high arousal, and enough attraction and trust. Exhibitionists need less of each, and the most open ones say yes to anybody (see “Groping”).
 - Private body details show only after intimacy, or after she has chosen to show you and you looked. Cheat mode doesn't reveal them.
 - She sets the limits during sex too. Her answer about a condom stands, and anything she rules out is locked.
 - Rent is never traded for sex.
@@ -74,6 +74,18 @@ Fighting back is a contest over who leads, first to two rounds, using strength, 
 ## Moving closer
 
 “Move closer” works in private, in the lift, and in the laundry, gym, garden or rooftop at quiet hours when nobody else is there (`NOOKS` in `js/play.js`). Each woman welcomes it, responds or puts it off in her own way (`CLOSE` in `js/people.js`). Her `voice` there sets how often she speaks rather than showing it physically, from the ice queen at 0.1 to the gossip at 0.9. It also covers flirting, compliments, kissing and sex, and the quietest women chat less too. A plain no is always spoken; putting you off playfully can be a gesture. Outside private places someone can walk in, which makes the building news and raises her partner's suspicion.
+
+## Groping
+
+“Grope her” is in the Romance tab and works anywhere, without moving closer first. You choose her ass, her breasts or between her legs, and the text follows what she's wearing. `grope()` in `js/play.js` settles it in this order:
+
+1. If she doesn't want it, she stops your hand. If she likes you, she's only not in the mood today. If she doesn't, it costs trust and she's done with you until tomorrow.
+2. If the place is too public for her, she says so and nothing is lost. It takes less nerve than sex would (`gropeHere()`).
+3. Between her legs also needs her to be worked up (`eager()`).
+
+Other people nearby may notice. A gossip puts it on the building news and raises her partner's suspicion. Each woman has her own reactions (`GROPE` in `js/heat.js`).
+
+**Exhibitionists are more open to advances.** `openness()` in `js/sim.js` combines exhibitionism, personality (`EASY` in `js/people.js`), libido and how loyal she is to a partner. It lowers what she needs to feel before a kiss, a grope or sex. From `ANYTIME` up she says yes to any advance, even from a stranger. That's about one woman in ten, mostly free spirits, performers, party girls and divorcées. She still picks somewhere she'd dare, and she doesn't start things with somebody she doesn't like.
 
 ## Kinks
 

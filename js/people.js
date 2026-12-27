@@ -247,6 +247,8 @@ const KINKS = {
   neglected: [55, 35], divorcee: [65, 45], queenbee: [30, 65], devout: [35, 60], fitness: [70, 35], widow: [55, 70], performer: [90, 40], matchmaker: [20, 75], icequeen: [25, 70], latebloomer: [60, 50],
   workaholic: [15, 30], charmer: [55, 40], jealous: [15, 45], easygoing: [60, 65], gymbro: [80, 25], observer: [10, 85], cheat: [45, 45], romantic: [20, 30], oblivious: [25, 15], goodnatured: [20, 25], idiot: [50, 35],
 };
+// How easily an exhibitionist of each personality says yes to an advance, added to her openness() in sim.js. Below KINKY it does nothing.
+const EASY = { overachiever: 0, party: 20, artist: -8, influencer: 4, newcomer: 0, newlywed: 0, shark: 4, freespirit: 22, gossip: 4, nurse: 2, neglected: 12, divorcee: 18, queenbee: -6, devout: -12, fitness: 10, widow: 10, performer: 16, matchmaker: -4, icequeen: -15, latebloomer: 14 };
 // Dominance, 0 to 100: who likes to lead. Everyone else is around 50.
 const DOM = { overachiever: 55, artist: 20, influencer: 45, newcomer: 30, newlywed: 40, shark: 85, freespirit: 55, gossip: 45, nurse: 55, neglected: 25, divorcee: 65, queenbee: 85, devout: 30, fitness: 80, widow: 70, performer: 65, matchmaker: 35, icequeen: 75, latebloomer: 40 };
 // An exhibitionist choosing to show herself to you, by manner: here with you, at her window, and once you've looked.

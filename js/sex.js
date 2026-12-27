@@ -98,7 +98,7 @@ function rollSexSkills(lib) {
 const EXPOSED = { toilet: 22, lift: 30, laundry: 32, rooftop: 32, gym: 36, garden: 38, lobby: 46, bar: 46, cafe: 50 };
 const spotOf = S => { const c = S.convo; return !c ? '' : c.where === 'lift' || c.where === 'toilet' ? c.where : c.where === 'place' && SURFACES[S.loc] ? S.loc : ''; };
 const onlookers = (S, n) => S.convo && S.convo.where === 'place' ? whoAt(S, S.loc).filter(o => o.id !== n.id) : [];
-const dare = n => n.exhib * 0.6 + n.aro * 0.4;
+const dare = n => n.exhib * 0.6 + n.aro * 0.4 + (anytime(n) ? 20 : 0);
 function exposure(S, n, spot = spotOf(S)) { const l = spot === S.loc ? onlookers(S, n) : []; return l.some(o => isKin(o, n) || (n.rel && o.id === n.rel.id && !isOpen(n))) ? 999 : EXPOSED[spot] + Math.min(36, l.length * 7); }   // never in front of family, or a partner who doesn't know
 const willing = (S, n, spot = spotOf(S)) => !!spot && dare(n) >= exposure(S, n, spot);
 const elsewhere = (S, n) => S.convo.where === 'place' && TOILETS.includes(S.loc) && willing(S, n, 'toilet') ? 'toilet' : S.convo.where === 'place' && willing(S, n, 'lift') ? 'lift' : 'home';
@@ -296,9 +296,10 @@ function herPlea(S, n, x) {
   const news = o.filter(i => i[0].key !== x.lastPlea); if (!news.length) return ''; x.plea = weighted(news); x.lastPlea = x.plea.key; const hush = x.act.cock === 'blow' || x.act.mouth === 'kiss'; return PLEA[x.plea.key][!hush && speaks(n) ? 0 : 1];
 }
 const pleaOpen = S => { const x = S.sex, q = x && !x.done && !x.edge && !x.fight && !x.claim && x.plea; return !!q && (q.kind === 'act' ? actLock(S, q.part, q.act) === '' : sexMoves(S).some(m => m.kind === q.kind && m.arg === q.arg && !m.lock)); };   // you may have changed something since she asked
+const noticed = w => { const k = w.voy >= KINKY ? 'watch' : Math.random() < 0.45 ? 'leave' : 'stay'; if (k === 'watch') w.knowVoy = true; return k; };
 function crowdTurn(S, n, x) {   // people nearby notice, and it does something to her
   if (Math.random() < 0.03 && ['cafe', 'bar', 'lobby'].includes(x.spot)) { x.done = x.caught = true; return 'A hand comes down on your shoulder. “Not in here,” says whoever’s in charge, looking hard at a spot above your heads. “Out. Both of you.”'; }
-  if (!x.crowd.length || Math.random() > 0.55) return ''; const w = S.npcs[pick(x.crowd)], k = w.voy >= KINKY ? 'watch' : Math.random() < 0.45 ? 'leave' : 'stay'; if (k === 'watch') w.knowVoy = true; if (k === 'leave') x.crowd = x.crowd.filter(i => i !== w.id);
+  if (!x.crowd.length || Math.random() > 0.55) return ''; const w = S.npcs[pick(x.crowd)], k = noticed(w); if (k === 'leave') x.crowd = x.crowd.filter(i => i !== w.id);
   x.partnerAro = Math.min(100, x.partnerAro + n.exhib / 25); if (n.exhib >= KINKY) n.knowExhib = true; return pick(ONLOOKER[k])(w) + (k !== 'leave' && Math.random() < 0.6 ? ' ' + pick(PLACE_TALK[P[n.per].vibe].seen) : '');
 }
 function sexReact(n, x) {   // a personal touch to end on, wordless if her mouth is busy
