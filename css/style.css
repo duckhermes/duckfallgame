@@ -64,3 +64,4 @@ h2 .nm{color:inherit;text-decoration-color:var(--lit)}
 .go{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));padding:10px 0;background:var(--bg);z-index:1}.go button{width:100%}.shut{margin-top:10px}.rows+details{margin-top:8px}
 .end button{flex:none;white-space:nowrap}
 .acts.plea{margin:0 0 12px}
+.pick .on small{color:var(--dark)}

@@ -85,7 +85,7 @@ function vHere() {
 const menu = (id, html) => { const l = html.split(/(?=<button class="row1)/), shut = l.filter(r => /^<button class="row1[^>]*disabled>/.test(r)), open = l.filter(r => !shut.includes(r)); return `<div class="rows">${open.join('')}</div>${shut.length ? fold('no-' + id, `Not available yet (${shut.length})`, `<div class="rows">${shut.join('')}</div>`) : ''}`; };
 function vSex() {
   const x = S.sex, n = S.npcs[x.id], o = sexMoves(S), of = t => o.filter(m => m.tab === t), rows = l => l.map(m => row('sex', m.label, m.kind + ':' + m.arg, m.hint, { lock: m.lock })).join('');
-  const story = `<h2>${nameBtn(n.id, true)}</h2><div class="story">${paras(x.text)}</div><div class="duo">${bar('Her arousal', x.partnerAro)}${bar('Your arousal', x.playerAro)}</div>`;
+  const story = `<h2>${nameBtn(n.id, true)}</h2><div class="story">${paras(x.text)}</div><div class="duo">${bar('Her arousal', x.partnerAro)}${bar('Your arousal', x.playerAro)}</div>${x.orgasms.partner ? `<p class="fine">She’s come ${x.orgasms.partner === 1 ? 'once' : x.orgasms.partner === 2 ? 'twice' : x.orgasms.partner + ' times'}${x.orgasms.partner > EUPHORIC ? ', and she’s euphoric' : ''}.</p>` : ''}`;
   if (x.done) return `${story}<div class="acts one">${btn('endsex', 'Go on', '', 'main')}</div>`;
   if (x.edge) return `${story}<h3>You’re about to come</h3><div class="rows">${rows(of('edge'))}</div><div class="end"><span>${posNow(x)}</span>${btn('endsex', 'Stop here')}</div>`;
   if (x.fight) return `${story}<h3>Who’s in charge?</h3><p class="fine">You ${x.fight.you}, her ${x.fight.her}. First to two.</p><div class="rows">${rows(of('fight'))}</div><div class="end"><span>She’ll stop the moment you say so</span>${btn('endsex', 'Stop')}</div>`;
