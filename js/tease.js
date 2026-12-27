@@ -41,7 +41,7 @@ const HERS = {
 };
 const BEHIND = ['She rolls her ass back against you, slowly, and then not slowly.', 'She reaches behind her, gets a hand on your hip, and pulls you in harder.', 'She arches, and grinds back on you until you have to hold on to her.'];   // when you're the one behind her
 function answersBack(S, n) {   // she gives as good as she gets, more so as she warms up, and if she likes to lead
-  const c = S.convo, st = stageOf(n.aro); c.pinned = ''; if (Math.random() > 0.22 + st * 0.14 + n.dom / 400) return '';
+  const c = S.convo, st = stageOf(n.aro); c.pinned = ''; if (c.last === 'let') return ''; if (Math.random() > 0.22 + st * 0.14 + n.dom / 400) return '';
   const k = weighted([['neck', 1], ['grind', 0.6 + st], ['cock', PRIM.includes(n.per) && n.aro < 80 ? 0 : st * 1.1], ['guide', 0.8], ['pin', n.dom >= 55 && !pliable(S, n) && !['kiss', 'neck', 'press'].includes(c.last) ? 0.9 : 0]].filter(o => o[1] > 0));
   c.you = Math.min(100, (c.you || 0) + HERS[k][0]); if (k === 'guide') up(n, 'aro', 3); if (k === 'pin') c.pinned = c.last; return fresh(c, c.last === 'press' && c.side === 'back' && ['grind', 'neck'].includes(k) ? BEHIND : HERS[k][1]).replace('{jeans}', playerWear(S).bottom.s);
 }

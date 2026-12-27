@@ -39,7 +39,7 @@ function mingle(S, pos) {   // everyone in the same public place, or visiting th
 
 // ---------- what comes of it ----------
 const canPair = (a, b) => a.g !== b.g && !isKin(a, b) && a.age >= ADULT && b.age >= ADULT && Math.abs(a.age - b.age) <= 18 && (a.apt || b.apt) && ![a, b].some(n => ['service', 'colleague'].includes(n.role));
-const taken = n => n.g === 'f' ? Math.max(0, 1 - n.att / 60) : 1;   // somebody falling for you looks elsewhere less, or not at all
+const taken = n => isYours(n) ? 0 : n.us ? 0.4 : n.g === 'f' ? Math.max(0, 1 - n.att / 60) : 1;   // somebody falling for you looks elsewhere less, or not at all
 const both = (a, b) => `${nm(a)} and ${nm(b)}`, visits = (a, b, role) => { for (const [x, h] of [[a, b], [b, a]]) if (outsider(x)) { x.role = role; x.host = h.id; } };
 function startAffair(S, a, b) { a.affair = b.id; b.affair = a.id; a.knowAffair = b.knowAffair = false; visits(a, b, 'lover'); firstNight(S, a, b); bond(S, a, b, 10).d = S.day; }
 function endAffair(S, a) { const b = S.npcs[a.affair]; a.affair = null; if (b) { b.affair = null; for (const x of [a, b]) if (x.role === 'lover') { x.role = 'ex'; x.host = null; } bond(S, a, b, -30); } }

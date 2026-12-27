@@ -76,7 +76,7 @@ const YIELDS = 65, pliable = (S, n) => n.soft === tick(S);
 function wants(S, n, what, hers) {
   if (n.g !== 'f' || n.age < ADULT || S.player.age < ADULT || n.noDay >= S.day) return false;
   if (what === 'show') return n.exhib >= KINKY && n.aro >= 35 && n.att >= 30 && n.tr >= 15 && pull(n) >= 28;   // she offers this one herself
-  if (!hers && anytime(n)) return true; const soft = !hers && pliable(S, n), k = hers ? 1 : (1 - openness(n) / 120) * (soft ? 0.6 : 1), draw = pull(n) + (soft ? barrier(n) * 0.5 : 0);
+  if (!hers && anytime(n)) return true; const soft = !hers && pliable(S, n), us = !n.us ? 1 : n.us.kind === 'fwb' ? 0.7 : 0.55, k = hers ? Math.max(us, 0.7) : (1 - openness(n) / 120) * (soft ? 0.6 : 1) * us, draw = pull(n) + (soft ? barrier(n) * 0.5 : 0);
   if (what === 'touch') return n.lib >= 55 * k && n.aro >= (50 - ((P[n.per].pace || 1) - 1) * 20) * k && n.att >= 35 * k && n.tr >= 20 * k && draw >= 35 * k;   // bold ones need less warming up
   if (what === 'kiss') return n.att >= 30 * k && n.tr >= 20 * k && draw >= 28 * k;
   return n.att >= 45 * k && n.tr >= 35 * k && draw >= (48 - n.lib * 0.08) * k;
@@ -147,7 +147,8 @@ function advance(S, blocks = 1) {
     }
     for (const p of all) if (p.sus >= 100 && p.rel) discover(S, p, S.npcs[p.rel.id]);
     for (const n of all) if (n.g === 'f' && n.phone && n.noDay < S.day && !S.msgs.some(m => m.from === n.id && tick(S) - m.t < 12)) {
-      const at = pos[n.id], alone = n.apt && at.k === 'home' && !at.asleep && at.apt === n.apt && !withPartner(S, n) && !familyIn(S, n);
+      if (n.us && n.apt !== S.home && Math.random() < 0.1) { message(S, n, pick(LOVE_NOTES[n.us.kind === 'fwb' ? 'fwb' : 'gf'])); continue; }
+      const at = pos[n.id], alone = n.apt && n.apt !== S.home && at.k === 'home' && !at.asleep && at.apt === n.apt && !withPartner(S, n) && !familyIn(S, n);
       if (alone && wants(S, n, 'sex', true) && n.aro > 45 && Math.random() < 0.35) message(S, n, n.times ? 'I’m home, and I’m on my own. Come over?' : 'I can’t stop thinking about you. Come over tonight? You know what I mean by it.', 'sex');
       else if (alone && n.att > 35 && Math.random() < 0.08) message(S, n, 'Bored. Entertain me? Door’s open.', 'visit');
       else if (n.tr > 30 && Math.random() < 0.03) message(S, n, pick(['Saw something today that made me think of you. It was a very stupid hat.', 'You were right about that film, by the way.', 'Are you around this week? You’re easy company.']));

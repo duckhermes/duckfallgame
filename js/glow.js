@@ -62,6 +62,7 @@ function glowTurn(S, k) {
   g.rep = g.last === k ? g.rep + 1 : 1; g.last = k; g.turns++; const wear = [1, 0.65, 0.4][Math.min(g.rep, 3) - 1], hit = weakSpot(n) === k ? 1.35 : 1, sore = g.sore && ['between', 'stir'].includes(k); if (sore) g.sore = false; if (weakSpot(n) === k) n.knowSpot = true;
   g.her = clamp(g.her + (h > 0 ? h * (0.6 + n.lib / 125) * wear * hit * (sore ? 0.4 : 1) : h), 0, 100); g.close = clamp(g.close + c * cuddly(n) * wear, 0, 100); g.ready = clamp(g.ready + r + (n.lib > 70 ? 2 : 0), 0, 100); if (soft) up(n, 'tr', 0.5);
   const lines = (soft ? a.tender : a.hot).filter(t => !(hush && t.includes('“'))), out = [k === 'talk' ? hush ? 'You talk to her quietly. She can’t answer yet, but she’s listening.' : pillow(S, n, x) : pick(GLOW_DO[k])]; if (sore) out.push(TOO_MUCH); else if (k !== 'talk') out.push(unsaid(x, lines) || unsaid(x, HERS_AFTER[soft ? 'tender' : 'hot']));
+  if (g.close >= 100 && g.close > g.her && !g.asked) { g.asked = true; const step = wouldAsk(S, n, 0.7); if (step) { g.over = 'ask'; g.ask = step; x.text = [...out, 'She’s nearly asleep. Then she isn’t.', proposes(S, n, step)].filter(Boolean); return true; } }
   if (g.close >= 100 && g.close > g.her) { g.over = 'cuddle'; x.text = [...out, a.settle].filter(Boolean); return true; }
   if (g.her >= 100) { if (roundsLeft(x)) { g.pounce = true; x.text = [...out, a.pounce].filter(Boolean); return true; } g.her = 70; g.close = clamp(g.close + 20, 0, 100); out.push('She wants to. You can see her wanting to. Then she laughs, and gives up, and lets her head drop. Neither of you has another one in you.'); }
   else if (Math.random() < 0.35) { const hot = Math.random() < g.her / 100 + (n.lib - 60) / 200; out.push(unsaid(x, HERS_AFTER[hot ? 'hot' : 'tender'])); if (hot) { g.her = Math.min(99, g.her + 5); g.ready = Math.min(100, g.ready + 12); } else g.close = Math.min(99, g.close + 4); }
@@ -70,6 +71,7 @@ function glowTurn(S, k) {
 }
 function glowPick(S, how) {   // again, or how you take being pounced on: let, fight or off
   const x = S.sex, g = x && x.glow, n = x && S.npcs[x.id]; if (!g) return false;
+  if (g.over === 'ask') { if (!['yes', 'no'].includes(how)) return false; g.over = 'cuddle'; x.text = [how === 'yes' ? SAID[g.ask] : 'You tell her you’d rather leave things as they are.', how === 'yes' ? become(S, n, g.ask) : turnDown(S, n), AFTERGLOW[n.per].settle]; return true; }
   if (how === 'again') { if (g.pounce || g.over || againLock(x)) return false; x.again = true; x.partnerAro = Math.max(x.partnerAro, g.her); return goAgain(S); }
   if (!g.pounce) return false; if (how === 'off') { g.pounce = false; g.her = 55; g.close = Math.min(95, g.close + 12); x.text = ['You catch her by the hips, and laugh, and tell her not yet.', NOT_YET[P[n.per].vibe]]; return true; }
   x.again = true; x.partnerAro = 65; const condom = x.condom === true; goAgain(S);
@@ -78,5 +80,5 @@ function glowPick(S, how) {   // again, or how you take being pounced on: let, f
   x.text = [pick(['You let her. You’re not sure you could have stopped her.', 'You lie back and let it happen to you.', 'You put your hands up, and she grins, and takes them.']), condom ? 'She finds another condom, and rolls it on you herself, not very patiently.' : '', posNow(x)].filter(Boolean); return true;
 }
 function glowEnd(S, how) {   // 'cuddle': you stay until she's asleep, or near enough. 'up': you get up
-  const x = S.sex, g = x && x.glow; if (!g || g.pounce) return false; const n = S.npcs[x.id]; if (how === 'cuddle' && g.over !== 'move') { up(n, 'tr', 3 + g.close / 14); charm(S, n, 2 + g.close / 25); x.cuddled = true; if (g.over !== 'cuddle') x.cuddleText = AFTERGLOW[n.per].settle; } endSex(S); return true;
+  const x = S.sex, g = x && x.glow; if (!g || g.pounce || g.over === 'ask') return false; const n = S.npcs[x.id]; if (how === 'cuddle' && g.over !== 'move') { up(n, 'tr', 3 + g.close / 14); charm(S, n, 2 + g.close / 25); x.cuddled = true; if (g.over !== 'cuddle') x.cuddleText = AFTERGLOW[n.per].settle; } endSex(S); return true;
 }

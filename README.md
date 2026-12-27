@@ -11,6 +11,7 @@ A mostly text, single-player life sim for adults, set in a ten-storey apartment 
 | `js/gen.js` | Setup options, body sliders, preferences, and the generator for the building |
 | `js/sim.js` | Routines, meters, suspicion, rent and the passing of time |
 | `js/social.js` | Life without you: friendships, couples, affairs, moves, and how many people everyone has slept with |
+| `js/us.js` | Being together: sex friend, girlfriend, fiancée, wife, and women who come on to you |
 | `js/play.js` | Everything the player can do |
 | `js/scenes.js` | Scene slots and their default text |
 | `js/clothes.js` | Outfits, how revealing they are, and what they leave within reach |
@@ -126,6 +127,20 @@ You can steady things (`STEADY`): whisper to her, shield her, or catch your brea
 ## Going somewhere together
 
 “Go somewhere with her” offers your place, hers if nobody else is in, the lift, the toilets, or any open place in the building, with who's there now (`invites()` in `js/play.js`). `joins()` decides whether she comes: a public place takes a little trust, a quiet one more, and a front door more again, unless she's already in the mood. `moveTo()` takes you both there, and she stays until time moves on or you leave.
+
+## Being together
+
+A woman can be your sex friend, girlfriend, fiancée or wife (`n.us` in `js/us.js`). She asks when she's ready (`readyFor()`), in her own words, while you're talking or in bed afterwards. You can ask first, which takes a little less. If you say no, she won't ask again for a week or so.
+
+- **Sex friend:** you've slept together, and she's casual, attached or has a high libido.
+- **Girlfriend:** she trusts you and is falling for you. Casual types take more.
+- **Fiancée, then wife:** after a week or so together, then a few days more. Only one at a time. A wife moves in with you.
+
+**If she's already attached** she asks anyway when her loyalty is low, and her words are about him. She leaves him before she asks you to marry her.
+
+Each stage adds ways to be close (`DEAR`), once a day each. Whoever's yours greets you differently, sends you messages, says so during sex, and needs less persuading. A no still holds. You can end it, and she takes a few days to get over it.
+
+**When she starts it** (`comesOn()`). Each time you go somewhere or let time pass, a woman who's worked up and wants you may come over and kiss, grope or press against you. Strangers do it only if they're very aroused and you're their type, or they like being watched. Yours need much less, come looking for you, and are loving about it. You can let her, join in, or stop her, and she always stops. She does it once a day at most, and not in front of her partner.
 
 ## Life without you
 
