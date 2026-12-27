@@ -25,8 +25,8 @@ const TOLL = { ass: 6, breasts: 7, between: 6, neck: 6, kiss: 8, press: 15, unde
 const THROAT = [['You kiss the side of her neck, just under the ear.', 'You put your mouth to her throat, and feel her swallow.'], ['You work your way down her neck, and stop where her pulse is.', 'You use your teeth on her neck, a very little.'], ['You suck at her throat while she claws at your shirt.', 'You bite down where her neck meets her shoulder, and her whole body jerks.']];
 // Every woman has one place she can't bear, and gets used to anything done over and over. Changing what you do builds it faster.
 const weakSpot = n => { const l = ['ass', 'breasts', 'between', 'neck', 'press', ...(masochist(n) ? ['spank', 'spank'] : [])]; return l[Math.floor(hash(n.id, n.first, 'spot') * l.length)]; };
-function flow(S, n, kind) {
-  const c = S.convo, same = c.last === kind, hit = weakSpot(n) === kind; c.rep = same ? (c.rep || 1) + 1 : 1; c.run = same ? 0 : (c.run || 0) + 1; c.last = kind; c.hit = hit && !n.knowSpot; if (hit) n.knowSpot = true;
+function flow(S, n, kind, side) {   // side: pressing against her from the other way round counts as a change
+  const c = S.convo, same = c.last === kind && (!side || side === c.lastSide), hit = weakSpot(n) === kind; c.rep = same ? (c.rep || 1) + 1 : 1; c.run = same ? 0 : (c.run || 0) + 1; c.last = kind; c.lastSide = side; c.hit = hit && !n.knowSpot; if (hit) n.knowSpot = true;
   return (c.play ? 0.38 : 1) * [1, 0.7, 0.45][Math.min(c.rep, 3) - 1] * (1 + Math.min(0.24, c.run * 0.06)) * (hit ? 1.4 : 1);
 }
 const flowSaid = c => c.hit ? 'You’ve found the place she can’t bear. She couldn’t hide it if she tried.' : c.rep >= 3 ? 'It’s doing less for her each time.' : '';
@@ -39,10 +39,11 @@ const HERS = {
   guide: [2, ['She takes your wrist and moves your hand half an inch, to where it’s better.', 'She puts her hand over yours and shows you how hard.']],
   pin: [5, ['She catches your wrist and pins it to her hip. That’s one thing you won’t be doing for a moment.', 'She takes both your wrists and holds them behind your back, just long enough to make her point.']],
 };
+const BEHIND = ['She rolls her ass back against you, slowly, and then not slowly.', 'She reaches behind her, gets a hand on your hip, and pulls you in harder.', 'She arches, and grinds back on you until you have to hold on to her.'];   // when you're the one behind her
 function answersBack(S, n) {   // she gives as good as she gets, more so as she warms up, and if she likes to lead
   const c = S.convo, st = stageOf(n.aro); c.pinned = ''; if (Math.random() > 0.22 + st * 0.14 + n.dom / 400) return '';
   const k = weighted([['neck', 1], ['grind', 0.6 + st], ['cock', PRIM.includes(n.per) && n.aro < 80 ? 0 : st * 1.1], ['guide', 0.8], ['pin', n.dom >= 55 && !pliable(S, n) && !['kiss', 'neck', 'press'].includes(c.last) ? 0.9 : 0]].filter(o => o[1] > 0));
-  c.you = Math.min(100, (c.you || 0) + HERS[k][0]); if (k === 'guide') up(n, 'aro', 3); if (k === 'pin') c.pinned = c.last; return fresh(c, HERS[k][1]).replace('{jeans}', playerWear(S).bottom.s);
+  c.you = Math.min(100, (c.you || 0) + HERS[k][0]); if (k === 'guide') up(n, 'aro', 3); if (k === 'pin') c.pinned = c.last; return fresh(c, c.last === 'press' && c.side === 'back' && ['grind', 'neck'].includes(k) ? BEHIND : HERS[k][1]).replace('{jeans}', playerWear(S).bottom.s);
 }
 
 // ---------- steadying her, and yourself ----------

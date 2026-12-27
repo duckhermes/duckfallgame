@@ -395,12 +395,13 @@ function finish(S, n, x, where) {   // [what you do, then how she takes it]
     : `${isIn(x) ? 'You pull out and come' : 'You come'} across her ${pos.up ? b.lvl ? b.item.s : `${bustWord(n)} breasts` : pos.face ? b.lvl ? b.item.s : 'stomach and breasts' : g.lvl ? g.item.s : g.skirt ? 'thighs' : 'back and ass'}.`;
   let together = ''; if (where === 'inside' && hot >= 85) { x.partnerAro = 100; together = `It tips her over with you. ${climax(S, n, x)}`; }
   const asks = w === 'torn' && !x.told ? where === 'mouth' ? FINISH[P[n.per].vibe].mouth[1] : FINALE[n.per].torn : '';   // you didn't wait for the edge, so she says it now
-  x.done = true; x.touched = true; x.orgasms.player++; return [asks, own, together, ...takesIt(S, n, x, where, w, hot, !!together)].filter(Boolean);
+  x.done = true; x.touched = true; x.orgasms.player++; if (where === 'inside' && !x.condom) x.cream = (x.cream || 0) + 1; return [asks, own, together, ...takesIt(S, n, x, where, w, hot, !!together)].filter(Boolean);
 }
 
 // Leave the session: on to the "after" scene, or back to the conversation if it never got past kissing.
 function endSex(S) {
-  const x = S.sex, n = S.npcs[x.id]; S.sex = null; S.convo.offer = S.convo.near = false; const p = partnerOf(S, n);
+  const x = S.sex, n = S.npcs[x.id]; S.sex = null; S.convo.offer = S.convo.near = false; const p = partnerOf(S, n), h = history(n);
+  if (x.touched || x.done) { if (!h.sex++) n.past = (n.past || 0) + 1; h.her += x.orgasms.partner; h.you += x.orgasms.player; h.cream += x.cream || 0; }   // what goes on her sheet
   if (x.seen && (x.touched || x.done)) { news(S, `You and ${nm(n)} were seen at it ${x.spot === 'rooftop' ? 'on' : 'in'} the ${PLACES[x.spot].name.toLowerCase()}, in front of everyone. Nobody is talking about anything else.`); if (p && !isOpen(n)) up(p, 'sus', 40); }
   if (x.caught) { S.convo.lines = [`You both scramble for your clothes. ${nm(n)} is dressed first.`]; S.convo.beats = 0; return; }
   if (x.fight && !x.done) { S.convo.lines = [`“Stop,” you say, and she does, that second. Her hands come off you. “Okay,” says ${nm(n)}, getting her breath back. “You all right?”`, 'You are. She sits down next to you, not touching, until you lean over and bump her shoulder.']; up(n, 'tr', 2); return; }

@@ -10,6 +10,7 @@ A mostly text, single-player life sim for adults, set in a ten-storey apartment 
 | `js/people.js` | The 20 women's and 11 men's personalities, their lines and the topics |
 | `js/gen.js` | Setup options, body sliders, preferences, and the generator for the building |
 | `js/sim.js` | Routines, meters, suspicion, rent and the passing of time |
+| `js/social.js` | Life without you: friendships, couples, affairs, moves, and how many people everyone has slept with |
 | `js/play.js` | Everything the player can do |
 | `js/scenes.js` | Scene slots and their default text |
 | `js/clothes.js` | Outfits, how revealing they are, and what they leave within reach |
@@ -107,13 +108,25 @@ Other people nearby may notice. A gossip puts it on the building news and raises
 
 You can steady things (`STEADY`): whisper to her, shield her, or catch your breath. What you've built carries over into sex.
 
-**Pressing up against her** (`pressOn()`) is for tight spots: the lift, a toilet, or anywhere once she's close. Each woman answers in her own way (`PRESS` in `js/heat.js`). The conservative ones say nothing. If one likes you and is at 65 arousal or more, she stays where she is and leans back (`hushed()`), even if she'd turn down a grope. The freer ones grind back. Anyone who doesn't want it slaps you, trusts you less, and is done with you until tomorrow.
+**Pressing up against her** (`pressOn()`) is for tight spots: the lift, a toilet, or anywhere once she's close. You choose from behind or from the front, and each woman answers each in her own way (`PRESS` in `js/heat.js`). The conservative ones say nothing. If one likes you and is at 65 arousal or more, she stays where she is and leans back (`hushed()`), even if she'd turn down a grope. The freer ones grind back. Anyone who doesn't want it slaps you, trusts you less, and is done with you until tomorrow.
 
 **Exhibitionists are more open to advances.** `openness()` in `js/sim.js` combines exhibitionism, personality (`EASY` in `js/people.js`), libido and how loyal she is to a partner. It lowers what she needs to feel before a kiss, a grope or sex. From `ANYTIME` up she says yes to any advance, even from a stranger. That's about one woman in ten, mostly free spirits, performers, party girls and divorcées. She still picks somewhere she'd dare, and she doesn't start things with somebody she doesn't like.
 
 ## Going somewhere together
 
 “Go somewhere with her” offers your place, hers if nobody else is in, the lift, the toilets, or any open place in the building, with who's there now (`invites()` in `js/play.js`). `joins()` decides whether she comes: a public place takes a little trust, a quiet one more, and a front door more again, unless she's already in the mood. `moveTo()` takes you both there, and she stays until time moves on or you leave.
+
+## Life without you
+
+People who keep ending up in the same place get closer (`mingle()` in `js/social.js`, every part of the day), and `socialDay()` settles what comes of it each night. `S.ties` holds each pair.
+
+- **Friends** once they're close enough. Some already know each other when you move in.
+- **Couples:** two single people who like each other may start dating, visit each other, move in together, and marry. Or they split up.
+- **Lovers and affairs:** casual types skip the dating. Somebody with a partner strays if their loyalty is low, and it stays quiet until a gossip tells you or their partner finds out.
+
+Big changes make the building news. Only unrelated adults pair up. A woman who's falling for you looks elsewhere less, and from 60 attraction not at all.
+
+**How many people she's slept with** (`past`) is rolled from age, libido and personality, and goes up with everyone new, including you. Her sheet shows nothing at first, then a hint, a range and the number, as you learn more about her (`insight()`). You can also ask once she trusts you. The sheet also counts what the two of you have done: times, orgasms each, and creampies (`hist`).
 
 ## Kinks
 

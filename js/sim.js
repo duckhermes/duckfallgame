@@ -37,6 +37,7 @@ function positions(S) {
   for (const n of all) if (n.apt) pos[n.id] = baseSpot(S, n);
   const visiting = (n, host, p) => { const at = pos[host.id]; return at && at.k === 'home' && !at.asleep && hash(S.seed, n.id, tick(S), 'v') < p; };
   for (const n of all) {
+    if (n.apt && n.g === 'm' && n.rel && n.rel.kind === 'dating' && !n.affair) { const o = S.npcs[n.rel.id]; if (o.apt && o.apt !== n.apt && pos[n.id].k === 'home' && !pos[n.id].asleep && visiting(n, o, 0.45)) pos[n.id] = { k: 'home', apt: o.apt, visit: o.id }; }
     if (n.apt && n.g === 'm' && n.affair) { const o = S.npcs[n.affair]; if (o.apt && pos[n.id].k === 'home' && !pos[n.id].asleep && (!o.rel || away(o.rel.id)) && visiting(n, o, 0.4)) pos[n.id] = { k: 'home', apt: o.apt, visit: o.id }; }
     if (n.apt) continue;
     pos[n.id] = { k: 'away' }; const host = n.host && S.npcs[n.host], b = S.block, r = hash(S.seed, n.id, tick(S), 'o'), here = apt => { pos[n.id] = { k: 'home', apt, visit: host.id }; };
@@ -44,7 +45,7 @@ function positions(S) {
     else if (n.role === 'colleague' || n.role === 'ex') { if (b >= 3 && r < 0.2) pos[n.id] = { k: 'place', id: 'bar' }; }
     else if (host && host.apt && b >= 2) {
       if (n.role === 'partner' && b >= 3 && visiting(n, host, 0.5)) here(host.apt);
-      else if (n.role === 'lover' && host.rel && (host.rel.open || away(host.rel.id)) && visiting(n, host, 0.45)) here(host.apt);
+      else if (n.role === 'lover' && (!host.rel || host.rel.open || away(host.rel.id)) && visiting(n, host, 0.45)) here(host.apt);
       else if (n.role === 'friend' && visiting(n, host, 0.15)) here(host.apt);
       else if (r > 0.93 && b >= 3) pos[n.id] = { k: 'place', id: 'bar' };
     }
@@ -124,6 +125,7 @@ function discover(S, p, n) {   // p finds out that n, their partner, has someone
   if (end === 'breakup') {
     n.rel = p.rel = null; const goes = p.apt && n.apt ? (n.g === 'f' ? p : n) : null;
     if (goes) { const a = S.apts.find(a => a.no === goes.apt); a.res = a.res.filter(i => i !== goes.id); goes.apt = null; goes.role = 'ex'; goes.host = null; if (goes.kids) goes.kids = ''; }
+    for (const x of [n, p]) if (x.role === 'partner') { x.role = 'ex'; x.host = null; }
     news(S, `${nm(p)} found out about ${nm(n)}’s affair, and it’s over between them.${goes ? ` ${nm(goes)} has moved out.` : ''}`); if (you) message(S, n, 'It’s done. He’s gone. I thought I’d feel worse than this.');
   }
   dirty();
@@ -135,7 +137,7 @@ function advance(S, blocks = 1) {
   for (; blocks > 0; blocks--) {
     S.guest = S.out = null; S.block++; if (S.block > 5) { S.block = 0; S.day++; newDay(S, out); } dirty();
     const pos = positions(S), all = Object.values(S.npcs);
-    for (const n of all) up(n, 'aro', 0.4 + n.lib / 40);
+    for (const n of all) up(n, 'aro', 0.4 + n.lib / 40); mingle(S, pos);
     for (const n of all) if (n.g === 'f') {
       const p = partnerOf(S, n), o = n.affair && S.npcs[n.affair], at = pos[n.id], withHer = x => x && pos[x.id].k === 'home' && at.k === 'home' && pos[x.id].apt === at.apt;
       if (withHer(p) && S.block >= 4 && Math.random() < 0.02 + n.loy / 100 * (n.aro + p.aro) / 500) { n.aro = 5; p.aro = 5; }
@@ -158,10 +160,11 @@ const familyIn = (S, n) => { const p = positions(S), a = p[n.id]; return kinOf(n
 function newDay(S, out) {
   S.did = {}; const all = Object.values(S.npcs);
   for (const n of all) { n.loy += clamp(n.loyBase - n.loy, -0.5, 0.5); up(n, 'sus', -1.5); }
-  for (const n of all) if (n.apt && n.rel && !n.affair && !n.times && n.loy < 42 && n.aro > 60 && Math.random() < 0.04) {
-    const l = all.filter(x => x.g !== n.g && !isKin(n, x) && x.id !== n.rel.id && !x.affair && x.apt && x.apt !== n.apt && !x.times && (!x.rel || x.loy < 55 || isOpen(x))), o = l.length ? weighted(l.map(x => [x, compatible(n, x) ** 3])) : null;
-    if (o) { n.affair = o.id; o.affair = n.id; }
+  for (const n of all) if (n.apt && n.rel && !n.affair && !n.times && n.loy < 42 && n.aro > 60 && Math.random() < 0.02) {
+    const l = all.filter(x => x.g !== n.g && !isKin(n, x) && x.id !== n.rel.id && !x.affair && x.apt && x.apt !== n.apt && !x.times && (!x.rel || x.loy < 55 || isOpen(x))), o = l.length ? weighted(l.map(x => [x, compatible(n, x) ** 3 * (1 + (tieOf(S, n, x) || { v: 0 }).v / 20)])) : null;
+    if (o) startAffair(S, n, o);
   }
+  socialDay(S);
   if (weekday(S) === 0) {
     const due = rentDue(S) + S.owed;
     if (S.money >= due) { S.money -= due; S.owed = 0; out.push(`Rent day. ${cash(S.setup, due)} leaves your account, and you’re square for the week.`); }
@@ -179,11 +182,13 @@ function gossip(S, not) {
   const all = Object.values(S.npcs).filter(n => n.id !== not && n.role !== 'service'), o = [];
   for (const n of all) {
     if (n.affair && !n.knowAffair && n.g === 'f') o.push([{ n, k: 'affair' }, 14]); if (n.apt && !n.knowRoutine) o.push([{ n, k: 'routine' }, 1]);
+    if (n.met && n.apt) { const f = friendsOf(S, n)[0]; if (f && !(n.knowFriends || []).includes(f.id)) o.push([{ n, k: 'friend', f }, 1]); }
     if (n.likes.some(k => !n.known.includes(k) && PREFS[k].see === 'look')) o.push([{ n, k: 'like' }, n.g === 'f' ? 2 : 0.3]);
   }
   if (!o.length) return 'There’s nothing left to tell. You know everything about everyone.';
-  const { n, k } = weighted(o), home = n.apt ? ` in ${n.apt}` : '';
+  const { n, k, f } = weighted(o), home = n.apt ? ` in ${n.apt}` : '';
   if (k === 'affair') { const a = S.npcs[n.affair]; n.knowAffair = a.knowAffair = true; return isOpen(n) ? `“${nm(n)}${home}? She sees ${nm(a)} on the side, and nobody minds. Very modern.”` : `“You know ${nm(n)}${home}? Watch who comes to the door when she’s alone. It’s ${nm(a)}.”`; }
+  if (k === 'friend') { (n.knowFriends = n.knowFriends || []).push(f.id); (f.knowFriends = f.knowFriends || []).push(n.id); return `“${nm(n)} and ${nm(f)}? Joined at the hip. Tell one of them something and you’ve told them both.”`; }
   if (k === 'routine') { n.knowRoutine = true; return `“${nm(n)}${home}? ${routineText(n)}”`; }
   const p = pick(n.likes.filter(x => !n.known.includes(x) && PREFS[x].see === 'look')); n.known.push(p); return `“${nm(n)}${home} has a weakness for ${PREFS[p].label}. You can see it from space.”`;
 }
