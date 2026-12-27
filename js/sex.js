@@ -205,7 +205,7 @@ function sexMoves(S) {
   const early = x.playerAro < SEX_CLOSE ? 'You’re not close yet' : '', said = w => ({ hint: wishHint[w], lock: early || (w === 'no' ? 'She doesn’t want that' : '') });
   if (x.condom === null && x.strict) add('condom', 'condom', 'new', 'Put on another condom', 'She won’t go on without one'); else if (x.condom === null) { add('condom', 'condom', 'ask', 'Ask about a condom', 'She decides'); add('condom', 'condom', 'refuse', 'Say you’d rather not', 'She may rule some things out'); }
   if (x.condom === false && !x.hidden) add('condom', 'condom', 'wear', 'Put on a condom', x.barred ? 'Then you can ask her again' : 'She’ll worry less', cockOut(x) ? '' : `Not with your ${x.you.bottom.s} done up`);
-  if (x.condom === true && cockOut(x)) add('condom', 'condom', 'sneak', 'Sneak the condom off', 'Without telling her. If she notices, it’ll cost you', x.act.cock === 'blow' ? 'Not while she’s looking right at it' : '');
+  if (x.condom === true && cockOut(x)) add('condom', 'condom', 'sneak', 'Sneak the condom off', 'Without telling her. She may love it, or never forgive you', x.act.cock === 'blow' ? 'Not while she’s looking right at it' : '');
   add('more', 'hold', '', 'Hold back', 'Slow down and last longer', early);
   if (coverG(x.wear).lvl < 2) add('more', 'ask', 'self', 'Ask her to touch herself', n.knowExhib ? 'She loves being watched' : 'Some like an audience more than others');
   if (isIn(x)) { const w = said(wish(S, n, x, 'inside')); add('more', 'cum', 'inside', 'Finish inside her', [x.condom ? 'With the condom on' : x.hidden ? 'She thinks you’re wearing one' : 'Without a condom', w.hint].filter(Boolean).join('. '), w.lock); }
