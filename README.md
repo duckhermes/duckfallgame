@@ -24,6 +24,7 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 - Grown-up sons and daughters who live at home are ordinary adult residents. Relatives are never paired with each other (`isKin()` in `js/gen.js`).
 - Intimate scenes play only when `wants()` in `js/sim.js` says yes. Arousal never replaces attraction and trust, cheats don't skip the check, and a no lasts until the next day.
 - Touching follows the same rule. You move closer first, and hands only follow if `wants(…, 'touch')` says she's in the mood: high libido, high arousal, and enough attraction and trust.
+- Private body details show only after intimacy, or after she has chosen to show you and you looked. Cheat mode doesn't reveal them.
 - She sets the limits during sex too. Her answer about a condom stands, and anything she rules out is locked.
 - Rent is never traded for sex.
 - Personality is generated independently of nationality.
@@ -40,6 +41,16 @@ You can stop at any point. `sexOptions()` lists what's allowed each turn and `se
 ## Moving closer
 
 “Move closer” works in private, in the lift, and in the laundry, gym, garden or rooftop at quiet hours when nobody else is there (`NOOKS` in `js/play.js`). Each woman welcomes it, responds or puts it off in her own way (`CLOSE` in `js/people.js`). Her `voice` there sets how often she speaks rather than showing it physically, from the ice queen at 0.1 to the gossip at 0.9. It also covers flirting, compliments, kissing and sex, and the quietest women chat less too. A plain no is always spoken; putting you off playfully can be a gesture. Outside private places someone can walk in, which makes the building news and raises her partner's suspicion.
+
+## Kinks
+
+Everyone has an exhibitionist and a voyeur score from 0 to 100, rolled around their personality (`KINKS` in `js/people.js`). From 60 up it changes what they do; from 35 they're curious.
+
+- **Exhibitionists** may offer to show you, in private, in a quiet corner or from their window in the evening. You choose to look or look away. The risk of being seen also excites them.
+- **Voyeurs** may watch you work out. If one walks in on you, it stays off the building news, and they stay only if the woman you're with likes an audience.
+- During sex, “Watch her touch herself” and “Let her watch you” work best with the matching kink.
+
+You find out by seeing it happen, or by asking once they trust you.
 
 ## Writing scenes
 

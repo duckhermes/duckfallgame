@@ -111,6 +111,7 @@ const EYES = { dark: ['dark brown', 'brown', 'hazel', 'near-black'], mixed: ['bl
 const HAIR = { dark: ['black', 'black', 'dark brown', 'dark brown', 'dyed chestnut', 'dyed copper'], mixed: ['blonde', 'light brown', 'brown', 'dark brown', 'black', 'auburn', 'red'] };
 const CUT = { f: ['long, straight', 'long, wavy', 'shoulder-length', 'bobbed', 'cropped', 'curly', 'tied-back', 'braided'], m: ['short', 'close-cropped', 'swept-back', 'curly', 'messy', 'shoulder-length', 'thinning'] };
 
+function rollKinks(per) { const [e, v] = KINKS[per], r = c => Math.round(clamp(c + bell() * 30, 0, 100)); return { exhib: r(e), voy: r(v) }; }
 function rollName(ctx, culture, g, last) {
   const c = NAMES[culture]; let first, tries = 0;
   do first = pick(c[g]); while (ctx.firsts.has(first) && ++tries < 40);
@@ -155,7 +156,7 @@ function makePerson(ctx, g, o = {}) {
   n.loyBase = n.loy;
   for (const k in BODY[g]) n[k] = rollBody(g, k, s.body[g][k]);
   if (age >= 60) n.muscle = Math.round(n.muscle * 0.85);
-  Object.assign(n, rollPrefs(g)); n.skills = rollSexSkills(n.lib);
+  Object.assign(n, rollPrefs(g)); n.skills = rollSexSkills(n.lib); Object.assign(n, rollKinks(n.per));
   ctx.npcs[n.id] = n; return n;
 }
 const link = (a, b, kind, open) => { a.rel = { id: b.id, kind, open: !!open }; b.rel = { id: a.id, kind, open: !!open }; };

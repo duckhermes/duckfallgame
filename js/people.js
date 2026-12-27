@@ -240,6 +240,21 @@ const CLOSE = {
     later: ['“I’m going to say no today,” she says, pleased with herself. “But I liked being asked.”', 'She gives your hand a firm, happy squeeze and hands it back to you.'],
     sex: ['“Oh, that’s new. Do that again!”', '“Why did nobody tell me?”', 'She tries something new, likes it, and does it again.', 'Her toes curl. She laughs without any sound.'] },
 };
+// Kinks: [exhibitionist, voyeur], the centre each character is rolled around, 0 to 100. From KINKY up it changes how they behave.
+const KINKY = 60;
+const KINKS = {
+  overachiever: [30, 45], party: [75, 45], artist: [20, 80], influencer: [85, 25], newcomer: [25, 50], newlywed: [50, 50], shark: [50, 45], freespirit: [80, 65], gossip: [35, 90], nurse: [25, 45],
+  neglected: [55, 35], divorcee: [65, 45], queenbee: [30, 65], devout: [35, 60], fitness: [70, 35], widow: [55, 70], performer: [90, 40], matchmaker: [20, 75], icequeen: [25, 70], latebloomer: [60, 50],
+  workaholic: [15, 30], charmer: [55, 40], jealous: [15, 45], easygoing: [60, 65], gymbro: [80, 25], observer: [10, 85], cheat: [45, 45], romantic: [20, 30], oblivious: [25, 15], goodnatured: [20, 25], idiot: [50, 35],
+};
+// An exhibitionist choosing to show herself to you, by manner: here with you, at her window, and once you've looked.
+const SHOW = {
+  charming: ['She holds your eye and starts on her buttons, one at a time, waiting after each to see if you’ll stop her.', 'She sees you, smiles, and draws the curtain open instead of closed.', 'She turns once, slowly, as though you’d asked for a second opinion.'],
+  funny: ['She wiggles her eyebrows, takes hold of her hem, and lifts it an inch. Then another. She’s waiting for you to say when.', 'She spots you, waves, and does a slow twirl out of her dressing gown.', 'She takes a bow, pink in the face and thoroughly pleased.'],
+  gentle: ['She takes a breath, lets one strap slide off her shoulder, and looks up to see whether you’re watching.', 'She notices you. Her hand goes to the curtain, rests there, and leaves it open.', 'She stands very still under your eyes, glowing.'],
+  confident: ['She steps back to where the light is better and undoes the first button. Her chin lifts. It’s an invitation.', 'She looks straight across at you and leaves the light on.', 'She lets you look for exactly as long as she likes, and she likes it for a while.'],
+  mysterious: ['Without a word she loosens her collar, and then the rest, slowly, her eyes never leaving yours.', 'She stands at the glass until she’s sure you’ve seen her. Only then does she begin to undress.', 'She lets the silence stretch, and lets you fill it by looking.'],
+};
 // How she takes being walked in on, by manner.
 const CAUGHT = {
   charming: 'She smooths her clothes and wishes them a lovely evening.', funny: 'She gets the giggles and has to hold on to you.', gentle: 'She hides her face in your shoulder until they’ve gone.', confident: 'She holds their eye until they look away first.', mysterious: 'She’s gone before the door has finished closing.',

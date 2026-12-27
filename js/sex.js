@@ -44,18 +44,20 @@ function startSex(S, n, opts = {}) {
   return true;
 }
 
-const SEX_TOUCH = ['hands', 'mouth', 'vaginal', 'anal'], SEX_DEEP = ['vaginal', 'anal'], SEX_CLOSE = 60;
+const SEX_TOUCH = ['hands', 'mouth', 'vaginal', 'anal'], SEX_DEEP = ['vaginal', 'anal'], SEX_SOLO = ['watch', 'show'], SEX_CLOSE = 60;
 
 // Everything the player can choose this turn. sexAction refuses anything that isn't here or is locked.
 function sexOptions(S) {
   const sex = S.sex; if (!sex || sex.done) return [];
-  const undecided = sex.condom === null && 'Talk about a condom first', early = sex.playerAro < SEX_CLOSE && 'You’re not close yet', o = [];
+  const undecided = sex.condom === null && 'Talk about a condom first', early = sex.playerAro < SEX_CLOSE && 'You’re not close yet', n = S.npcs[sex.id], o = [];
   const add = (group, action, label, hint, lock, detail) => o.push({ group, action, label, hint, lock: lock || '', detail });
   add('touch', 'kiss', 'Kiss her', 'Slow, for both of you');
   add('touch', 'hands', 'Use your hands', 'More for her than for you');
   add('touch', 'mouth', 'Go down on her', 'Mostly for her');
   add('touch', 'vaginal', 'Vaginal sex', 'Builds quickly for both of you', undecided || (sex.blockVaginal && 'She’s said no to this'));
   add('touch', 'anal', 'Anal sex', 'Builds faster for you', undecided);
+  add('touch', 'watch', 'Watch her touch herself', n.knowExhib ? 'She loves being watched' : 'Some like an audience more than others');
+  add('touch', 'show', 'Let her watch you', n.knowVoy ? 'She loves to watch' : 'Some like watching more than others');
   if (sex.condom === null) {
     add('condom', 'ask_condom', 'Ask about a condom', 'She decides');
     add('condom', 'refuse_condom', 'Say you’d rather not use one', 'She may rule some things out');
@@ -79,7 +81,8 @@ function sexAction(S, action, detail) {
 
   sex.turn++;
   sex.lastAction = action;
-  if (SEX_TOUCH.includes(action)) sex.touched = true;
+  if (SEX_TOUCH.includes(action) || SEX_SOLO.includes(action)) sex.touched = true;
+  if (SEX_SOLO.includes(action)) sex.deep = false;
   if (action === 'kiss' || SEX_TOUCH.includes(action)) sex.deep = SEX_DEEP.includes(action);
 
   if (action === 'kiss') {
@@ -129,6 +132,24 @@ function sexAction(S, action, detail) {
     line = pick([
       `You press into her ass. She tenses, then slowly relaxes around you.`,
       `It's tighter. She bites her lip and pushes back against you.`,
+    ]);
+  } else if (action === 'watch') {
+    const keen = n.exhib >= KINKY; pGain = 6 + Math.random() * 4; nGain = 4 + n.exhib * 0.14; if (keen) n.knowExhib = true;
+    line = pick(keen ? [
+      `She lies back where the light falls on her, opens her knees, and makes sure you can see everything her fingers do.`,
+      `She watches you watching. Each time your eyes drop, her hand moves faster.`,
+    ] : [
+      `She covers her eyes with one arm and lets the other hand slide down. After a while the arm comes away.`,
+      `She’s shy about it at first, half turned from you, and then less so.`,
+    ]);
+  } else if (action === 'show') {
+    const keen = n.voy >= KINKY; pGain = 9 + Math.random() * 3; nGain = 3 + n.voy * 0.14; if (keen) n.knowVoy = true;
+    line = pick(keen ? [
+      `She sits back on her heels to watch your hand move, lips parted, not blinking.`,
+      `She props herself up on her elbows. Her eyes follow every stroke, and her thighs press together.`,
+    ] : [
+      `She watches for a bit, smiling, then runs her palm up your thigh to join in.`,
+      `She looks, looks at your face, and looks again, curious.`,
     ]);
   } else if (action === 'hold') {
     // player tries to hold orgasm

@@ -63,6 +63,7 @@ function person1(n, a = 'talk') { const p = n.met || S.set.cheats; return `<li><
 function vHere() {
   if (S.scene) { const n = S.npcs[S.scene.id]; return `<div class="story scene">${paras([S.scene.pages[S.scene.i]])}</div><div class="acts one">${btn('page', S.scene.i + 1 < S.scene.pages.length ? 'Go on' : 'Close', '', 'main')}</div>`; }
   if (S.sex) return vSex();
+  if (S.show) { const n = S.npcs[S.show.id]; return `<h2>${nameBtn(n.id, true)}</h2><div class="story">${paras([...(S.convo ? S.convo.lines : S.text), ...(S.show.at ? [`Across the way there’s a light on in ${n.apt}. It’s ${nm(n)}.`] : []), SHOW[P[n.per].vibe][S.show.at]])}</div><div class="acts">${btn('look', 'Look', 'yes', 'main')}${btn('look', 'Look away', 'no')}</div>`; }
   if (S.convo) return vConvo();
   let desc = '', people = '', acts = ''; const pay = `Earns about ${money(baseRent(S.setup) * 0.45 * JOBS[S.setup.job].pay)}`, home = row('go', 'Go home', 'home', 'Back to your apartment');
   if (S.loc === 'home') {
@@ -105,7 +106,7 @@ function vConvo() {
   return `<h2>${nameBtn(n.id, true)}</h2><p class="fine">${esc(P[n.per].name)}${n.rel && (n.knowRel || S.set.cheats) ? `, ${n.rel.kind === 'married' ? 'married to' : 'dating'} ${nameBtn(n.rel.id)}${isOpen(n) ? ', open' : ''}` : ''}${q ? `. ${nameBtn(q.id)} is here too.` : c.where === 'apt' && familyIn(S, n) ? `. ${cap(hers(n))} family is home.` : ''}</p>
   <div class="story">${paras(c.lines)}</div><div class="hints">${m.map(k => S.set.numbers ? meter(n, k) : `<p><b>${MET[k]}</b>${esc(hint(n, k))}</p>`).join('')}</div>${body}`;
 }
-const MET = { att: 'Attraction', tr: 'Trust', aro: 'Arousal', loy: 'Loyalty', sus: 'Suspicion', lib: 'Libido' };
+const MET = { att: 'Attraction', tr: 'Trust', aro: 'Arousal', loy: 'Loyalty', sus: 'Suspicion', lib: 'Libido', exhib: 'Exhibitionist', voy: 'Voyeur' };
 const bar = (name, v) => `<div class="mt"><span>${name}</span><b>${Math.round(v)}</b><i style="width:${clamp(v, 0, 100)}%"></i></div>`;
 const meter = (n, k) => bar(MET[k], n[k]);
 
@@ -140,16 +141,16 @@ function vMenu() {
 
 // ---------- character sheet ----------
 function vSheet() {
-  const n = S.npcs[U.sheet], p = P[n.per], ch = S.set.cheats, k = n.met || ch, f = n.g === 'f', q = partnerOf(S, n), line = (a, b) => b ? `<div class="row"><dt>${a}</dt><dd>${b}</dd></div>` : '', b = 'n.' + n.id + '.';
+  const n = S.npcs[U.sheet], p = P[n.per], ch = S.set.cheats, seen = n.knowBody || n.seenBody, k = n.met || ch, f = n.g === 'f', q = partnerOf(S, n), line = (a, b) => b ? `<div class="row"><dt>${a}</dt><dd>${b}</dd></div>` : '', b = 'n.' + n.id + '.';
   const aff = n.affair && (n.knowAffair || ch) ? S.npcs[n.affair] : null, h = n.host && S.npcs[n.host];
   const ms = f ? ['att', 'tr', 'aro', ...(q ? ['loy', 'sus'] : [])] : ['tr', ...(q ? ['loy', 'sus'] : [])];
   const chip = x => n.known.includes(x) || ch;
   const likes = n.likes.filter(chip).map(x => PREFS[x].label), dis = n.dislikes.filter(chip).map(x => PREFS[x].label), left = n.likes.length + n.dislikes.length - likes.length - dis.length;
   let edit = '';
-  if (ch) edit = `<section class="cheat"><h3>Meters</h3>${['att', 'tr', 'aro', 'lib', 'loy', 'sus'].filter(x => f || x !== 'att').map(x => slider(b + x, PCT, Math.round(n[x]), MET[x])).join('')}
+  if (ch) edit = `<section class="cheat"><h3>Meters</h3>${['att', 'tr', 'aro', 'lib', 'loy', 'sus', 'exhib', 'voy'].filter(x => f || x !== 'att').map(x => slider(b + x, PCT, Math.round(n[x]), MET[x])).join('')}
     <p class="fine">Raising a meter changes how ${they(n)} feels. ${cap(they(n))} still decides for ${them(n)}self, and a no stands until tomorrow.</p>
     <div class="acts">${btn('meetnow', 'Talk now', n.id)}${n.phone ? '' : btn('getphone', 'Get number', n.id)}${n.sus > 0 ? btn('calm1', 'Clear suspicion', n.id) : ''}</div>
-    ${fold('look', 'Change appearance', slider(b + 'age', { min: ageLimits(S, n)[0], max: ageLimits(S, n)[1] }, n.age, 'Age') + Object.keys(BODY[n.g]).map(x => slider(b + x, BODY[n.g][x], n[x])).join('') + field('Hair colour', select(b + 'hair', opts([...HAIR.dark, ...HAIR.mixed, 'silver', 'greying', 'white', 'dyed pink', 'dyed blue'], n.hair), n.hair), b + 'hair') + field('Hairstyle', select(b + 'cut', opts(CUT[n.g], n.cut), n.cut), b + 'cut') + field('Eyes', select(b + 'eyes', opts([...EYES.dark, ...EYES.mixed], n.eyes), n.eyes), b + 'eyes') + field('Skin', select(b + 'skin', opts(['fair', 'freckled', 'light', 'olive', 'light tan', 'tan', 'warm brown', 'brown', 'deep brown', 'dark brown'], n.skin), n.skin), b + 'skin'))}
+    ${fold('look', 'Change appearance', slider(b + 'age', { min: ageLimits(S, n)[0], max: ageLimits(S, n)[1] }, n.age, 'Age') + Object.keys(BODY[n.g]).filter(x => seen || !PRIVATE.includes(x)).map(x => slider(b + x, BODY[n.g][x], n[x])).join('') + field('Hair colour', select(b + 'hair', opts([...HAIR.dark, ...HAIR.mixed, 'silver', 'greying', 'white', 'dyed pink', 'dyed blue'], n.hair), n.hair), b + 'hair') + field('Hairstyle', select(b + 'cut', opts(CUT[n.g], n.cut), n.cut), b + 'cut') + field('Eyes', select(b + 'eyes', opts([...EYES.dark, ...EYES.mixed], n.eyes), n.eyes), b + 'eyes') + field('Skin', select(b + 'skin', opts(['fair', 'freckled', 'light', 'olive', 'light tan', 'tan', 'warm brown', 'brown', 'deep brown', 'dark brown'], n.skin), n.skin), b + 'skin'))}
     ${fold('who', 'Name and personality', field('First name', `<input id="${b}first" data-b="${b}first" maxlength="24" value="${esc(n.first)}">`, b + 'first') + field('Family name', `<input id="${b}last" data-b="${b}last" maxlength="24" value="${esc(n.last)}">`, b + 'last') + field('Personality', select(b + 'per', (f ? WOMEN : MEN).map(x => [x.id, x.name]), n.per), b + 'per'))}
     ${fold('pref', 'Likes and dislikes', `<p class="fine">Tap to switch between neutral, likes and dislikes.</p><div class="chips">${Object.keys(PREFS).filter(x => !PREFS[x].by || PREFS[x].by === n.g).map(x => btn('pref', cap(PREFS[x].label), x, n.likes.includes(x) ? 'like' : n.dislikes.includes(x) ? 'dis' : '')).join('')}</div>`)}</section>`;
   const tabs = [['about', 'About'], ...(k ? [['feel', 'Feelings']] : []), ...(ch ? [['edit', 'Cheats']] : [])], at = segOf('sheet', tabs);
@@ -157,9 +158,10 @@ function vSheet() {
   <h2>${esc(fullName(n))}</h2><p class="lead">${k ? `${esc(p.name)}. ${esc(p.blurb)}.` : 'You haven’t met yet.'}</p>
   ${k ? `<p>${cap(they(n))}’s ${figure(n)}, with ${esc(n.cut)} ${esc(n.hair)} hair, ${esc(n.eyes)} eyes and ${esc(n.skin)} skin.${f ? ` ${cap(they(n))} has ${curves(n)}.` : ''} Usually in ${esc(p.style)}.</p>` : ''}
   ${tabs.length > 1 ? seg('sheet', tabs) : ''}${at === 'about' ? `<dl>${line('Age', k ? n.age : '')}${line('Lives', n.apt ? `Apartment ${n.apt}` : 'Outside the building')}${line('Here as', !n.apt && k ? cap(rich(roleText(S, n))) : '')}${line('Work', k && (n.knowJob || ch) ? esc(cap(n.job)) : '')}${line('Background', k ? CULTURE_LABEL[n.culture] + (n.foreign ? `, moved to ${COUNTRIES[S.setup.country].name}` : '') : '')}
-  ${line('Partner', q && (n.knowRel || q.apt === n.apt && n.apt || ch) ? `${nameBtn(q.id, true)}, ${n.rel.kind}${isOpen(n) && (n.knowRel || ch) ? ', open' : ''}` : k && (ch || n.knowRel) ? 'Single' : '')}${line('Children', (n.knowJob || ch) && n.kids ? cap(n.kids) : '')}${line('Family', k ? kin(n) : '')}${line('Seeing', aff ? nameBtn(aff.id, true) + ', quietly' : '')}${line('Routine', n.knowRoutine || ch ? esc(routineText(n)) : '')}${line('Right now', ch || (n.knowRoutine && n.phone) ? esc(cap(whereText(S, n))) : '')}${line('Private', n.knowBody || ch ? cap(intimate(n)) : '')}${line('Together', n.times ? `${n.times} ${n.times === 1 ? 'night' : 'nights'}` : '')}</dl>${field('Your notes', `<textarea id="${b}note" data-b="${b}note" rows="2" maxlength="600">${esc(n.note)}</textarea>`, b + 'note')}` : at === 'feel' ? `${k ? `<h3>How ${they(n)} feels</h3><div class="hints">${ms.map(x => S.set.numbers || ch ? meter(n, x) : `<p><b>${MET[x]}</b>${esc(hint(n, x))}</p>`).join('')}</div><h3>What ${they(n)} likes</h3><p>${likes.length ? `Drawn to ${likes.join(', ')}.` : 'You don’t know yet.'}${dis.length ? ` Not keen on ${dis.join(', ')}.` : ''}${left && likes.length + dis.length ? ' There’s more to find out.' : ''}</p>${n.knowSecret || ch ? `<h3>Secret</h3><p>${esc(p.secret)}</p>` : ''}` : ''}` : edit}</aside>`;
+  ${line('Partner', q && (n.knowRel || q.apt === n.apt && n.apt || ch) ? `${nameBtn(q.id, true)}, ${n.rel.kind}${isOpen(n) && (n.knowRel || ch) ? ', open' : ''}` : k && (ch || n.knowRel) ? 'Single' : '')}${line('Children', (n.knowJob || ch) && n.kids ? cap(n.kids) : '')}${line('Family', k ? kin(n) : '')}${line('Seeing', aff ? nameBtn(aff.id, true) + ', quietly' : '')}${line('Routine', n.knowRoutine || ch ? esc(routineText(n)) : '')}${line('Right now', ch || (n.knowRoutine && n.phone) ? esc(cap(whereText(S, n))) : '')}${line('Private', seen ? cap(intimate(n)) : '')}${line('Together', n.times ? `${n.times} ${n.times === 1 ? 'night' : 'nights'}` : '')}</dl>${field('Your notes', `<textarea id="${b}note" data-b="${b}note" rows="2" maxlength="600">${esc(n.note)}</textarea>`, b + 'note')}` : at === 'feel' ? `${k ? `<h3>How ${they(n)} feels</h3><div class="hints">${ms.map(x => S.set.numbers || ch ? meter(n, x) : `<p><b>${MET[x]}</b>${esc(hint(n, x))}</p>`).join('')}</div><h3>What ${they(n)} likes</h3><p>${likes.length ? `Drawn to ${likes.join(', ')}.` : 'You don’t know yet.'}${dis.length ? ` Not keen on ${dis.join(', ')}.` : ''}${left && likes.length + dis.length ? ' There’s more to find out.' : ''}</p>${kinks(n, ch) ? `<h3>Kinks</h3><p>${kinks(n, ch)}</p>` : ''}${n.knowSecret || ch ? `<h3>Secret</h3><p>${esc(p.secret)}</p>` : ''}` : ''}` : edit}</aside>`;
 }
 const kin = n => [['parent', 'Lives with parents ', 'Lives with parent '], ['child', 'Grown-up children: ', 'Grown-up child: '], ['sibling', 'Siblings: ', 'Sibling: ']].map(([as, many, one]) => { const l = kinAs(n, as); return l.length ? (l.length > 1 ? many : one) + l.map(i => nameBtn(i, true)).join(' and ') : ''; }).filter(Boolean).join('. ');
+const kinks = (n, ch) => [['exhib', n.knowExhib, 'being watched'], ['voy', n.knowVoy, 'watching']].filter(([k, known]) => (known || ch) && n[k] >= 35).map(([k, , t]) => n[k] >= KINKY ? `Loves ${t}.` : `Curious about ${t}.`).join(' ');
 const opts = (l, cur) => [...new Set([cur, ...l])].map(x => [x, cap(x)]);
 
 // ---------- saves ----------
@@ -206,7 +208,9 @@ function cleanFamily(d) {   // an edited or damaged save can't pair up relatives
   const all = Object.values(d.npcs); for (const n of all) if (n.kin) n.kin = Array.isArray(n.kin) ? n.kin.filter(k => k && d.npcs[k.id] && ['parent', 'child', 'sibling'].includes(k.as)) : [];
   for (const n of all) { const a = n.affair && d.npcs[n.affair], r = n.rel && d.npcs[n.rel.id]; if (a && isKin(n, a)) n.affair = a.affair = null; if (r && isKin(n, r)) n.rel = r.rel = null; }
 }
-function begin(d) { cleanFamily(d); S = d; if (S.sex && !(S.npcs[S.sex.id] && S.convo && wants(S, S.npcs[S.sex.id], 'sex'))) S.sex = null; S.player.age = Math.max(ADULT, S.player.age); for (const n of Object.values(S.npcs)) for (const k in BODY[n.g]) n[k] = clamp(+n[k] || BODY[n.g][k].avg, BODY[n.g][k].min, BODY[n.g][k].max); _seed = (Date.now() ^ d.seed) >>> 0; dirty(); Object.assign(U, { screen: 'game', tab: 'here', sheet: null, back: [], apt: null }); }
+function begin(d) { cleanFamily(d); S = d; if (S.sex && !(S.npcs[S.sex.id] && S.convo && wants(S, S.npcs[S.sex.id], 'sex'))) S.sex = null; if (S.show && !S.npcs[S.show.id]) S.show = null; S.player.age = Math.max(ADULT, S.player.age); for (const n of Object.values(S.npcs)) for (const k in BODY[n.g]) n[k] = clamp(+n[k] || BODY[n.g][k].avg, BODY[n.g][k].min, BODY[n.g][k].max); _seed = (Date.now() ^ d.seed) >>> 0;
+  for (const n of Object.values(S.npcs)) { const r = rollKinks(n.per); for (const k in r) n[k] = Number.isFinite(n[k]) ? clamp(n[k], 0, 100) : r[k]; }   // saves from before kinks
+  dirty(); Object.assign(U, { screen: 'game', tab: 'here', sheet: null, back: [], apt: null }); }
 function takeImport(t) {
   try { const d = JSON.parse(t); if (d.app !== 'duckfall') throw 0; let got = [];
     if (Array.isArray(d.scenes)) { const ok = d.scenes.filter(s => s && SLOTS[s.slot] && typeof s.text === 'string' && typeof s.who === 'string' && (s.who === 'any' || /^n:/.test(s.who) || P[s.who.slice(2)])).map(s => ({ id: String(s.id), slot: s.slot, who: s.who, text: s.text })); LIB = [...LIB.filter(x => !ok.some(s => s.id === x.id)), ...ok]; saveLib(); if (ok.length) got.push(`${ok.length} ${ok.length === 1 ? 'scene' : 'scenes'}`); }
@@ -220,7 +224,7 @@ const A = {
   async continue() { if (S) { U.screen = 'game'; return; } const b = await Store.newest('auto'); if (b && validGame(b.data)) begin(b.data); else flash('That save couldn’t be opened.'); },
   start() { const s = U.setup; s.player.name = s.player.name.trim() || 'Alex'; const g = newGame(s, Math.floor(Math.random() * 2 ** 31)); begin(g); tell(S, `The keys to ${S.home} are heavier than you expected. The previous tenant left a dead plant, a good view and a note: “The walls are thin. Enjoy.”`, `You have ${money(S.money)}, a job, and fifty letterboxes’ worth of neighbours. Nobody knows you yet.`); Store.put('setup', s); },
   seg(v) { const [k, t] = v.split(':'); U.seg[k] = t; }, tab(v) { if (v === 'phone' && S.msgs.some(m => m.unread)) U.seg.phone = 'msg'; U.tab = v; U.sheet = null; }, sheet(v) { if (!U.sheet) U.seg.sheet = 'about'; if (U.sheet && U.sheet !== v) U.back.push(U.sheet); U.sheet = v; }, back() { U.sheet = U.back.pop() || null; }, close() { U.sheet = null; U.back = []; },
-  go(v) { go(S, v); U.tab = 'here'; }, pass() { pass(S, 'You let the hours go by.'); }, sleep() { sleep(S); }, work() { work(S); }, workout() { workout(S); }, lift() { lift(S); },
+  go(v) { go(S, v); U.tab = 'here'; }, pass() { linger(S); }, look(v) { look(S, v === 'yes'); }, sleep() { sleep(S); }, work() { work(S); }, workout() { workout(S); }, lift() { lift(S); },
   talk(v) { U.seg.convo = 'chat'; meet(S, S.npcs[v], S.loc.startsWith('apt:') ? 'apt' : S.loc === 'home' ? 'home' : 'place'); }, do(v) { act(S, v); }, topic(v) { act(S, 'topic', v); }, page() { nextPage(S); }, sex(v) { sexAction(S, ...v.split(':')); }, endsex() { endSex(S); },
   apt(v) { U.apt = +v; }, knock(v) { knock(S, +v); U.tab = 'here'; }, invite(v) { invite(S, S.npcs[v]); U.tab = 'here'; }, accept(v) { accept(S, +v); U.tab = 'here'; }, who(v) { U.who = v; },
   meetnow(v) { if (!S.set.cheats || S.scene) return; delete S.talked[v]; meet(S, S.npcs[v], 'place'); U.tab = 'here'; U.sheet = null; U.back = []; }, getphone(v) { S.npcs[v].phone = S.npcs[v].met = true; }, calm1(v) { S.npcs[v].sus = 0; },
@@ -228,8 +232,8 @@ const A = {
   cheat(v) {
     if (!S.set.cheats) return; const all = Object.values(S.npcs);
     if (v === 'money') S.money += baseRent(S.setup) * 5; if (v === 'rent') S.owed = 0; if (v === 'meet') all.forEach(n => { n.met = true; }); if (v === 'phones') all.forEach(n => { n.met = n.phone = true; }); if (v === 'calm') all.forEach(n => { n.sus = 0; });
-    if (v === 'reveal') all.forEach(n => { n.knowJob = n.knowRel = n.knowRoutine = n.knowSecret = n.knowAffair = true; n.known = [...n.likes, ...n.dislikes]; });
-    if (v === 'day' || v === 'weekend') { if (S.scene || S.sex) return flash('Finish the scene first.'); S.convo = null; S.loc = 'home'; const o = advance(S, v === 'day' ? 6 : ((5 - weekday(S) + 7) % 7 || 7) * 6 - S.block); tell(S, 'Time jumps.', ...o); } flash('Done.');
+    if (v === 'reveal') all.forEach(n => { n.knowJob = n.knowRel = n.knowRoutine = n.knowSecret = n.knowAffair = n.knowExhib = n.knowVoy = true; n.known = [...n.likes, ...n.dislikes]; });
+    if (v === 'day' || v === 'weekend') { if (S.scene || S.sex || S.show) return flash('Finish the scene first.'); S.convo = null; S.loc = 'home'; const o = advance(S, v === 'day' ? 6 : ((5 - weekday(S) + 7) % 7 || 7) * 6 - S.block); tell(S, 'Time jumps.', ...o); } flash('Done.');
   },
   save(k) { const ok = Store.save(k, S, label()); U.slots[k] = { label: label() }; flash(ok || Store.db ? 'Saved.' : 'This browser won’t keep saves. Export a copy instead.'); },
   async load(k) { const b = await Store.newest(k); if (b && validGame(b.data)) { begin(b.data); flash('Loaded.'); } else flash('That save couldn’t be opened.'); },
@@ -251,7 +255,7 @@ const STAY = ['seg', 'apt', 'pref', 'who', 'getphone', 'calm1', 'cheat', 'save',
 document.addEventListener('click', async e => {
   const sm = e.target.closest('summary'); if (sm && sm.parentNode.dataset.d) U.open[sm.parentNode.dataset.d] = !sm.parentNode.open;
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; if (!Object.hasOwn(A, a)) return;
-  if (LEAVES.includes(a) && (S.scene || S.sex)) { flash('Finish the scene first.'); render(); return; }
+  if (LEAVES.includes(a) && (S.scene || S.sex || S.show)) { flash('Finish the scene first.'); render(); return; }
   if (a !== 'toss') U.sure = false; await A[a](b.dataset.v);
   if (S && U.tab === 'phone' && U.screen === 'game' && a === 'tab') { render(true); S.msgs.forEach(m => { m.unread = false; }); persist(); return; }
   if (S && U.screen === 'game') persist(); render(!STAY.includes(a)); if (a === 'apt') $('.aptinfo').scrollIntoView({ block: 'nearest' }); if (a === 'sheet' && $('.sheet')) $('.sheet').scrollTop = 0;
