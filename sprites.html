@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Duckfall – Sprite Preview</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body { font-family: system-ui, sans-serif; background: #1a1218; color: #f0e6e0; margin: 0; padding: 20px; }
+  h1 { font-size: 1.4rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; align-items: center; }
+  label { display: flex; flex-direction: column; font-size: 0.85rem; gap: 4px; }
+  input[type=range] { width: 140px; }
+  select { background: #2a1e26; color: inherit; border: 1px solid #4a3a42; padding: 4px 8px; }
+  .preview { display: flex; gap: 24px; align-items: flex-start; margin-top: 20px; }
+  canvas { image-rendering: pixelated; border: 1px solid #4a3a42; background: #2a1e26; }
+  .big { transform: scale(4); transform-origin: top left; margin-bottom: 180px; }
+  button { background: #4a3a42; color: inherit; border: none; padding: 8px 14px; cursor: pointer; }
+  button:hover { background: #5a4a52; }
+</style>
+</head>
+<body>
+<h1>Body Sprite Preview</h1>
+<p>64×64 bare-skin female templates — isometric three-quarter view.</p>
+
+<div class="controls">
+  <label>Height <input type="range" id="height" min="0" max="100" value="50"></label>
+  <label>Build <input type="range" id="build" min="0" max="100" value="50"></label>
+  <label>Bust <input type="range" id="bust" min="0" max="100" value="50"></label>
+  <label>Hips <input type="range" id="hips" min="0" max="100" value="50"></label>
+  <label>Facing
+    <select id="facing">
+      <option value="right">Right</option>
+      <option value="left">Left</option>
+    </select>
+  </label>
+  <button id="random">Random</button>
+</div>
+
+<div class="preview">
+  <div>
+    <div>Actual size</div>
+    <canvas id="small" width="64" height="64"></canvas>
+  </div>
+  <div>
+    <div>4× preview</div>
+    <canvas id="big" width="64" height="64" class="big"></canvas>
+  </div>
+</div>
+
+<script src="js/sprites.js"></script>
+<script>
+function update() {
+  const opts = {
+    height: +height.value,
+    build: +build.value,
+    bust: +bust.value,
+    hips: +hips.value,
+    facing: facing.value,
+  };
+  const src = createBodySprite(opts);
+  [small, big].forEach(c => {
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, 64, 64);
+    ctx.drawImage(src, 0, 0);
+  });
+}
+
+['height','build','bust','hips','facing'].forEach(id => {
+  document.getElementById(id).addEventListener('input', update);
+});
+
+document.getElementById('random').addEventListener('click', () => {
+  height.value = Math.floor(Math.random()*101);
+  build.value = Math.floor(Math.random()*101);
+  bust.value = Math.floor(Math.random()*101);
+  hips.value = Math.floor(Math.random()*101);
+  facing.value = Math.random() > 0.5 ? 'right' : 'left';
+  update();
+});
+
+update();
+</script>
+</body>
+</html>
