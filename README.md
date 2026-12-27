@@ -18,6 +18,7 @@ A mostly text, single-player life sim for adults, set in a ten-storey apartment 
 | `js/strokes.js` | How you move inside her, each woman's reactions and size lines, and holding back at the edge |
 | `js/moment.js` | What she says in the moment, how she takes it when you come, a condom failing, her partner, and who's speaking or acting |
 | `js/tease.js` | The teasing battle: meters, weak spots, her moves, and what she says when nobody else is about |
+| `js/glow.js` | Afterwards: tangled up together, cuddling, another round, or being pounced on |
 | `js/sprites.js`, `assets/sprites/` | The picture of a woman and its caption, shown while you talk (`sprites.html` previews it) |
 | `js/sex.js` | Turn-by-turn sex: body parts, positions, undressing, her moves, and the text |
 | `js/store.js` | Saves, on the device and in private Claude storage |
@@ -42,11 +43,19 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 2. Each turn you set what your left hand, right hand, mouth and penis are doing, and press “Go on”. They keep doing it until you change them. Undressing, changing position and asking her for something each take a turn of their own.
 3. The text describes each part in turn with her reaction, then what she does with her hands, mouth and body.
 4. Arousal fills for both of you. She comes every time hers reaches 100. From 60 you can hold back or finish. At 100 you choose: resist and carry on, or finish and where. Resisting always works, and you aren't asked again for five actions (`RESPITE`). From her second orgasm she says or shows how much she's enjoying it (`AGAIN`); past five she's euphoric (`RAPTURE`). About three women in ten squirt (`squirt` from `SQUIRTER` up). It doesn't happen every time, you learn it when it does, and each has her own reaction (`GUSH`). After the first time she's past talking: it's shown almost entirely without words, and she stays speechless for the next turn too.
-5. The “Afterwards” scene plays, time moves on, and the skills you used go up by one, and your overall sex skill rises too.
+5. You're still tangled up together (see “Afterglow”). Then the “Afterwards” scene plays, time moves on, and the skills you used go up by one, and your overall sex skill rises too.
 
 **The moment.** She says at most one thing a turn before she comes, chosen by what's doing the most for her (`TALK` in `js/moment.js`). Text is coloured by who's acting: blue for you, pink for her, green for anyone else, and bold for speech. `voices()` works that out when it's drawn, so scenes need no markup. The teasing battle is coloured the same way.
 
 **When you come.** At the edge she tells you what she wants (`wish()`): she begs for it, isn't sure, or says no, which locks that choice. It depends on how worked up she is, protection, libido, personality and whether she has a partner to hide it from. If she wasn't sure and you do it anyway, she either forgives you or is angry. If she's angry you lose trust, and she's done with you until tomorrow. She may also be left wanting, or ask for another round (`goAgain()`), up to four. Each woman has her own lines (`FINALE`).
+
+**Afterglow** (`js/glow.js`). Once you've come, you stay in each other's arms, with three meters: her arousal, closeness and your strength. Tender things (hold her, stroke her hair, talk, kiss) build closeness. The rest wakes her up, and gives you your strength back faster.
+
+- **Closeness full:** she drifts off in your arms, which earns trust and attraction. You can also choose “Just cuddle” at any point.
+- **Another round:** open once you've got enough strength back and she's awake enough, or straight away if she asked for one. Four rounds is the most.
+- **Her arousal full:** she pounces. Let her, fight for the lead, or tell her not yet.
+
+She starts out hungrier if she hasn't come. Quiet talk can tell you what she likes, her past or her secret. There's no afterglow if she's angry or people are watching, and in the lift or another public place you can't stay long.
 
 **A condom can fail** by accident, more often when you're rough (`condomFails()`), at most once a session. She always notices. She either stops you until you put on another, or is too turned on to mind.
 

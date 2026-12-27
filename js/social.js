@@ -27,7 +27,8 @@ function pastText(n, all) {
   return i >= 2 ? p <= 1 ? 'Hardly anyone' : p <= 4 ? 'A few people' : p <= 10 ? 'A fair number' : p <= 25 ? 'Quite a lot' : 'More than most' : '';
 }
 const CONFESS = { charming: '“{n},” she says, without looking away. “I remember nearly all of them fondly.”', funny: '“{n},” she says. “I’d like a certificate.”', gentle: '“{n},” she says to her hands. “Is that a lot? Is that not very many? I never know.”', confident: '“{n},” she says. “Next question.”', mysterious: 'She draws the number on the back of your hand with one fingertip. {n}.' };
-function confess(n) { const p = n.past || 0; return p === 0 ? `${cap(they(n))} says there’s never been anybody. Not yet.` : p === 1 ? `“One,” ${they(n)} says. “Only ever the one.”` : n.g === 'f' ? CONFESS[P[n.per].vibe].replace('{n}', p) : `He shrugs. “${p}, I think,” he says. “Give or take.”`; }
+const COUNT = 'nobody one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' '), inWords = p => cap(COUNT[p] || String(p));
+function confess(n) { const p = n.past || 0; return p === 0 ? `${cap(they(n))} says there’s never been anybody. Not yet.` : p === 1 ? `“One,” ${they(n)} says. “Only ever the one.”` : n.g === 'f' ? CONFESS[P[n.per].vibe].replace('{n}', inWords(p)) : `He shrugs. “${inWords(p)}, I think,” he says. “Give or take.”`; }
 
 // ---------- meeting ----------
 function mingle(S, pos) {   // everyone in the same public place, or visiting the same home, has a chance to talk
