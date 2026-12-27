@@ -94,6 +94,7 @@ function wish(S, n, x, where) {   // 'beg', 'fine', 'torn' (you can, and she may
 const wishHint = { beg: 'She’s begging for it', fine: '', torn: 'She isn’t sure. She might be angry', no: '' };
 function wishSaid(S, n, x) {   // what she says when you're right on the edge
   const v = P[n.per].vibe, where = isIn(x) ? 'inside' : x.act.cock === 'blow' ? 'mouth' : '', w = wish(S, n, x, where), free = t => x.act.mouth === 'kiss' && t.includes('“') ? 'She breaks the kiss. ' + t : t;
+  if (x.dazed && ['beg', 'fine'].includes(w)) return 'She can’t answer you. She just holds on, and nods, and goes on shaking.';
   if (where === 'mouth') { if (w === 'torn' || w === 'no') { x.told = true; return FINISH[v].mouth[1]; } return FINISH[v].mouth[0]; } if (where && ['beg', 'fine'].includes(w) && !x.orgasms.partner && x.partnerAro < 85 && n.dom >= 50) return free(FINISH[v].wait);
   return !where ? POS[x.pos].face ? 'She watches your face, lips parted, waiting to see it.' : 'She goes still, listening to your breathing, waiting for it.' : free(w === 'beg' ? FINALE[n.per].beg : w === 'torn' ? (x.told = true, FINALE[n.per].torn) : w === 'no' ? (x.told = true, FINISH[v].out) : 'She nods, holding on to you. She wants to feel it.');
 }
@@ -104,13 +105,14 @@ function takesIt(S, n, x, where, w, hot, together) {   // how she is about it af
   }
   const cross = w === 'torn' && !together && !neverAngry(S, n) && (where === 'mouth' || hot / 100 + x.orgasms.partner * 0.1 + n.lib / 300 + x.roll * 0.4 < 1.15);   // the better a time she's had, the readier she is to forgive it
   if (cross) { x.cross = true; return [where === 'mouth' ? f.mouth[2] : FINALE[n.per].cross]; }
-  out.push(where === 'mouth' ? n.lib >= 55 ? 'She swallows, and licks her lips.' : 'She takes it, and wipes her chin, laughing.' : w === 'torn' ? f.thrilled : !x.orgasms.partner ? f.left : pick(f.glad));
+  out.push(where === 'mouth' ? n.lib >= 55 ? 'She swallows, and licks her lips.' : 'She takes it, and wipes her chin, laughing.' : x.dazed ? pick(DAZED) : w === 'torn' ? f.thrilled : !x.orgasms.partner ? f.left : pick(f.glad)); if (x.dazed) { if ((x.round || 1) < 4 && Math.random() < 0.1 + n.lib / 250) { x.again = true; out.push('She hasn’t any words. She gets a hand round the back of your neck instead, and pulls. She wants more.'); } return out; }
   const him = compares(S, n, x) || (secretly(n) && Math.random() < 0.75 ? aboutHim(S, n, PARTNER[v][where === 'inside' && !x.condom && x.act.cock === 'vaginal' && !safely(n, x) ? 'bare' : 'after']) : ''); if (him) out.push(him);
   if ((x.round || 1) < 4 && Math.random() < 0.1 + n.lib / 250 + (x.orgasms.partner ? 0 : 0.35) + (n.dom - 50) / 300) { x.again = true; out.push(FINALE[n.per].again); } return out;
 }
+const DAZED = ['She doesn’t say anything. She can’t. She only shakes against you, eyes unfocused, still catching her breath in pieces.', 'She holds on to you while the last of it runs through her. It’s a long time before she can even close her mouth.', 'She tries to look at you, and can’t quite manage it. She’s smiling, though. She doesn’t seem to know that she is.'];   // when she's come so hard there's nothing left to say it with
 function goAgain(S) {   // another round, because she asked for one
   const x = S.sex; if (!x || !x.done || !x.again) return false; const n = S.npcs[x.id], v = P[n.per].vibe;
-  Object.assign(x, { done: false, again: false, edge: false, calm: 0, claim: false, fight: null, plea: null, lead: '', leadFor: 0, held: '', holder: '', inside: '', playerAro: 15, partnerAro: clamp(x.partnerAro, 40, 65), roll: Math.random(), told: false, round: (x.round || 1) + 1, act: { lh: 'none', rh: 'none', mouth: 'none', cock: 'none' } }); settle(S);
+  Object.assign(x, { done: false, again: false, edge: false, calm: 0, claim: false, fight: null, plea: null, lead: '', leadFor: 0, held: '', holder: '', inside: '', playerAro: 15, partnerAro: clamp(x.partnerAro, 40, 65), roll: Math.random(), told: false, round: (x.round || 1) + 1, dazed: 0, act: { lh: 'none', rh: 'none', mouth: 'none', cock: 'none' } }); settle(S);
   x.text = [x.condom ? 'You catch your breath, and find another condom.' : 'You catch your breath. It doesn’t take as long as you’d expect.']; if (n.dom >= 60 && !pliable(S, n) && Math.random() < 0.5) { startFight(S, n); x.text.push('She doesn’t wait for you to finish. She gets a grip on you and pushes. This time she means to have you her way.'); } else x.text.push(posNow(x)); return true;
 }
 // ---------- taking it off without telling her ----------
