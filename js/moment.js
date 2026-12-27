@@ -99,7 +99,7 @@ function wishSaid(S, n, x) {   // what she says when you're right on the edge
 }
 function takesIt(S, n, x, where, w, hot, together) {   // how she is about it afterwards; sets x.cross or x.again
   const v = P[n.per].vibe, f = FINISH[v], out = []; if (x.hidden) {   // she thought there was one on
-    const how = minds(S, n, x, hot); if (how === 'stop') { betrayed(S, n, x); return [SNEAK[n.per][2]]; } x.hidden = false; x.raw = true; if (how === 'on') up(n, 'tr', -3);
+    const how = minds(S, n, x, hot); if (how === 'stop') { betrayed(S, n, x); return [SNEAK[n.per][2]]; } x.hidden = false; x.raw = true; if (how === 'on' && !mellow(S)) up(n, 'tr', -3);
     out.push(SNEAK[n.per][4]); if (secretly(n) && Math.random() < 0.6) out.push(aboutHim(S, n, PARTNER[v][where === 'inside' && x.act.cock === 'vaginal' && !safely(n, x) ? 'bare' : 'after'])); if (how === 'more' && (x.round || 1) < 4) { x.again = true; out.push(FINALE[n.per].again); } return out;
   }
   const cross = w === 'torn' && !together && !neverAngry(S, n) && (where === 'mouth' || hot / 100 + x.orgasms.partner * 0.1 + n.lib / 300 + x.roll * 0.4 < 1.15);   // the better a time she's had, the readier she is to forgive it
@@ -149,7 +149,7 @@ function minds(S, n, x, hot) {   // 'stop', 'on' or 'more'. Some never get angry
 function noticesIt(S, n, x) {   // sets how the turn ends, or lets it go on
   if (!x.hidden || !isIn(x) || Math.random() > feelsIt(n, x)) return false; const how = minds(S, n, x, x.partnerAro), t = kissFirst(x) + SNEAK[n.per][{ stop: 0, on: 1, more: 3 }[how]]; x.plea = null;
   if (how === 'stop') { betrayed(S, n, x); x.done = true; x.edge = false; x.act.cock = 'none'; x.inside = ''; x.text = [t]; return true; }
-  x.hidden = false; x.raw = true; if (how === 'more') x.begs = true; else up(n, 'tr', -3); x.partnerAro = Math.min(100, x.partnerAro + (how === 'more' ? 18 : 12)); x.text = [t]; const c = climax(S, n, x); if (c) x.text.push(c); return true;
+  x.hidden = false; x.raw = true; if (how === 'more') x.begs = true; else if (!mellow(S)) up(n, 'tr', -3); x.partnerAro = Math.min(100, x.partnerAro + (how === 'more' ? 18 : 12)); x.text = [t]; const c = climax(S, n, x); if (c) x.text.push(c); return true;
 }
 // A condom can split or slip off, more often when you're rough. She always notices. She stops you until there's a new one, or she's too far gone to mind.
 function condomFails(S, n, x) {
