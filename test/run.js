@@ -1,7 +1,7 @@
 // node test/run.js : checks the generator and rules, then plays random games.
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
-const src = ['names', 'people', 'gen', 'clothes', 'scenes', 'heat', 'strokes', 'sex', 'sim', 'play'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
-const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,startSex,sexTurn,sexMoves,sexParts,sexPick,actLock,setPos,leads,endSex,outfitFor,outfitText,POS,SURF,SURFACES,EXPOSED,PLACE_TALK,ASK,PLEA,ENJOY,willing,climax,GUSH,SPILL,SQUIRTER,squirts,RESPITE,AGAIN,RAPTURE,entered,PACES,FAVE,THRUST,SIZED,MANNER_THRUST,STROKE,FIRST_KISS,sizeOf,chooseScene,startFight,fightOdds,FORCE,TACTICS,WEAKNESS,pleaOpen,elsewhere,dare,herAsk,forward,arrive,enjoy,coverB,coverG,fullName,react,prefMult,ageRange,isKin,kinOf,ageLimits,tick,rentDue,look,linger,KINKS,KINKY,SHOW,CLOSE,CAUGHT,NOOKS,setLib:l=>{LIB=l}})', { console, Math });
+const src = ['names', 'people', 'gen', 'clothes', 'sprites', 'scenes', 'heat', 'strokes', 'sex', 'sim', 'play'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
+const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,startSex,sexTurn,sexMoves,sexParts,sexPick,actLock,setPos,leads,endSex,outfitFor,outfitText,PASTELS,PASTEL,SKIN,HAIR_TONE,HAIR,spriteDesc,POS,SURF,SURFACES,EXPOSED,PLACE_TALK,ASK,PLEA,ENJOY,willing,climax,GUSH,SPILL,SQUIRTER,squirts,RESPITE,AGAIN,RAPTURE,entered,PACES,FAVE,THRUST,SIZED,MANNER_THRUST,STROKE,FIRST_KISS,sizeOf,chooseScene,startFight,fightOdds,FORCE,TACTICS,WEAKNESS,pleaOpen,elsewhere,dare,herAsk,forward,arrive,enjoy,coverB,coverG,fullName,react,prefMult,ageRange,isKin,kinOf,ageLimits,tick,rentDue,look,linger,KINKS,KINKY,SHOW,CLOSE,CAUGHT,NOOKS,setLib:l=>{LIB=l}})', { console, Math });
 const all = S => Object.values(S.npcs), ok = (n, m) => assert(n, m);
 
 ok(G.WOMEN.length === 20 && G.MEN.length === 11, 'cast size');
@@ -42,6 +42,10 @@ for (const [avg, vary] of [[18, 0], [18, 100], [-5, 100], [25, 20], [45, 0], [65
 
 // Clothes: every outfit is complete, and what's in the way is worked out from it
 { const S = G.newGame(G.defaultSetup(), 3); let bare = 0; for (let d = 0; d < 20; d++) { S.day = d + 1; for (const n of all(S).filter(n => n.g === 'f')) for (const where of ['place', 'apt']) { S.convo = { where }; const w = G.outfitFor(S, n), t = G.outfitText(S, n); ok(w.top && w.top.n && (w.top.dress ? !w.bottom : w.bottom && w.bottom.n), 'dressed'); ok(!/undefined|nothing at all/.test(t), t); ok(G.coverB(w).lvl >= 1.5); if (!w.bra) bare++; } } ok(bare > 0); S.convo = null; }
+
+// Pictures: women have a fixed pastel, every skin and hair word can be drawn, and the caption never changes between taps
+{ for (const c in G.NAMES) for (const k of G.NAMES[c].skin) ok(G.SKIN[k], 'skin ' + k); for (const h of [...G.HAIR.dark, ...G.HAIR.mixed, 'silver', 'greying', 'white']) ok(G.HAIR_TONE[h], 'hair ' + h);
+  const S = G.newGame(G.defaultSetup(), 3), used = new Set(); for (const n of all(S)) { ok(n.g === 'f' ? G.PASTELS[n.clothColor] : !n.clothColor, 'pastel'); if (n.g !== 'f') continue; used.add(n.clothColor); S.convo = { where: 'place' }; const w = G.outfitFor(S, n), t = G.spriteDesc(n, w); ok(t === G.spriteDesc(n, w) && !/undefined|  /.test(t) && t.includes(w.top.s) && t.includes(n.hair), t); } ok(used.size === G.PASTEL.length, 'all the pastels'); S.convo = null; }
 
 // Sessions: need her yes and somewhere to be, one job per hand, clothes in the way, and her answers are final
 { const S = G.newGame(G.defaultSetup(), 3), n = all(S).find(n => n.g === 'f' && !n.rel), T = (...a) => G.sexTurn(S, ...a), lock = (p, a) => G.actLock(S, p, a);

@@ -19,66 +19,34 @@
 </style>
 </head>
 <body>
-<h1>Body Sprite Preview</h1>
-<p>64×64 bare-skin female templates — isometric three-quarter view.</p>
-
+<h1>Sprite preview</h1>
+<p>The picture shown during conversations, at actual size and 4×.</p>
 <div class="controls">
-  <label>Height <input type="range" id="height" min="0" max="100" value="50"></label>
-  <label>Build <input type="range" id="build" min="0" max="100" value="50"></label>
+  <label>Height (cm) <input type="range" id="height" min="147" max="190" value="165"></label>
+  <label>Build <input type="range" id="build" min="0" max="100" value="42"></label>
   <label>Bust <input type="range" id="bust" min="0" max="100" value="50"></label>
   <label>Hips <input type="range" id="hips" min="0" max="100" value="50"></label>
-  <label>Facing
-    <select id="facing">
-      <option value="right">Right</option>
-      <option value="left">Left</option>
-    </select>
-  </label>
+  <label>Skin <select id="skin"></select></label>
+  <label>Hair <select id="hair"></select></label>
+  <label>Hairstyle <select id="cut"></select></label>
+  <label>Colour <select id="clothColor"></select></label>
+  <label>Outfit <select id="outfit"></select></label>
   <button id="random">Random</button>
 </div>
-
-<div class="preview">
-  <div>
-    <div>Actual size</div>
-    <canvas id="small" width="64" height="64"></canvas>
-  </div>
-  <div>
-    <div>4× preview</div>
-    <canvas id="big" width="64" height="64" class="big"></canvas>
-  </div>
-</div>
-
+<div class="preview"><canvas id="small" width="64" height="64"></canvas><canvas id="big" width="64" height="64" class="big"></canvas></div>
+<p id="desc"></p>
 <script src="js/sprites.js"></script>
 <script>
+const $ = id => document.getElementById(id), fields = ['height', 'build', 'bust', 'hips', 'skin', 'hair', 'cut', 'clothColor', 'outfit'];
+const OUTFITS = { 'blouse and skirt': { top: { s: 'blouse' }, bottom: { s: 'skirt', skirt: true } }, 'low top and jeans': { top: { s: 'top', low: true }, bottom: { s: 'jeans', tight: true } }, 'jumper and trousers': { top: { s: 'jumper' }, bottom: { s: 'trousers' } }, 'vest and shorts': { top: { s: 'vest', low: true }, bottom: { s: 'shorts', short: true } }, 'short dress': { top: { s: 'dress', dress: true, skirt: true, short: true, low: true } }, 'long dress': { top: { s: 'dress', dress: true, skirt: true } } };
+const fill = (id, list) => { for (const [v, t] of list) $(id).add(new Option(t, v)); }, same = l => l.map(x => [x, x]);
+fill('skin', same(Object.keys(SKIN))); fill('hair', same(Object.keys(HAIR_TONE))); fill('cut', same(['long, straight', 'long, wavy', 'shoulder-length', 'bobbed', 'cropped', 'curly', 'tied-back', 'braided'])); fill('clothColor', Object.entries(PASTELS)); fill('outfit', same(Object.keys(OUTFITS)));
 function update() {
-  const opts = {
-    height: +height.value,
-    build: +build.value,
-    bust: +bust.value,
-    hips: +hips.value,
-    facing: facing.value,
-  };
-  const src = createBodySprite(opts);
-  [small, big].forEach(c => {
-    const ctx = c.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, 64, 64);
-    ctx.drawImage(src, 0, 0);
-  });
+  const n = Object.fromEntries(fields.map(f => [f, $(f).value])), w = OUTFITS[n.outfit], src = createSprite(n, w);
+  for (const c of [$('small'), $('big')]) { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 64, 64); x.drawImage(src, 0, 0); } $('desc').textContent = spriteDesc(n, w);
 }
-
-['height','build','bust','hips','facing'].forEach(id => {
-  document.getElementById(id).addEventListener('input', update);
-});
-
-document.getElementById('random').addEventListener('click', () => {
-  height.value = Math.floor(Math.random()*101);
-  build.value = Math.floor(Math.random()*101);
-  bust.value = Math.floor(Math.random()*101);
-  hips.value = Math.floor(Math.random()*101);
-  facing.value = Math.random() > 0.5 ? 'right' : 'left';
-  update();
-});
-
+for (const f of fields) $(f).addEventListener('input', update);
+$('random').addEventListener('click', () => { for (const f of fields) { const e = $(f); if (e.options) e.selectedIndex = Math.floor(Math.random() * e.options.length); else e.value = +e.min + Math.random() * (e.max - e.min); } update(); });
 update();
 </script>
 </body>

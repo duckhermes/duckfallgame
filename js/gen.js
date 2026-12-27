@@ -156,7 +156,7 @@ function makePerson(ctx, g, o = {}) {
   n.loyBase = n.loy;
   for (const k in BODY[g]) n[k] = rollBody(g, k, s.body[g][k]);
   if (age >= 60) n.muscle = Math.round(n.muscle * 0.85);
-  Object.assign(n, rollPrefs(g)); n.skills = rollSexSkills(n.lib); Object.assign(n, rollKinks(n.per));
+  Object.assign(n, rollPrefs(g)); n.skills = rollSexSkills(n.lib); Object.assign(n, rollKinks(n.per)); if (g === 'f') n.clothColor = pick(PASTEL);
   ctx.npcs[n.id] = n; return n;
 }
 const link = (a, b, kind, open) => { a.rel = { id: b.id, kind, open: !!open }; b.rel = { id: a.id, kind, open: !!open }; };

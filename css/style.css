@@ -65,3 +65,4 @@ h2 .nm{color:inherit;text-decoration-color:var(--lit)}
 .end button{flex:none;white-space:nowrap}
 .acts.plea{margin:0 0 12px}
 .pick .on small{color:var(--dark)}
+.look{display:flex;align-items:center;gap:14px;margin:0 0 14px}.look img{flex:none;width:96px;height:96px;background:var(--panel);border-radius:10px;image-rendering:pixelated}.look figcaption{font-size:15px;color:var(--soft)}
