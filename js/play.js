@@ -1,5 +1,10 @@
 // What the player can do. Each function changes S and writes story lines; ui.js only draws.
 const other = (a, last) => { const o = a.filter(x => x !== last); return pick(o.length ? o : a); };
+const speaks = n => Math.random() < (CLOSE[n.per] ? CLOSE[n.per].voice : 1);
+function react(n, kind, more = []) {   // spoken or physical, by how talkative she is, and never the same line twice running
+  const all = [...more, ...CLOSE[n.per][kind]].filter(t => t !== n.lastReact), aloud = speaks(n), l = all.filter(t => t.includes('“') === aloud), t = pick(l.length ? l : all);
+  n.lastReact = t; return t;
+}
 const giftCost = S => roundMoney(baseRent(S.setup) * 0.06, baseRent(S.setup));
 const shiftPay = S => { const b = baseRent(S.setup), j = JOBS[S.setup.job]; return roundMoney(b * 0.45 * j.pay * (j.vary ? 0.5 + Math.random() * 1.1 : 1), b); };
 const tell = (S, ...t) => { S.text = t.filter(Boolean); };
@@ -7,7 +12,6 @@ const isPrivate = (S, n) => ['home', 'apt'].includes(S.convo && S.convo.where) &
 // Quiet corners where the two of you might not be seen, the hours they're quiet, and the odds of being walked in on.
 const NOOKS = { lift: [[0, 1, 2, 3, 4, 5], 0.12], laundry: [[0, 1, 2, 3, 4], 0.16], gym: [[0, 4], 0.14], garden: [[4], 0.12], rooftop: [[4, 5], 0.08] };
 const nook = (S, n) => { const c = S.convo, k = c && (c.where === 'lift' ? 'lift' : c.where === 'place' ? S.loc : ''); return NOOKS[k] && NOOKS[k][0].includes(S.block) && (k === 'lift' || whoAt(S, k).every(x => x.id === n.id)) ? k : ''; };
-const react = (n, kind) => { const t = other(CLOSE[n.per][kind], n.lastReact); n.lastReact = t; return t; };
 function walkIn(S, n, spot) {
   const pos = positions(S), o = Object.values(S.npcs).filter(x => x.apt && x.id !== n.id && !isKin(x, n) && !pos[x.id].asleep && pos[x.id].k !== 'away'); if (!o.length) return '';
   const w = weighted(o.map(x => [x, P[x.per].spots.includes(spot) ? 4 : 1])), p = partnerOf(S, n), c = S.convo; c.near = false; c.beats = 0; c.caught = true;
@@ -53,7 +57,7 @@ function meet(S, n, where, offer) {
   const again = S.talked[n.id] === tick(S);
   S.convo = { id: n.id, where, beats: again ? 0 : 6, lines, topics: topicsFor(n), offer: false }; S.talked[n.id] = tick(S);
   if (again) lines.push(`You’ve only just talked. ${cap(they(n))} has things to do. Try again later.`);
-  else if (isPrivate(S, n) && wants(S, n, 'sex') && (offer || (n.aro > 65 && Math.random() < 0.5))) { S.convo.offer = true; lines.push(n.times ? `She steps in close. “I want you,” she says. “Now, if you do too.”` : `She stops talking mid-sentence. “I want you to stay,” she says. “You know how I mean it. Do you want to?”`); }
+  else if (isPrivate(S, n) && wants(S, n, 'sex') && (offer || (n.aro > 65 && Math.random() < 0.5))) { S.convo.offer = true; lines.push(!speaks(n) ? 'She steps in close, takes your hand, and tilts her head towards the bedroom. She waits, eyebrows raised, for your answer.' : n.times ? `She steps in close. “I want you,” she says. “Now, if you do too.”` : `She stops talking mid-sentence. “I want you to stay,” she says. “You know how I mean it. Do you want to?”`); }
 }
 function topicsFor(n) { const all = Object.keys(TOPICS), out = new Set([pick(P[n.per].topics)]); while (out.size < 3) out.add(pick(all)); return [...out].sort(() => rnd() - 0.5); }
 function roleText(S, n) {
@@ -78,7 +82,7 @@ function act(S, a, arg) {
   if (a === 'no' && c.offer) { c.offer = false; up(n, 'tr', 3); say('“Not tonight,” you tell her. She nods, and kisses your cheek. “Fair enough. Sit with me a bit anyway.”'); c.lines = L; return; }
   if (c.beats <= 0) return;
   if (a === 'topic') {
-    used(); const liked = p.topics.includes(arg); say(TOPICS[arg][1 + int(0, 1)]); const t = other(p.talk, n.lastTalk); n.lastTalk = t; say(t);
+    used(); const liked = p.topics.includes(arg); say(TOPICS[arg][1 + int(0, 1)]); const quiet = f && CLOSE[n.per].chat, t = other(quiet && !speaks(n) ? quiet : p.talk, n.lastTalk); n.lastTalk = t; say(t);
     up(n, 'tr', liked ? 5 : 3); if (f) charm(S, n, liked ? 3 : 1.5); say(liked ? `${cap(they(n))} could talk about ${TOPICS[arg][0]} all day.` : '');
     if (n.rel && n.sus > 0 && n.tr >= 25) { up(n, 'sus', -4); }
     c.topics = topicsFor(n);
@@ -91,10 +95,10 @@ function act(S, a, arg) {
     else { const k = n.tr >= 20 && learnPref(n); if (k) say(k.like ? `The talk turns to types. ${cap(they(n))} admits a weakness for ${PREFS[k.k].label}.` : `The talk turns to types. ${cap(PREFS[k.k].label)} does nothing for ${them(n)}, ${they(n)} says.`); else if (!n.knowSecret && n.tr >= 65) { n.knowSecret = true; say(`${cap(they(n))} goes quiet, then tells you something ${they(n)} doesn’t tell people.`, p.secret); } else say(n.tr < 65 ? `${cap(they(n))} smiles and changes the subject. ${cap(they(n))} doesn’t know you well enough yet.` : `There isn’t much left about ${them(n)} you don’t know.`); }
   }
   if (a === 'gossip') { used(); up(n, 'tr', 1); say(n.tr < 10 && n.per !== 'gossip' ? `“I don’t really know you well enough for that,” says ${nm(n)}.` : gossip(S, n.id)); if (n.per === 'gossip') say(gossip(S, n.id)); }
-  if (a === 'compliment' && f) { used(); say(pick(['You tell her she looks wonderful, and mean it.', 'You tell her the room got better when she walked in.', 'You notice the small thing she changed, and say so.'])); charm(S, n, 3.5); up(n, 'tr', 1); say(n.att > 25 ? pick(p.yes) : '“That’s kind of you,” she says.'); risk(S, n, 0.5); }
+  if (a === 'compliment' && f) { used(); say(pick(['You tell her she looks wonderful, and mean it.', 'You tell her the room got better when she walked in.', 'You notice the small thing she changed, and say so.'])); charm(S, n, 3.5); up(n, 'tr', 1); say(n.att > 25 ? react(n, 'flirt', p.yes) : speaks(n) ? '“That’s kind of you,” she says.' : 'She dips her head, pleased, and doesn’t quite know where to look.'); risk(S, n, 0.5); }
   if (a === 'flirt' && f) {
     used(); const ok = n.noDay < S.day && Math.random() < 0.3 + n.att / 80 + n.tr / 160 + (isOpen(n) ? 0.2 : 0) - barrier(n) / 130;
-    if (ok) { say(pick(['You hold her eye a second longer than you need to.', 'You lower your voice, so she has to lean in to hear.', 'You say something that could be taken two ways.']), pick(p.yes)); charm(S, n, 6); heat(S, n, 9); if (n.rel && !isOpen(n)) up(n, 'loy', -1.5); risk(S, n, priv ? 0.5 : 2); }
+    if (ok) { say(pick(['You hold her eye a second longer than you need to.', 'You lower your voice, so she has to lean in to hear.', 'You say something that could be taken two ways.']), react(n, 'flirt', p.yes)); charm(S, n, 6); heat(S, n, 9); if (n.rel && !isOpen(n)) up(n, 'loy', -1.5); risk(S, n, priv ? 0.5 : 2); }
     else { say(p.no); up(n, 'tr', -1); }
   }
   if (a === 'close' && f && !S.did['c' + n.id] && (priv || nook(S, n))) {   // stepping closer comes first; hands only follow if she welcomes it
@@ -120,7 +124,7 @@ function act(S, a, arg) {
   }
   if (a === 'kiss' && f) {
     used(); if (!wants(S, n, 'kiss')) { turnedDown(S, n); say(p.no, 'You step back and leave it there.'); if (n.att < 20) up(n, 'tr', -3); }
-    else { heat(S, n, 10); charm(S, n, 5); if (n.rel && !isOpen(n)) up(n, 'loy', -3); risk(S, n, priv ? 1 : 5); c.more = priv; if (!n.kissed) { n.kissed = true; c.lines = [`“Well,” says ${nm(n)}, a little out of breath.`]; S.scene = { id: n.id, pages: fillScene(chooseScene(LIB, S, n, 'kiss'), S, n), i: 0, then: 'kiss' }; return; } say(pick(['She kisses you back, unhurried.', 'She meets you halfway.', 'She smiles against your mouth.'])); }
+    else { heat(S, n, 10); charm(S, n, 5); if (n.rel && !isOpen(n)) up(n, 'loy', -3); risk(S, n, priv ? 1 : 5); c.more = priv; if (!n.kissed) { n.kissed = true; c.lines = [speaks(n) ? `“Well,” says ${nm(n)}, a little out of breath.` : react(n, 'kiss')]; S.scene = { id: n.id, pages: fillScene(chooseScene(LIB, S, n, 'kiss'), S, n), i: 0, then: 'kiss' }; return; } say(react(n, 'kiss')); }
   }
   if (a === 'home' && f) {
     used(); if (n.att >= 25 && n.tr >= 25 && n.noDay < S.day && !withPartner(S, n)) { S.loc = 'home'; S.guest = n.id; dirty(); c.where = 'home'; c.near = false; c.beats = Math.max(c.beats, 4); say(`“Go on, then,” says ${nm(n)}. “Show me how you live.” She walks around your apartment, reading the spines of your books.`); }

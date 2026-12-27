@@ -244,7 +244,7 @@ function sexReact(n) {
     shark: ['“Good.”', 'She sets the pace herself.', '“More.”'],
     artist: ['She goes quiet except for her breathing.', 'Her fingers dig into your shoulder.', 'A soft, surprised sound.'],
   };
-  const t = other([...CLOSE[p].sex, ...(map[p] || ['Her breath hitches.', 'She pulls you closer.'])], n.lastReact); n.lastReact = t; return t;
+  return react(n, 'sex', map[p] || ['Her breath hitches.', 'She pulls you closer.']);
 }
 
 // Leave the session: on to the "after" scene, or back to the conversation if it never got past kissing.

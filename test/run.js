@@ -1,7 +1,7 @@
 // node test/run.js : checks the generator and rules, then plays random games.
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
 const src = ['names', 'people', 'gen', 'scenes', 'sex', 'sim', 'play'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
-const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,startSex,sexAction,sexOptions,endSex,fullName,prefMult,ageRange,isKin,kinOf,ageLimits,tick,rentDue,CLOSE,CAUGHT,NOOKS,setLib:l=>{LIB=l}})', { console, Math });
+const G = vm.runInNewContext(src + '\n;({P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,startSex,sexAction,sexOptions,endSex,fullName,react,prefMult,ageRange,isKin,kinOf,ageLimits,tick,rentDue,CLOSE,CAUGHT,NOOKS,setLib:l=>{LIB=l}})', { console, Math });
 const all = S => Object.values(S.npcs), ok = (n, m) => assert(n, m);
 
 ok(G.WOMEN.length === 20 && G.MEN.length === 11, 'cast size');
@@ -59,11 +59,15 @@ for (const [avg, vary] of [[18, 0], [18, 100], [-5, 100], [25, 20], [45, 0], [65
   kiss('home', { att: 100, tr: 100 }); G.act(S, 'more'); ok(S.sex && S.sex.id === n.id, 'kiss leads to a session'); }
 
 // Moving closer: libido, arousal and attraction all have to be high, and touch does nothing until she has welcomed it
-{ for (const p of G.WOMEN) { const c = G.CLOSE[p.id]; ok(['yes', 'touch', 'later', 'sex'].every(k => c[k].length >= 2 && c[k].some(t => !t.includes('“'))) && G.CAUGHT[p.vibe], 'reactions, some wordless: ' + p.id); } for (const k in G.NOOKS) ok(k === 'lift' || G.PLACES[k], k);
+{ for (const p of G.WOMEN) { const c = G.CLOSE[p.id]; ok(c.voice > 0 && c.voice < 1 && ['flirt', 'kiss', 'yes', 'touch', 'later', 'sex'].every(k => c[k].length >= 2 && c[k].some(t => !t.includes('“'))) && G.CAUGHT[p.vibe], 'reactions, some wordless: ' + p.id); } for (const k in G.NOOKS) ok(k === 'lift' || G.PLACES[k], k);
   const S = G.newGame(G.defaultSetup(), 3), n = all(S).find(n => n.g === 'f' && !n.rel), hot = { att: 80, tr: 60, aro: 90, lib: 90 };
   const close = (m, where = 'lift') => { S.did = {}; delete S.talked[n.id]; Object.assign(n, { noDay: 0 }, hot, m); G.meet(S, n, where); S.convo.offer = false; G.act(S, 'close'); return S.convo.near; };
   ok(close({}) === true, 'welcomed'); for (const m of [{ lib: 30 }, { aro: 20 }, { att: 10 }, { tr: 5 }, { noDay: S.day }]) { ok(!close(m), JSON.stringify(m)); const aro = n.aro; G.act(S, 'touch'); G.act(S, 'under'); ok(n.aro === aro, 'no touch without a welcome'); }
   S.loc = 'cafe'; ok(!close({}, 'place'), 'not in a busy place'); close({}); G.act(S, 'back'); ok(!S.convo.near, 'step back'); }
+
+// Quiet women mostly show it, talkative ones mostly say it, and nobody repeats herself straight away
+{ const said = per => { const n = { per, lastReact: '' }; let k = 0, was = ''; for (let i = 0; i < 600; i++) { const t = G.react(n, 'flirt', G.P[per].yes); ok(t && t !== was, 'repeat ' + per); was = t; if (t.includes('“')) k++; } return k / 600; };
+  const quiet = said('icequeen'), loud = said('gossip'); ok(quiet < 0.3 && loud > 0.6, `voices ${quiet} ${loud}`); console.log(`  flirting out loud: ice queen ${Math.round(quiet * 100)}%, gossip ${Math.round(loud * 100)}%`); }
 
 // Random play
 let st = { kissed: 0, nights: 0, scenes: 0, news: 0, msgs: 0, owed: 0, turns: 0, finished: 0, touches: 0, caught: 0 };
