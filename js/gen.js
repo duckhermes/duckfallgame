@@ -111,7 +111,7 @@ const EYES = { dark: ['dark brown', 'brown', 'hazel', 'near-black'], mixed: ['bl
 const HAIR = { dark: ['black', 'black', 'dark brown', 'dark brown', 'dyed chestnut', 'dyed copper'], mixed: ['blonde', 'light brown', 'brown', 'dark brown', 'black', 'auburn', 'red'] };
 const CUT = { f: ['long, straight', 'long, wavy', 'shoulder-length', 'bobbed', 'cropped', 'curly', 'tied-back', 'braided'], m: ['short', 'close-cropped', 'swept-back', 'curly', 'messy', 'shoulder-length', 'thinning'] };
 
-function rollKinks(per) { const [e, v] = KINKS[per], r = c => Math.round(clamp(c + bell() * 30, 0, 100)); return { exhib: r(e), voy: r(v), dom: Math.round(clamp((DOM[per] ?? 50) + bell() * 20, 0, 100)) }; }
+function rollKinks(per) { const [e, v] = KINKS[per], r = c => Math.round(clamp(c + bell() * 30, 0, 100)); return { exhib: r(e), voy: r(v), dom: Math.round(clamp((DOM[per] ?? 50) + bell() * 20, 0, 100)), squirt: P[per].g === 'f' ? int(0, 100) : 0 }; }
 function rollName(ctx, culture, g, last) {
   const c = NAMES[culture]; let first, tries = 0;
   do first = pick(c[g]); while (ctx.firsts.has(first) && ++tries < 40);

@@ -63,7 +63,7 @@ const posText = (t, surf) => t.replace('{at}', SURF[surf].at).replace('{the}', S
 const stageOf = v => v < 35 ? 0 : v < 70 ? 1 : 2;
 const bustWord = n => step(n.bust, ['small', 'modest', 'round', 'full', 'heavy']), assWord = n => step(n.hips, ['small', 'neat', 'round', 'full', 'wide']);
 const cockWord = S => { const p = S.player, l = [p.length >= 17 ? 'long' : p.length <= 11.5 ? 'short' : '', p.girth >= 13.5 ? 'thick' : p.girth <= 10 ? 'slim' : ''].filter(Boolean); return `${l.join(', ') || 'hard'} cock`; };
-const wetWord = x => ['warm', 'wet', 'soaked'][stageOf(x.partnerAro)];
+const wetWord = x => x.squirts ? ['soaked', 'drenched', 'streaming'][stageOf(x.partnerAro)] : ['warm', 'wet', 'soaked'][stageOf(x.partnerAro)];
 // How she takes each kind of touch, at low, middling and high arousal. Each reads on after a comma.
 const RX = {
   breasts: [['and she draws a slow breath', 'and she looks down to watch', 'and she lets you, still deciding how much she likes it'], ['and she pushes her chest into your palm', 'and she sucks in a breath', 'and her nipple stiffens under your fingers'], ['and she arches into it, gasping', 'and a moan slips out of her', 'and she shudders each time you squeeze']],
@@ -318,9 +318,9 @@ function after(S, n, x, plain) {   // the first is just the first; after that sh
 }
 const FULL = 99.5;   // what the bar shows as 100
 function climax(S, n, x) {   // she comes every time she reaches 100, whatever got her there
-  if (x.done || x.partnerAro < FULL) return ''; x.orgasms.partner++; x.partnerAro = 60; const again = x.orgasms.partner > 1;
+  if (x.done || x.partnerAro < FULL) return ''; x.orgasms.partner++; x.partnerAro = 60; const again = x.orgasms.partner > 1, wet = Math.random() < squirtChance(S, n, x);
   return (speaks(n) && x.act.cock !== 'blow' ? pick([`“Oh God, don’t stop—” ${nm(n)} comes hard, shaking against you.`, '“Yes, there, there—” Her whole body locks, and then lets go.', again ? `“Again? I’m— oh, again—” ${nm(n)} sounds astonished, and comes a second time before she’s finished being surprised.`.replace('a second time', x.orgasms.partner > 2 ? 'once more' : 'a second time') : `“I’m coming,” ${nm(n)} says, and only just gets it out in time.`]) : pick([`${nm(n)} comes without a word, every muscle tight, then loose.`, 'Her back bows, her mouth opens, and she comes in long, shaking waves.', again ? 'It takes her by surprise this time, quick and hard, and leaves her blinking.' : 'She goes rigid, toes to fingertips, and then it breaks over her.']))
-    + (isIn(x) && (!again || Math.random() < 0.35) ? pick([' You feel it all the way along you.', ' She clamps down on you in pulses.', ' You have to stop moving; she’s holding you too tightly.']) : '') + after(S, n, x, sexTier(S) ? pick(AFTERSHOCK) : '');
+    + (wet ? ` ${gush(S, n, x)}${again ? ` ${ORDINAL[x.orgasms.partner] ? `It’s her ${ORDINAL[x.orgasms.partner]}.` : 'You’ve both lost count.'}` : ''}${x.orgasms.partner > EUPHORIC ? ` ${spent(S, n, x, x.act.cock === 'blow', true)}` : ''}` : (isIn(x) && (!again || Math.random() < 0.35) ? pick([' You feel it all the way along you.', ' She clamps down on you in pulses.', ' You have to stop moving; she’s holding you too tightly.']) : '') + after(S, n, x, sexTier(S) ? pick(AFTERSHOCK) : ''));
 }
 function sexTurn(S, kind = 'go', arg = '') {
   if (kind === 'plea') {
@@ -359,7 +359,7 @@ function sexTurn(S, kind = 'go', arg = '') {
   if (kind !== 'cum') { const m = kind === 'go' ? herMove(S, n, x) : ''; if (m) her.push(m); else her.push(...herTurn(S, n, x, g, fresh, arg === 'self')); }
   if (kind !== 'hold') x.playerAro += g.p * 0.45; x.partnerAro += g.n * 0.45 * (0.85 + (S.player.sex ?? 20) / 250); x.playerAro = clamp(x.playerAro, 0, x.calm ? 99 : 100); x.partnerAro = clamp(x.partnerAro, 0, 100);
   const joy = act && kind !== 'cum' && x.partnerAro < FULL ? (x.orgasms.partner > 1 && Math.random() < (x.orgasms.partner > EUPHORIC ? 0.6 : 0.3) && spent(S, n, x, x.act.cock === 'blow' || x.act.mouth === 'kiss')) || enjoy(S, n, x) : '';
-  const came = climax(S, n, x); if (came) end.push(came);
+  const came = climax(S, n, x); if (came) end.push(came); else if (squirts(n) && x.partnerAro >= 85 && Math.random() < 0.4) end.push(pick(PRESSURE));
   else if (x.playerAro < 100 && kind !== 'pos' && Math.random() < (sexTier(S) > 1 ? 0.25 : 0.5)) end.push(sexReact(n, x));
   if (kind === 'cum') { x.fight = null; end.push(finish(S, n, x, where)); } else if (x.playerAro >= (x.calm === 0 ? 98.9 : FULL)) { x.playerAro = 100; x.edge = true; end.push(pick(EDGE)); }
   if (!x.done && !x.fight && x.playerAro < 100 && kind !== 'cum') { const t = herPlea(S, n, x); if (t) end.push(t); }
@@ -385,5 +385,6 @@ function endSex(S) {
   if (!x.touched && !x.done) { S.convo.lines = [`You slow down, and stop there. ${nm(n)} rests her head on your shoulder for a while.`]; return; }
   for (const k of x.used) S.player.skills[k] = Math.min(95, S.player.skills[k] + 1);
   if (x.orgasms.partner) charm(S, n, 3); const was = S.player.sex ?? 20, now = Math.min(100, was + Math.max(1, Math.round((3 + x.orgasms.partner * 2) * (1 - was / 130)))); S.player.sex = now;
-  S.scene = { id: n.id, pages: x.spot ? [`${n.first} puts her clothes straight, checks yours, and picks a bit of fluff off your shoulder. Then she kisses you once more and slips out first, so nobody sees you leave together.`] : fillScene(chooseScene(LIB, S, n, 'after'), S, n), i: 0, then: 'sex', note: now > was ? `Your sex skill is now ${now}.` : '' };
+  S.scene = { id: n.id, pages: x.spot ? [`${n.first} puts her clothes straight, checks yours, and picks a bit of fluff off your shoulder. Then she kisses you once more and slips out first, so nobody sees you leave together.`] : fillScene(chooseScene(LIB, S, n, 'after'), S, n), i: 0, then: 'sex', wet: !x.spot && x.squirts && x.surf === 'bed', note: now > was ? `Your sex skill is now ${now}.` : '' };
+  if (S.scene.wet) S.scene.pages.unshift(pick([`The sheets are a lost cause. You and ${n.first} pull them off together, laughing, and lie down on the bare mattress.`, `${n.first} finds the one dry corner of the bed and makes room in it for two.`]));
 }
