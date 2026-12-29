@@ -7,7 +7,7 @@ A mostly text, single-player life sim for adults, set in a ten-storey apartment 
 | File | What it holds |
 | --- | --- |
 | `js/names.js` | Name pools and countries (who lives there, currency, rent) |
-| `js/people.js` | The 20 women's and 11 men's personalities, their lines and the topics |
+| `js/people.js` | The 8 women's and 11 men's personalities, their lines and the topics |
 | `js/gen.js` | Setup options, body sliders, preferences, and the generator for the building |
 | `js/sim.js` | Routines, meters, suspicion, rent and the passing of time |
 | `js/social.js` | Life without you: friendships, couples, affairs, moves, and how many people everyone has slept with |
@@ -23,8 +23,11 @@ A mostly text, single-player life sim for adults, set in a ten-storey apartment 
 | `js/glow.js` | Afterwards: tangled up together, cuddling, another round, or being pounced on |
 | `js/sprites.js`, `assets/sprites/` | The picture of a woman and its caption, shown while you talk (`sprites.html` previews it) |
 | `js/sex.js` | Turn-by-turn sex: body parts, positions, undressing, her moves, and the text |
+| `js/mount.js` | When she puts you inside her herself, and what happens if you try to stop her |
 | `js/store.js` | Saves, on the device and in private Claude storage |
 | `js/ui.js`, `css/style.css` | Screens |
+
+Ages are set as a youngest and an oldest. In cheat mode you can edit a person's meters, body, job, background and routine.
 
 Run the checks with `node test/run.js`. They cover the generator in every country and play 24 random games, including sex sessions.
 
@@ -37,7 +40,7 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 - Private body details show only after intimacy, or after she has chosen to show you and you looked. Cheat mode doesn't reveal them.
 - She sets the limits during sex too. Her answer about a condom stands, and anything she rules out is locked.
 - Rent is never traded for sex.
-- Personality is generated independently of nationality.
+- Most personalities can be any background. A Minah is Malay, the Chinese ABG is Chinese, and the Indonesian woman is Indonesian.
 
 ## How sex works
 

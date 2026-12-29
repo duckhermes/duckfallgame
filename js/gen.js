@@ -63,7 +63,7 @@ function defaultSetup() {
   for (const g of ['f', 'm']) { body[g] = {}; for (const k in BODY[g]) body[g][k] = { avg: BODY[g][k].avg, vary: 65 }; }
   const odds = {}; for (const id in P) odds[id] = 2;
   const pl = {}; for (const k in BODY.m) pl[k] = BODY.m[k].avg;
-  return { country: 'singapore', wealth: 'middle', job: 'remote', size: 1, women: 60, grown: 60, outsiders: 50, age: { f: { avg: 42, vary: 75 }, m: { avg: 42, vary: 75 } }, body, odds,
+  return { country: 'singapore', wealth: 'middle', job: 'remote', size: 1, women: 60, grown: 60, outsiders: 50, age: { f: { min: 21, max: 55 }, m: { min: 21, max: 60 } }, body, odds,
     player: { name: 'Alex', age: 30, manner: 'charming', dom: 50, sex: 20, ...pl } };
 }
 const spread = (d, vary) => (d.max - d.min) * 0.45 * vary / 100;
@@ -132,24 +132,28 @@ function pickPersonality(ctx, g, age, stat) {
   // Age is the player's setting and never moves: take a wanted personality of that age, or failing that the nearest in age.
   let list = [p => on(p) && stFits(p) && ageFits(p), p => on(p) && stFits(p), p => on(p) && p.st !== 'single', stFits].map(f => all.filter(f)).find(l => l.length);
   const best = Math.min(...list.map(gap)); list = list.filter(p => gap(p) === best);
-  return weighted(list.map(p => [p, (odds[p.id] || 1) / Math.sqrt(1 + (ctx.used[p.id] || 0))]));
+  return weighted(list.map(p => [p, (odds[p.id] || 1) / Math.sqrt(1 + (ctx.used[p.id] || 0)) * (g === 'f' && age <= 32 && YOUNG.includes(p.id) ? 1.8 : 1)]));
 }
 const AGE = { min: ADULT, max: 80 };
-function ageRange(s) { const avg = clamp(+s.avg || 40, AGE.min, AGE.max), w = spread(AGE, clamp(+s.vary || 0, 0, 100)); return [Math.round(clamp(avg - w, AGE.min, avg)), Math.round(avg), Math.round(clamp(avg + w, avg, AGE.max))]; }
+function ageRange(s) {   // [youngest, middle, oldest]. New setups store min and max; older ones stored an average and a spread.
+  if (s && s.min != null && s.max != null) { let lo = clamp(Math.round(+s.min), AGE.min, AGE.max), hi = clamp(Math.round(+s.max), AGE.min, AGE.max); if (hi < lo) [lo, hi] = [hi, lo]; return [lo, Math.round((lo + hi) / 2), hi]; }
+  const avg = clamp(+s.avg || 40, AGE.min, AGE.max), w = spread(AGE, clamp(+s.vary || 0, 0, 100)); return [Math.round(clamp(avg - w, AGE.min, avg)), Math.round(avg), Math.round(clamp(avg + w, avg, AGE.max))];
+}
 // Half fall below the average and half above, so a low average doesn't pile everyone up at the minimum.
 function rollAge(ctx, g) { const [lo, avg, hi] = ageRange(ctx.setup.age[g]); return chance(0.5) ? int(lo, avg) : int(avg, hi); }
 function fitAge(ctx, g, age) { const [lo, , hi] = ageRange(ctx.setup.age[g]); return clamp(age, lo, hi); }
 function makePerson(ctx, g, o = {}) {
   const s = ctx.setup, W = WEALTH[s.wealth], C = COUNTRIES[s.country];
   const foreign = o.foreign ?? chance(clamp(W.intl * C.open, 0, 0.7));
-  const culture = o.culture || weighted(Object.entries(foreign ? C.intl : C.mix));
+  const culture = o.culture || (g === 'f' && o.per && P[o.per] && P[o.per].culture) || weighted(Object.entries(foreign ? C.intl : C.mix));
   const age = Math.max(ADULT, o.age ? fitAge(ctx, g, o.age) : rollAge(ctx, g)), stat = o.stat || 'single';
   const p = o.per ? P[o.per] : pickPersonality(ctx, g, age, stat); ctx.used[p.id] = (ctx.used[p.id] || 0) + 1;
-  const h = NAMES[culture].hair, nm = rollName(ctx, culture, g, o.last);
+  const culture2 = p.culture && NAMES[p.culture] ? p.culture : culture;
+  const h = NAMES[culture2].hair, nm = rollName(ctx, culture2, g, o.last);
   let hair = pick(HAIR[h]); if (age >= 50 && chance(0.55)) hair = pick(['silver', 'greying', 'white']);
   const job = o.job || p.job || (age >= 63 ? 'retired' : age <= 24 && chance(0.4) ? 'university student' : chance(0.08) ? 'between jobs' : pick(W.jobs));
   const sched = p.sched || (/retired|between/.test(job) ? 'home' : /student/.test(job) ? 'shift' : weighted([['office', 50], ['shift', 22], ['evening', 12], ['home', 16]]));
-  const n = { id: 'n' + (ctx.next++), g, ...nm, culture, foreign, age, per: p.id, job, sched, apt: null, role: o.role || 'resident', host: null, kids: '',
+  const n = { id: 'n' + (ctx.next++), g, ...nm, culture: culture2, foreign, age, per: p.id, job, sched, apt: null, role: o.role || 'resident', host: null, kids: '',
     hair, cut: pick(CUT[g]), eyes: pick(EYES[h]), skin: pick(NAMES[culture].skin),
     lib: Math.round(clamp(p.lib + bell() * 25, 5, 100)), loy: Math.round(clamp(p.loy + bell() * 18, 0, 100)),
     att: 0, tr: 0, sus: 0, aro: int(0, 60), rel: null, affair: null, met: false, phone: false, known: [], knowRoutine: false, knowSecret: false, knowBody: false, knowAffair: false, kissed: false, times: 0, noDay: 0, note: '' };

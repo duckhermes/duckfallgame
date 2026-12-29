@@ -1,6 +1,6 @@
 // What the women wear, how much it shows, and what it leaves within reach.
 // An item is 'full name|short name|flags'. Flags: t thin, l low-cut, g clinging, h short, k skirt, d dress (covers top and bottom, reachable from below like a skirt).
-const STYLE = { overachiever: 'smart', shark: 'smart', queenbee: 'smart', widow: 'glam', party: 'glam', influencer: 'glam', divorcee: 'glam', performer: 'glam', devout: 'modest', icequeen: 'modest', matchmaker: 'modest', fitness: 'sporty', freespirit: 'boho', artist: 'boho' };   // anyone else is casual
+const STYLE = { tai: 'smart', polite: 'smart', church: 'modest', cool: 'modest', indo: 'modest', minah: 'glam', abg: 'glam', homely: 'casual' };   // anyone else is casual
 const WARDROBE = {
   smart: { top: ['a crisp shirt|shirt|', 'a fitted silk blouse|blouse|t', 'a wrap blouse|blouse|l', 'a fine-knit turtleneck|turtleneck|g'], bottom: ['a pencil skirt|skirt|kg', 'tailored pants|pants|', 'a short skirt|skirt|kh'], dress: ['a belted shirt dress|dress|d', 'a fitted dress|dress|dlg'] },
   glam: { top: ['a satin camisole|camisole|tl', 'an off-the-shoulder top|top|l', 'a sheer blouse|blouse|t', 'a soft wrap top|top|'], bottom: ['a leather skirt|skirt|khg', 'skin-tight jeans|jeans|g', 'wide silk pants|pants|'], dress: ['a short sequinned dress|dress|dhl', 'a slinky slip dress|dress|dtl', 'a long velvet dress|dress|d'] },

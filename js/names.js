@@ -25,6 +25,10 @@ const NAMES = {
     f: 'Ploy,Nok,Fah,Mali,Kanya,Siriporn,Anong,Pim,Dao,Suda,Araya,Chanida,Malee,Nattaya,Orn,Praew,Ratana,Somying,Wanida,Yada,Benja,Kwan,Lawan,Naree,Pensri,Saowanee,Tida,Waan,Jintana,Bua,Kaew,Noi',
     m: 'Somchai,Anan,Chai,Kittipong,Niran,Prasert,Sakda,Tawan,Wichai,Arthit,Boon,Chatchai,Decha,Ekachai,Korn,Narong,Pakorn,Rit,Somsak,Thanawat,Udom,Virote,Nat,Phum',
     s: 'Srisai,Chaiyasit,Wongsakul,Rattanakorn,Saetang,Boonmee,Suwannarat,Thongchai,Kittisak,Charoen,Phromma,Sukhum,Kaewmanee,Jaidee,Intharat,Meesuk,Panyarachun,Somboon,Chantarat,Limsakul' },
+  indonesian: { order: 'gf', hair: 'dark', skin: ['light', 'light tan', 'tan', 'warm brown'],
+    f: 'Sari,Dewi,Putri,Ayu,Rina,Wulan,Indah,Fitri,Lestari,Mega,Ratna,Dian,Nia,Yuni,Wati,Sri,Ayu Lestari,Nur,Intan,Kartika',
+    m: 'Budi,Agus,Andi,Eko,Hendra,Rudi,Dedi,Bambang,Joko,Wahyu,Fajar,Rizky,Dimas,Yoga,Arif,Bayu',
+    s: 'Santoso,Wijaya,Saputra,Pratama,Hidayat,Nugroho,Kurniawan,Setiawan,Gunawan,Halim,Susanto,Wibowo' },
   filipino: { order: 'gf', share: 1, hair: 'dark', skin: ['light', 'light tan', 'tan', 'warm brown'],
     f: 'Maria,Angelica,Jasmine,Kristine,Rowena,Marites,Liezl,Bea,Camille,Joy,Maricel,Rosalinda,Lea,Divina,Aileen,Cherry,Imelda,Tala',
     m: 'Jose,Mark,Paolo,Rodel,Jericho,Ramon,Miguel,Dennis,Arnel,Carlo,Ernesto,Joel,Rico,Emil,Jomar,Dante',
@@ -75,7 +79,7 @@ for (const k in NAMES) for (const p of ['f', 'm', 's']) NAMES[k][p] = NAMES[k][p
 // mix = who is local; intl = newcomers, more common where wealth.intl is high.
 // rent = weekly rent for a one-bedroom in a middle-income neighbourhood.
 const COUNTRIES = {
-  singapore: { name: 'Singapore', cur: 'S$', rent: 600, open: 1.3, mix: { chinese: 70, malay: 14, indian: 12, filipino: 2, anglo: 2 }, intl: { anglo: 5, french: 2, japanese: 3, korean: 2, indian: 3, german: 1, filipino: 2, thai: 1 } },
+  singapore: { name: 'Singapore', cur: 'S$', rent: 600, open: 1.3, mix: { chinese: 70, malay: 14, indian: 12, filipino: 2, anglo: 2 }, intl: { anglo: 4, french: 2, japanese: 2, korean: 2, indian: 2, german: 1, filipino: 2, thai: 1, indonesian: 6 } },
   japan: { name: 'Japan', cur: '¥', rent: 32000, open: 0.5, mix: { japanese: 96, korean: 2, chinese: 2 }, intl: { anglo: 4, korean: 3, chinese: 3, french: 1, brazilian: 2, vietnamese: 2, indian: 1 } },
   korea: { name: 'South Korea', cur: '₩', rent: 260000, open: 0.5, mix: { korean: 97, chinese: 3 }, intl: { anglo: 4, japanese: 3, chinese: 2, vietnamese: 2, french: 1 } },
   thailand: { name: 'Thailand', cur: '฿', rent: 4500, open: 1.1, mix: { thai: 90, chinese: 8, indian: 2 }, intl: { anglo: 5, german: 2, japanese: 3, french: 2, chinese: 2, italian: 1 } },
@@ -91,4 +95,4 @@ const COUNTRIES = {
   nigeria: { name: 'Nigeria', cur: '₦', rent: 60000, open: 0.4, mix: { nigerian: 98, arabic: 2 }, intl: { anglo: 3, indian: 2, chinese: 2, french: 1 } },
   australia: { name: 'Australia', cur: 'A$', rent: 500, open: 1, mix: { anglo: 72, chinese: 8, indian: 6, italian: 5, vietnamese: 5, arabic: 4 }, intl: { french: 2, german: 2, korean: 2, japanese: 2, brazilian: 2, anglo: 2 } },
 };
-const CULTURE_LABEL = { chinese: 'Chinese', malay: 'Malay', indian: 'Indian', japanese: 'Japanese', korean: 'Korean', thai: 'Thai', filipino: 'Filipino', vietnamese: 'Vietnamese', anglo: 'British or American', french: 'French', german: 'German', italian: 'Italian', spanish: 'Spanish-speaking', brazilian: 'Brazilian', arabic: 'Arab', nigerian: 'Nigerian', polish: 'Polish' };
+const CULTURE_LABEL = { chinese: 'Chinese', malay: 'Malay', indian: 'Indian', japanese: 'Japanese', korean: 'Korean', thai: 'Thai', filipino: 'Filipino', vietnamese: 'Vietnamese', anglo: 'British or American', french: 'French', german: 'German', italian: 'Italian', spanish: 'Spanish-speaking', brazilian: 'Brazilian', arabic: 'Arab', nigerian: 'Nigerian', polish: 'Polish', indonesian: 'Indonesian' };
