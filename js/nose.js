@@ -119,7 +119,9 @@ function underHisNose(S, n, a, arg) {   // everything you can do to her while he
   if (['between', 'under'].includes(kind) && !eager(S, n)) { heat(S, n, 4); return ['Your hand starts down between her legs. She closes her thighs on it, gently, and shakes her head. Not yet.', hisTurn(S, n)]; }
   if (kind === 'spank' && n.maso < 35) { n.noSpank = true; suspect(S, n, 15); return [pick(SLY.spank[0]), sayAs(SMACK, n).no, hisTurn(S, n)]; }
   const hot = stageOf(n.aro) > 1 || (c.play > 2 && n.aro >= 55), wear = outfitFor(S, n), low = (wear.bottom || wear.top).s;
-  out.push(say(fresh(c, SLY[kind][hot ? 1 : 0]).replace('{low}', low).replace('{top}', wear.top.s).replace('{cock}', cockWord(S))));
+  if (a === 'under') { const ways = underWays(S, n), way = ways.find(o => o.k === arg) || ways[0]; out.push(way ? underText(S, n, way) : 'You reach for her.', way ? touched(n, way.part) : ''); }
+  else if (a === 'press') { const jeans = playerWear(S).bottom.s, cock = cockWord(S); out.push(arg === 'front' ? `You face her, close enough that nobody else would notice, and press your ${cock} against her front through your ${jeans} and her ${low}.` : `You stand in behind her, as if to let somebody past, and press your ${cock} against her ass through your ${jeans} and her ${low}.`); }
+  else out.push(say(fresh(c, SLY[kind][hot ? 1 : 0]).replace('{low}', low).replace('{top}', wear.top.s).replace('{cock}', cockWord(S))));
   heat(S, n, WARMS[kind] * (1.1 + n.exhib / 250) * flow(S, n, kind, a === 'press' ? arg || 'back' : undefined)); charm(S, n, 3); up(n, 'loy', -2); Object.assign(c, { near: true, warm: true, play: (c.play || 0) + 1, beats: Math.max(c.beats, 1), you: Math.min(100, (c.you || 0) + (TOLL[kind] || 12)) }); if (kind === 'kiss') n.kissed = true; if (n.exhib >= KINKY) n.knowExhib = true;
   notices(S, n, kind); out.push(flowSaid(c));
   if (kind === 'let' || (!start && n.aro >= 45 && Math.random() < 0.22 + n.dom / 500)) { out.push(say(fresh(c, SECRET))); if (kind !== 'let') c.you = Math.min(100, c.you + 9); }
