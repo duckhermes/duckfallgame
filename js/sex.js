@@ -12,7 +12,7 @@ const ACTS = { lh: HAND, rh: HAND,
 const GAIN = { breasts: [2, 6, 'hands'], ass: [2, 4, 'hands'], light: [1, 3], spank: [3, 3, 'hands'], rub: [1, 9, 'hands'], finger: [2, 12, 'hands'], hair: [1, 2], hold: [1, 2], stroke: [9, 2], kiss: [4, 5, 'oral'], neck: [2, 5, 'oral'], tits: [3, 8, 'oral'], oral: [3, 15, 'oral'], grind: [5, 4], thighs: [9, 6], vaginal: [13, 12, 'vaginal'], anal: [13, 8, 'anal'], blow: [14, 3] };
 
 // ---------- places and positions ----------
-const SURFACES = { room: ['bed', 'sofa', 'wall', 'chair', 'counter', 'shower', 'floor'], lobby: ['sofa', 'wall', 'floor'], cafe: ['table', 'chair', 'wall'], bar: ['bartop', 'booth', 'wall'], toilet: ['toilet', 'wall', 'floor'], lift: ['wall', 'floor'], laundry: ['machine', 'wall', 'floor'], gym: ['bench', 'mirror', 'floor'], garden: ['bench', 'tree', 'grass'], rooftop: ['deckchair', 'wall', 'floor'] };
+const SURFACES = { room: ['bed', 'sofa', 'wall', 'chair', 'counter', 'shower', 'floor'], lobby: ['sofa', 'wall', 'floor'], cafe: ['table', 'chair', 'wall'], bar: ['bartop', 'booth', 'wall'], toilet: ['toilet', 'wall', 'floor'], lift: ['wall', 'floor'], laundry: ['machine', 'wall', 'floor'], gym: ['bench', 'mirror', 'floor'], garden: ['bench', 'tree', 'grass'], rooftop: ['deckchair', 'wall', 'floor'], minimart: ['counter', 'wall', 'floor'], court: ['bench', 'wall', 'floor'], bikes: ['wall', 'floor'], parcels: ['wall', 'floor'] };
 const SURF = {
   bed: { kind: 'flat', name: 'Bed', at: 'on the bed' }, floor: { kind: 'flat', name: 'Floor', at: 'on the floor' }, grass: { kind: 'flat', name: 'Grass', at: 'on the grass' },
   wall: { kind: 'wall', name: 'Wall', at: 'against the wall' }, mirror: { kind: 'wall', name: 'Mirror', at: 'against the mirror' }, tree: { kind: 'wall', name: 'Tree', at: 'against the tree' },
@@ -105,7 +105,7 @@ function rollSexSkills(lib) {
   return { oral: r(base, 18, 10, 95), hands: r(base, 15, 10, 95), vaginal: r(base, 20, 15, 98), anal: r(base * 0.7, 22, 5, 90), control: r(40 + lib * 0.15, 25, 15, 95) };
 }
 // Where she'd do it. dare (exhibitionism, and how worked up she is) has to reach how exposed the place is: base, plus everyone who'd see.
-const EXPOSED = { toilet: 22, lift: 30, laundry: 32, rooftop: 32, gym: 36, garden: 38, lobby: 46, bar: 46, cafe: 50 };
+const EXPOSED = { toilet: 22, lift: 30, laundry: 32, rooftop: 32, bikes: 28, parcels: 28, gym: 36, garden: 38, court: 40, lobby: 46, bar: 46, cafe: 50, minimart: 52 };
 const spotOf = S => { const c = S.convo; return !c ? '' : c.where === 'lift' || c.where === 'toilet' ? c.where : c.where === 'place' && SURFACES[S.loc] ? S.loc : ''; };
 const onlookers = (S, n) => S.convo && S.convo.where === 'place' ? whoAt(S, S.loc).filter(o => o.id !== n.id) : [];
 const dare = n => n.exhib * 0.6 + n.aro * 0.4 + (anytime(n) ? 20 : 0);

@@ -7,6 +7,10 @@ const PLACES = {
   garden: { name: 'Garden', desc: 'A courtyard of benches, herbs and low voices.', open: [0, 1, 2, 3, 4], pull: [2, 3, 3, 3, 1, 0] },
   rooftop: { name: 'Rooftop', desc: 'Deckchairs, string lights and the whole city leaning in.', open: [1, 2, 3, 4, 5], pull: [0, 0, 1, 3, 6, 3] },
   bar: { name: 'Bar downstairs', desc: 'Two doors down. Cold beer, loud tables, and the football on.', open: [3, 4, 5], pull: [0, 0, 0, 3, 6, 6] },
+  minimart: { name: 'Minimart', desc: 'The provision shop under the block. Cold drinks, instant noodles, and the auntie at the till who sees everything.', open: [0, 1, 2, 3, 4], pull: [2, 3, 3, 4, 2, 0] },
+  court: { name: 'Hard court', desc: 'A fenced court behind the block, with a hoop, floodlights, and somebody always practising.', open: [0, 1, 2, 3, 4], pull: [3, 2, 2, 4, 3, 0] },
+  bikes: { name: 'Bicycle bay', desc: 'A narrow bay of bike racks beside the void deck. One person fills it.', open: [0, 1, 2, 3, 4, 5], pull: [2, 1, 1, 2, 2, 1], cap: 1 },
+  parcels: { name: 'Parcel room', desc: 'A small room of lockers by the letter boxes. Only one person fits between the shelves.', open: [0, 1, 2, 3, 4], pull: [1, 3, 3, 3, 1, 0], cap: 1 },
 };
 const hers = n => n.g === 'f' ? 'her' : 'his', them = n => n.g === 'f' ? 'her' : 'him', they = n => n.g === 'f' ? 'she' : 'he';
 const tick = S => S.day * 6 + S.block;
@@ -53,6 +57,11 @@ function positions(S) {
   for (const n of all) if (n.g === 'f' && n.rel && pos[n.id].k === 'place') { const m = S.npcs[n.rel.id], at = pos[m.id]; if (((at.k === 'home' && !at.asleep) || at.k === 'place' || (!m.apt && m.role === 'partner')) && hash(S.seed, n.id, tick(S), 'date') < 0.45) pos[m.id] = { ...pos[n.id] }; }   // couples go out together
   if (S.out) pos[S.out.id] = S.out.to === 'hers' ? { k: 'home', apt: S.npcs[S.out.id].apt } : { k: 'place', id: S.out.to };   // somewhere you've gone together
   if (S.guest) pos[S.guest] = { k: 'home', apt: S.home, visit: 'you' };
+  for (const place of Object.keys(PLACES)) {   // a small room holds one person
+    const cap = PLACES[place].cap; if (!cap) continue;
+    const here = all.filter(n => pos[n.id] && pos[n.id].k === 'place' && pos[n.id].id === place).sort((a, b) => (S.out && S.out.id === b.id) - (S.out && S.out.id === a.id) || hash(S.seed, a.id, tick(S), place) - hash(S.seed, b.id, tick(S), place));
+    for (const n of here.slice(cap)) pos[n.id] = n.apt ? { k: 'home', apt: n.apt } : { k: 'away' };
+  }
   _pos = pos; _key = key; return pos;
 }
 const pick2 = (S, n, a) => a[Math.floor(hash(S.seed, n.id, S.day, 'p') * a.length)];
