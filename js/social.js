@@ -1,7 +1,7 @@
 // Life that goes on without you. People who keep ending up in the same place get to know each other: friends first, then for some of them
 // lovers, a couple, or an affair behind somebody's back. Couples move in, marry or split up. Also how many people everyone has slept with.
 // S.ties holds each pair who've met: v is how close they are (0 to 100), f that they're friends, s that they've slept together, d the day it last changed.
-const CLOSE_AT = 30, SPARK_AT = 34, CASUAL = ['party', 'freespirit', 'divorcee', 'performer', 'shark', 'cheat', 'charmer', 'gymbro'], HOLDS = [2, 2, 3, 4, 6];   // HOLDS: how many a home of each size can take
+const CLOSE_AT = 30, SPARK_AT = 34, CASUAL = ['minah', 'abg', 'homely', 'cheat', 'charmer', 'gymbro'], HOLDS = [2, 2, 3, 4, 6];   // HOLDS: how many a home of each size can take
 const tieKey = (a, b) => a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`, tieOf = (S, a, b) => (S.ties || {})[tieKey(a, b)];
 function bond(S, a, b, v) { const all = S.ties = S.ties || {}, k = tieKey(a, b), t = all[k] = all[k] || { v: 0, d: S.day }; t.v = clamp(t.v + v, 0, 100); return t; }
 const friendsOf = (S, n) => Object.entries(S.ties || {}).filter(([k, t]) => t.f && k.split('|').includes(n.id)).sort((a, b) => b[1].v - a[1].v).map(([k]) => S.npcs[k.split('|').find(i => i !== n.id)]).filter(Boolean);
@@ -9,7 +9,7 @@ const outsider = n => !n.apt, wed = (S, a, b) => a.rel && a.rel.id === b.id;
 
 // ---------- how many ----------
 // Partners since turning 18, by age, libido and personality. It goes up with everyone new, including you.
-const ROAMS = { devout: 0.25, icequeen: 0.4, latebloomer: 0.3, matchmaker: 0.5, artist: 0.5, newcomer: 0.5, neglected: 0.5, queenbee: 0.5, overachiever: 0.6, newlywed: 0.7, divorcee: 0.7, nurse: 0.9, gossip: 0.9, influencer: 1, fitness: 1.2, shark: 1.2, widow: 1.4, party: 1.7, performer: 1.9, freespirit: 2, observer: 0.4, romantic: 0.5, oblivious: 0.5, workaholic: 0.6, jealous: 0.6, goodnatured: 0.6, idiot: 0.8, easygoing: 1.2, gymbro: 1.5, charmer: 2, cheat: 2 };
+const ROAMS = { church: 0.3, cool: 0.4, indo: 0.45, polite: 0.5, tai: 0.55, homely: 0.7, minah: 0.85, abg: 0.9 };
 function rollPast(n) { const years = Math.max(0, n.age - ADULT), luck = 0.45 + hash(n.id, n.first, n.last, 'past') * 1.1; return Math.max((n.rel ? 1 : 0) + (n.affair ? 1 : 0), Math.round((0.6 + years ** 0.75 * 0.55) * (ROAMS[n.per] || 1) * (0.5 + n.lib / 100) * luck)); }
 const history = n => n.hist = n.hist || { sex: n.times || 0, her: 0, you: 0, cream: 0 };   // with you
 function settlePast(S) { for (const n of Object.values(S.npcs)) { if (!Number.isFinite(n.past)) n.past = rollPast(n) + (n.times ? 1 : 0); history(n); } if (!S.ties) knowEachOther(S); }   // also fills in older saves

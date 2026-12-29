@@ -1,12 +1,12 @@
 // World rules: where people are, how meters move, what happens as time passes.
 const PLACES = {
-  lobby: { name: 'Lobby', desc: 'Post boxes, a tired fern and a mural nobody can explain.', open: [0, 1, 2, 3, 4], pull: [2, 2, 2, 4, 2, 0] },
+  lobby: { name: 'Void deck', desc: 'Letter boxes, stone tables and the notice board nobody reads.', open: [0, 1, 2, 3, 4], pull: [2, 2, 2, 4, 2, 0] },
   gym: { name: 'Gym', desc: 'Four machines, one mirror, a great deal of effort.', open: [0, 1, 2, 3, 4], pull: [6, 2, 1, 4, 1, 0] },
   laundry: { name: 'Laundry room', desc: 'Warm air, spinning drums and everybody’s business.', open: [0, 1, 2, 3, 4], pull: [1, 2, 6, 3, 1, 0] },
-  cafe: { name: 'Café', desc: 'The ground-floor café, where the building goes to be seen.', open: [0, 1, 2, 3], pull: [3, 5, 4, 1, 0, 0] },
+  cafe: { name: 'Kopitiam', desc: 'The kopitiam under the block, where everyone ends up eventually.', open: [0, 1, 2, 3], pull: [3, 5, 4, 1, 0, 0] },
   garden: { name: 'Garden', desc: 'A courtyard of benches, herbs and low voices.', open: [0, 1, 2, 3, 4], pull: [2, 3, 3, 3, 1, 0] },
   rooftop: { name: 'Rooftop', desc: 'Deckchairs, string lights and the whole city leaning in.', open: [1, 2, 3, 4, 5], pull: [0, 0, 1, 3, 6, 3] },
-  bar: { name: 'Corner bar', desc: 'Two doors down. Low lamps, strong measures.', open: [3, 4, 5], pull: [0, 0, 0, 3, 6, 6] },
+  bar: { name: 'Bar downstairs', desc: 'Two doors down. Cold beer, loud tables, and the football on.', open: [3, 4, 5], pull: [0, 0, 0, 3, 6, 6] },
 };
 const hers = n => n.g === 'f' ? 'her' : 'his', them = n => n.g === 'f' ? 'her' : 'him', they = n => n.g === 'f' ? 'she' : 'he';
 const tick = S => S.day * 6 + S.block;
@@ -80,7 +80,8 @@ function wants(S, n, what, hers) {
   if (!hers && anytime(n)) return true; const soft = !hers && pliable(S, n), us = !n.us ? 1 : n.us.kind === 'fwb' ? 0.7 : 0.55, k = hers ? Math.max(us, 0.7) : (1 - openness(n) / 120) * (soft ? 0.6 : 1) * us, draw = pull(n) + (soft ? barrier(n) * 0.5 : 0);
   if (what === 'touch') return n.lib >= 55 * k && n.aro >= (50 - ((P[n.per].pace || 1) - 1) * 20) * k && n.att >= 35 * k && n.tr >= 20 * k && draw >= 35 * k;   // bold ones need less warming up
   if (what === 'kiss') return n.att >= 30 * k && n.tr >= 20 * k && draw >= 28 * k;
-  return n.att >= 45 * k && n.tr >= 35 * k && draw >= (48 - n.lib * 0.08) * k;
+  const him = partnerOf(S, n), smaller = him && him.g === 'm' && him.length && S.player.length >= him.length + 2.5;
+  return n.att >= 45 * k && n.tr >= 35 * k && draw >= (48 - n.lib * 0.08) * k - (smaller ? 8 : 0);
 }
 const up = (n, k, v) => { n[k] = clamp(n[k] + v, 0, 100); };
 const PACE = 0.48;   // overall speed of courtship; some personalities thaw faster or slower
@@ -118,7 +119,7 @@ function message(S, n, text, invite) { S.msgs.unshift({ t: tick(S), from: n.id, 
 
 function discover(S, p, n) {   // p finds out that n, their partner, has someone else
   const w = { row: 35, breakup: 30, forgive: 22, open: 8 };
-  if (p.per === 'jealous') Object.assign(w, { breakup: 55, open: 0 }); if (p.per === 'easygoing' || p.per === 'freespirit') Object.assign(w, { open: 80, breakup: 3 });
+  if (p.per === 'jealous') Object.assign(w, { breakup: 55, open: 0 }); if (p.per === 'easygoing' || p.per === 'minah' || p.per === 'abg') Object.assign(w, { open: 80, breakup: 3 });
   if (['romantic', 'goodnatured'].includes(p.per)) w.forgive = 60; if (p.per === 'cheat') w.row = 80;
   const end = weighted(Object.entries(w)), you = n.g === 'f' && n.times > 0; p.sus = 0;
   if (n.affair) { const o = S.npcs[n.affair]; o.affair = null; n.affair = null; if (o.role === 'lover') o.role = 'ex'; }
