@@ -10,7 +10,7 @@ const shiftPay = S => { const b = baseRent(S.setup), j = JOBS[S.setup.job]; retu
 const tell = (S, ...t) => { S.text = t.filter(Boolean); };
 const isPrivate = (S, n) => ['home', 'apt'].includes(S.convo && S.convo.where) && !withPartner(S, n) && !(S.convo.where === 'apt' && familyIn(S, n)) && !(S.convo.where === 'home' && livesHere(S, n).length);
 // Quiet corners where the two of you might not be seen, the hours they're quiet, and the odds of being walked in on.
-const NOOKS = { lift: [[0, 1, 2, 3, 4, 5], 0.12], laundry: [[0, 1, 2, 3, 4], 0.16], gym: [[0, 4], 0.14], garden: [[4], 0.12], rooftop: [[4, 5], 0.08], toilet: [[0, 1, 2, 3, 4, 5], 0.06] }, TOILETS = ['cafe', 'bar', 'gym'];
+const NOOKS = { lift: [[0, 1, 2, 3, 4, 5], 0.12], laundry: [[0, 1, 2, 3, 4], 0.16], gym: [[0, 4], 0.14], garden: [[4], 0.12], rooftop: [[4, 5], 0.08], toilet: [[0, 1, 2, 3, 4, 5], 0.06], bikes: [[0, 1, 2, 3, 4, 5], 0.1], parcels: [[0, 1, 2, 3, 4], 0.1] }, TOILETS = ['cafe', 'bar', 'gym'];
 const nook = (S, n) => { const c = S.convo, k = c && (c.where === 'lift' || c.where === 'toilet' ? c.where : c.where === 'place' ? S.loc : ''); return NOOKS[k] && NOOKS[k][0].includes(S.block) && (k === c.where || whoAt(S, k).every(x => x.id === n.id)) ? k : ''; };
 // She may offer to show herself. The player looks or doesn't; her private details are learned only by looking, or by intimacy.
 const mayShow = (S, n, odds) => { if (S.did['s' + n.id] || !wants(S, n, 'show') || !(isPrivate(S, n) || nook(S, n)) || Math.random() > odds) return; S.did['s' + n.id] = 1; S.show = { id: n.id, at: 0 }; };
@@ -40,7 +40,7 @@ function takeTo(S, n, k) {   // off somewhere together, and straight into it if 
 // Where you could take her, and whether she'd come. A public place takes a little trust, a quiet one more, and a front door more again, unless she's already in the mood.
 function invites(S, n) {
   const c = S.convo, out = c.where === 'place', l = []; if (c.where !== 'home') l.push('home'); if (n.apt && n.apt !== S.home && c.where !== 'apt') l.push('hers'); if (out && TOILETS.includes(S.loc)) l.push('toilet'); if (c.where !== 'lift') l.push('lift');
-  return [...l, ...Object.keys(PLACES).filter(k => TO[k] && !(out && k === S.loc) && PLACES[k].open.includes(S.block))].map(k => { const o = PLACES[k] ? whoAt(S, k).filter(x => x.id !== n.id).length : 0; return { k, label: cap(TO[k]), hint: PLACES[k] ? o ? `${o} ${o === 1 ? 'person' : 'people'} there` : 'Nobody there' : k === 'hers' && !herPlaceFree(S, n) ? 'Somebody’s in' : 'Just the two of you', lock: k === 'hers' && !herPlaceFree(S, n) }; });
+  return [...l, ...Object.keys(PLACES).filter(k => TO[k] && !(out && k === S.loc) && PLACES[k].open.includes(S.block))].map(k => { const o = PLACES[k] ? whoAt(S, k).filter(x => x.id !== n.id).length : 0, full = PLACES[k] && PLACES[k].cap && o >= PLACES[k].cap; return { k, label: cap(TO[k]), hint: full ? 'Only room for one' : PLACES[k] ? o ? `${o} ${o === 1 ? 'person' : 'people'} there` : 'Nobody there' : k === 'hers' && !herPlaceFree(S, n) ? 'Somebody’s in' : 'Just the two of you', lock: (k === 'hers' && !herPlaceFree(S, n)) || full }; });
 }
 function joins(S, n, k) {
   if (n.noDay >= S.day) return false; if (withPartner(S, n)) return !!himHere(S, n) && risksIt(S, n) && (['toilet', 'lift', 'home'].includes(k) || emptyNooks(S).includes(k)); if (anytime(n) || (pliable(S, n) && n.att >= 20)) return true; const keen = welcomes(S, n);
