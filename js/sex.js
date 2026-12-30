@@ -12,7 +12,7 @@ const ACTS = { lh: HAND, rh: HAND,
 const GAIN = { breasts: [2, 6, 'hands'], ass: [2, 4, 'hands'], light: [1, 3], spank: [3, 3, 'hands'], rub: [1, 9, 'hands'], finger: [2, 12, 'hands'], hair: [1, 2], hold: [1, 2], stroke: [9, 2], kiss: [4, 5, 'oral'], neck: [2, 5, 'oral'], tits: [3, 8, 'oral'], oral: [3, 15, 'oral'], grind: [5, 4], thighs: [9, 6], vaginal: [13, 12, 'vaginal'], anal: [13, 8, 'anal'], blow: [14, 3] };
 
 // ---------- places and positions ----------
-const SURFACES = { room: ['bed', 'sofa', 'wall', 'chair', 'counter', 'shower', 'floor'], lobby: ['sofa', 'wall', 'floor'], cafe: ['table', 'chair', 'wall'], bar: ['bartop', 'booth', 'wall'], toilet: ['toilet', 'wall', 'floor'], lift: ['wall', 'floor'], laundry: ['machine', 'wall', 'floor'], gym: ['bench', 'mirror', 'floor'], garden: ['bench', 'tree', 'grass'], rooftop: ['deckchair', 'wall', 'floor'], minimart: ['counter', 'wall', 'floor'], court: ['bench', 'wall', 'floor'], bikes: ['wall', 'floor'], parcels: ['wall', 'floor'], stairs: ['wall', 'floor'], corridor: ['wall', 'floor'], playground: ['bench', 'grass', 'floor'], supper: ['table', 'chair', 'wall'], clinic: ['chair', 'wall', 'floor'] };
+const SURFACES = { room: ['bed', 'sofa', 'wall', 'chair', 'counter', 'shower', 'floor'], lobby: ['sofa', 'wall', 'floor'], cafe: ['table', 'chair', 'wall'], bar: ['bartop', 'booth', 'wall'], toilet: ['toilet', 'wall', 'floor'], lift: ['wall', 'floor'], laundry: ['machine', 'wall', 'floor'], gym: ['bench', 'mirror', 'floor'], garden: ['bench', 'tree', 'grass'], rooftop: ['deckchair', 'wall', 'floor'], minimart: ['counter', 'wall', 'floor'], court: ['bench', 'wall', 'floor'], bikes: ['wall', 'floor'], parcels: ['wall', 'floor'], stairs: ['wall', 'floor'], corridor: ['wall', 'floor'], playground: ['bench', 'grass', 'wall', 'floor'], supper: ['table', 'chair', 'wall'], clinic: ['chair', 'wall', 'floor'] };
 const SURF = {
   bed: { kind: 'flat', name: 'Bed', at: 'on the bed' }, floor: { kind: 'flat', name: 'Floor', at: 'on the floor' }, grass: { kind: 'flat', name: 'Grass', at: 'on the grass' },
   wall: { kind: 'wall', name: 'Wall', at: 'against the wall' }, mirror: { kind: 'wall', name: 'Mirror', at: 'against the mirror' }, tree: { kind: 'wall', name: 'Tree', at: 'against the tree' },
@@ -132,7 +132,7 @@ function rollSexSkills(lib) {
   return { oral: r(base, 18, 10, 95), hands: r(base, 15, 10, 95), vaginal: r(base, 20, 15, 98), anal: r(base * 0.7, 22, 5, 90), control: r(40 + lib * 0.15, 25, 15, 95) };
 }
 // Where she'd do it. dare (exhibitionism, and how worked up she is) has to reach how exposed the place is: base, plus everyone who'd see.
-const EXPOSED = { toilet: 22, lift: 30, laundry: 32, rooftop: 32, bikes: 28, parcels: 28, gym: 36, garden: 38, court: 40, lobby: 46, bar: 46, cafe: 50, minimart: 52 };
+const EXPOSED = { toilet: 22, lift: 30, laundry: 32, rooftop: 32, bikes: 28, parcels: 28, stairs: 30, gym: 36, garden: 38, playground: 40, court: 40, corridor: 42, lobby: 46, bar: 46, clinic: 48, cafe: 50, supper: 50, minimart: 52 };
 const spotOf = S => { const c = S.convo; return !c ? '' : c.where === 'lift' || c.where === 'toilet' ? c.where : c.where === 'place' && SURFACES[S.loc] ? S.loc : ''; };
 const onlookers = (S, n) => S.convo && S.convo.where === 'place' ? whoAt(S, S.loc).filter(o => o.id !== n.id) : [];
 const dare = n => n.exhib * 0.6 + n.aro * 0.4 + (anytime(n) ? 20 : 0);
@@ -160,28 +160,42 @@ function leads(S, n) { const l = S.sex && S.sex.lead; if (l && !(l === 'her' && 
 
 // The struggle. x.fight is on until somebody has won two rounds; whoever wins leads for a while, and if it's you, x.claim lets you say what you want.
 const forceful = (n, heat) => n.dom >= 60 && heat >= 60;
-function startFight(S, n) { const x = S.sex, l = sexMoves(S).filter(m => m.kind === 'pos').map(m => m.arg.split('.')).filter(([k]) => POS[k].role === 'bottom' && !POS[k].up && !POS[k].down), near = l.filter(([, s]) => s === x.surf), to = pick(near.length ? near : l); x.plea = null; x.fights = (x.fights || 0) + 1; x.fight = { you: 0, her: 0, last: '', to }; }
+const STANCE = {   // what she is ready for this round, and what she has left open
+  brace: { counters: 'strength', open: 'tease', tell: 'She plants her feet and braces for a shove.' },
+  watch: { counters: 'tease', open: 'nerve', tell: 'She’s watching your hands.' },
+  stare: { counters: 'nerve', open: 'strength', tell: 'She holds your eye and doesn’t blink.' },
+};
+const nextStance = (n, last) => { const o = Object.keys(STANCE).filter(k => k !== last); return pick(n.dom >= 70 && Math.random() < 0.55 ? o.filter(k => STANCE[k].counters === sayAs(WEAKNESS, n)) .concat(o) : o); };
+function startFight(S, n) { const x = S.sex, l = sexMoves(S).filter(m => m.kind === 'pos').map(m => m.arg.split('.')).filter(([k]) => POS[k].role === 'bottom' && !POS[k].up && !POS[k].down), near = l.filter(([, s]) => s === x.surf), to = pick(near.length ? near : l && l.length ? l : [['mission', x.surf]]); x.plea = null; x.fights = (x.fights || 0) + 1; x.fight = { you: 0, her: 0, last: '', to, stance: nextStance(n), edge: 0 }; }
 function fightOdds(S, n, t) {
-  const p = S.player, x = S.sex, [me, her] = t === 'strength' ? [p.muscle * 0.7 + (p.dom ?? 50) * 0.3 + 8, n.muscle * 0.7 + n.dom * 0.3] : t === 'tease' ? [(p.sex ?? 20) * 0.6 + x.partnerAro * 0.5, n.dom * 0.75] : [p.dom ?? 50, n.dom];
-  return clamp(0.5 + (me - her) / 130 + (sayAs(WEAKNESS, n) === t ? 0.12 : 0) - (x.fight && x.fight.last === t ? 0.15 : 0), 0.1, 0.9);
+  const p = S.player, x = S.sex, f = x.fight, wall = SURF[x.surf] && SURF[x.surf].kind === 'wall';
+  const [me, her] = t === 'strength' ? [p.muscle * 0.7 + (p.dom ?? 50) * 0.3 + 8, n.muscle * 0.7 + n.dom * 0.3] : t === 'tease' ? [(p.sex ?? 20) * 0.6 + x.partnerAro * 0.5, n.dom * 0.75] : t === 'room' ? [p.muscle * 0.45 + (p.sex ?? 20) * 0.25 + (wall ? 14 : 4), n.muscle * 0.4 + n.dom * 0.35] : [p.dom ?? 50, n.dom];
+  const stance = f && STANCE[f.stance], read = !stance || t === 'room' ? 0 : stance.counters === t ? -0.06 : stance.open === t ? 0.05 : 0;
+  return clamp(0.5 + (me - her) / 130 + (sayAs(WEAKNESS, n) === t ? 0.12 : 0) - (f && f.last === t ? 0.15 : 0) + read + (f && f.edge || 0), 0.1, 0.9);
 }
 const CLAIMS = ['behind', 'bent', 'press', 'lifted', 'low', 'kneelup', 'mission', 'knees'];
 function fightMoves(S) {
   const x = S.sex, n = S.npcs[x.id]; if (x.fight) return [...Object.keys(TACTICS).map(t => { const o = fightOdds(S, n, t); return { tab: 'fight', kind: 'fight', arg: t, label: TACTICS[t][0], hint: `${TACTICS[t][1]}. ${o >= 0.6 ? 'Good odds' : o >= 0.42 ? 'About even' : 'Long odds'}`, lock: '' }; }), { tab: 'fight', kind: 'fight', arg: 'yield', label: 'Give in to her', hint: 'Let her have what she wants', lock: '' }];
   const o = []; for (const k of CLAIMS) { if (k === x.pos || (k === 'knees' && !cockOut(x))) continue; const s = [x.surf, ...SURFACES[x.place]].find(s => SURF[s].kind === POS[k].kind && !(SURF[s].no || []).includes(k)); if (s && o.length < 5) o.push({ tab: 'claim', kind: 'claim', arg: `${k}.${s}`, label: cap(posText(POS[k].go, s)), hint: '', lock: '' }); }
-  return [...o, { tab: 'claim', kind: 'claim', arg: 'beg', label: 'Make her ask for it', hint: 'She’ll tell you exactly what she wants', lock: '' }, { tab: 'claim', kind: 'claim', arg: 'stay', label: 'Keep her right here', hint: 'Carry on, with you in charge', lock: '' }];
+  return [...o, { tab: 'claim', kind: 'claim', arg: 'beg', label: 'Make her ask for it', hint: 'She’ll tell you exactly what she wants', lock: '' }, { tab: 'claim', kind: 'claim', arg: 'hold', label: 'Hold her and make her wait', hint: 'Keep her wrists. She gets wetter, and she knows it', lock: '' }, { tab: 'claim', kind: 'claim', arg: 'stay', label: 'Keep her right here', hint: 'Carry on, with you in charge', lock: '' }];
 }
 function fightTurn(S, n, x, t) {
   const f = x.fight, v = sayAs(FORCE, n), heatUp = (h, p) => { x.partnerAro = Math.min(100, x.partnerAro + h); x.playerAro = Math.min(99, x.playerAro + p); };
   const herWay = say => { const [k, s] = f.to; x.fight = null; x.lead = 'her'; x.leadFor = 6; setPos(S, k, s); if (!POS[k].hands && !POS[k].no.split(' ').includes('hold')) { x.held = 'rh'; x.holder = 'lh'; x.act.rh = 'hold'; if (x.act.lh === 'hold') x.act.lh = 'none'; } heatUp(8, 4); return [say, `${posNow(x)}${x.held ? ' She has your right hand pinned.' : ''}`, said(v.won)]; };
   if (t === 'yield') return herWay('You stop pushing, and let her take you where she wants you.');
-  const win = Math.random() < fightOdds(S, n, t); f.last = t; f[win ? 'you' : 'her']++; heatUp(win ? 7 : 5, 4); const line = pick(TACTICS[t][win ? 2 : 3]);
+  const win = Math.random() < fightOdds(S, n, t); f.last = t; f[win ? 'you' : 'her']++; f.edge = win ? 0.03 : -0.02; heatUp(win ? 7 : 5, 4); const line = t === 'room' ? roomLine(x, win) : pick(TACTICS[t][win ? 2 : 3]);
   if (f.her >= 2) return herWay(`${line} That settles it.`);
   if (f.you >= 2) { x.fight = null; x.claim = true; x.lead = 'you'; x.leadFor = 6; x.held = x.holder = ''; settle(S); if (!POS[x.pos].hands) for (const h of ['lh', 'rh']) if (x.act[h] === 'hold') x.act[h] = 'none'; S.player.dom = Math.min(100, (S.player.dom ?? 50) + 1.5); return [line, said(v.lost)]; }
-  return [line, win ? pick(['She’s breathing hard, and she’s not finished.', 'She grins, and comes at you again.']) : pick(['She has the better of you, for now.', 'She presses her advantage, and presses the rest of herself with it.'])];
+  f.stance = nextStance(n, f.stance); const score = f.you === f.her ? 'You’re level.' : f.you > f.her ? 'You’re ahead. One more and she’s yours.' : 'She’s ahead. She’s close to having you.';
+  return [line, score, STANCE[f.stance].tell, win ? pick(['She’s breathing hard, and she’s not finished.', 'She grins, and comes at you again.']) : pick(['She has the better of you, for now.', 'She presses her advantage, and presses the rest of herself with it.'])];
+}
+function roomLine(x, win) {
+  const at = SURF[x.surf] ? SURF[x.surf].at : 'where you are';
+  return win ? pick([`You turn her ${at} and keep her there until her grip slips.`, `You back her ${at}. The room does half the work, and she stops pushing.`]) : pick([`You try to pin her ${at}. She twists off it and laughs against your mouth.`, `The ${SURF[x.surf] ? SURF[x.surf].name.toLowerCase() : 'room'} is right there, and she still gets free of it.`]);
 }
 function claimTurn(S, n, x, arg) {
   x.claim = false; if (arg === 'stay') return ['You keep her exactly where she is, and she doesn’t argue.', posNow(x)];
+  if (arg === 'hold') { x.partnerAro = Math.min(100, x.partnerAro + 12); x.held = ''; return ['You catch her wrists and hold them. She could pull free. She doesn’t.', pick(['She squirms, flushed, and presses closer instead of getting away.', 'Her breath goes short. She waits, and the waiting is doing it to her.'])]; }
   if (arg === 'beg') { x.partnerAro = Math.min(100, x.partnerAro + 10); const q = [['cock', 'vaginal'], ['mouth', 'oral'], ['lh', 'finger'], ['lh', 'rub']].find(([p, a]) => actLock(S, p, a) === ''); if (q) x.plea = { kind: 'act', part: q[0], act: q[1], key: q[1], label: ACTS[q[0]][q[1]][0] }; return [pick(BEG)]; }
   const [k, s] = arg.split('.'); setPos(S, k, s); x.partnerAro = Math.min(100, x.partnerAro + 6); return ['You tell her what you want, and then you take her there.', posNow(x), pick(['She lets herself be moved, watching you with dark eyes.', 'She goes where you put her, and you can feel how much she likes it.'])];
 }
@@ -355,7 +369,7 @@ function herPlea(S, n, x) {
 const pleaOpen = S => { const x = S.sex, q = x && !x.done && !x.edge && !x.fight && !x.claim && !x.mount && x.plea; return !!q && (q.kind === 'act' ? actLock(S, q.part, q.act) === '' : sexMoves(S).some(m => m.kind === q.kind && m.arg === q.arg && !m.lock)); };   // you may have changed something since she asked
 const noticed = w => { const k = w.voy >= KINKY ? 'watch' : Math.random() < 0.45 ? 'leave' : 'stay'; if (k === 'watch') w.knowVoy = true; return k; };
 function crowdTurn(S, n, x) {   // people nearby notice, and it does something to her
-  if (Math.random() < 0.03 && ['cafe', 'bar', 'lobby'].includes(x.spot)) { x.done = x.caught = true; return 'A hand comes down on your shoulder. “Not in here,” says whoever’s in charge, looking hard at a spot above your heads. “Out. Both of you.”'; }
+  if (Math.random() < 0.03 && ['cafe', 'bar', 'lobby', 'supper', 'clinic', 'playground', 'corridor'].includes(x.spot)) { x.done = x.caught = true; return 'A hand comes down on your shoulder. “Not in here,” says whoever’s in charge, looking hard at a spot above your heads. “Out. Both of you.”'; }
   if (!x.crowd.length || Math.random() > 0.55) return ''; const w = S.npcs[pick(x.crowd)], k = noticed(w); if (k === 'leave') x.crowd = x.crowd.filter(i => i !== w.id);
   x.partnerAro = Math.min(100, x.partnerAro + n.exhib / 25); if (n.exhib >= KINKY) n.knowExhib = true; return pick(ONLOOKER[k])(w) + (k !== 'leave' && Math.random() < 0.6 ? ' ' + pick(sayAs(PLACE_TALK, n).seen) : '');
 }
