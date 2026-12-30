@@ -16,8 +16,26 @@ const nook = (S, n) => { const c = S.convo, k = c && (c.where === 'lift' || c.wh
 const mayShow = (S, n, odds) => { if (S.did['s' + n.id] || !wants(S, n, 'show') || !(isPrivate(S, n) || nook(S, n)) || Math.random() > odds) return; S.did['s' + n.id] = 1; S.show = { id: n.id, at: 0, line: said(SHOW[n.per][0]) }; };
 // She doesn't wait to be asked. How likely she is to make a move rises with arousal, and with how much she likes to lead.
 const forward = n => clamp((n.aro - 35) / 130 + (n.dom - 50) / 250 + ((P[n.per].pace || 1) - 1) / 3 + (n.lib - 55) / 300, 0, 0.7);
+const maxed = n => n.g === 'f' && n.att >= 100 && n.aro >= 100;
+function hersTo(S, n) {   // where she can have you: here if it suits her, otherwise somewhere that does
+  const c = S.convo, priv = isPrivate(S, n), shy = PRIM.includes(n.per);
+  if (priv && !(c.where === 'apt' && familyIn(S, n)) && wants(S, n, 'sex', true)) return 'sex';
+  if (!shy && !withPartner(S, n) && willing(S, n) && wants(S, n, 'sex', true)) return 'sex';
+  if (c.where === 'apt' && familyIn(S, n)) return 'home';
+  if (withPartner(S, n) && !risksIt(S, n)) return '';
+  const k = elsewhere(S, n); return k && joins(S, n, k) ? k : wants(S, n, 'sex', true) ? 'home' : '';
+}
+function takeHer(S, n, lead = []) {   // she takes the lead. The player can still stop her
+  const c = S.convo; if (!c || !maxed(n) || n.noDay >= S.day || S.did['t' + n.id] || !wants(S, n, 'sex', true)) return false;
+  const k = hersTo(S, n); if (!k) return false; S.did['t' + n.id] = 1; S.did['a' + n.id] = 1;
+  const line = said(TAKEN[n.per][k === 'sex' ? 'here' : 'take']);
+  Object.assign(c, { ask: k, force: true, hers: true, offer: false, more: false, adv: null });
+  c.lines = [...lead, ...(c.lines || []).filter(t => !(lead || []).includes(t)), line, k === 'sex' ? '' : `She’s taking you to ${TO[k]}.`].filter(Boolean);
+  return true;
+}
 function herAsk(S, n, boost = 0) {   // puts a question to the player: c.ask, answered with act 'asked'
-  const c = S.convo; if (!c || n.g !== 'f' || c.beats <= 0 || c.more || c.offer || c.ask || S.show || S.sex || S.scene || S.did['a' + n.id] || n.noDay >= S.day || withPartner(S, n) || (c.where === 'apt' && familyIn(S, n))) return;
+  const c = S.convo; if (!c || n.g !== 'f' || c.beats <= 0 || c.more || c.offer || c.ask || S.show || S.sex || S.scene || S.did['a' + n.id] || n.noDay >= S.day || (withPartner(S, n) && !(maxed(n) && risksIt(S, n))) || (c.where === 'apt' && familyIn(S, n) && !maxed(n))) return;
+  if (maxed(n) && Math.random() < 0.7 && takeHer(S, n)) return;
   const step = wouldAsk(S, n, 0.35); if (step) { c.ask = step; c.lines.push(proposes(S, n, step)); return; } if (Math.random() > forward(n) + boost) return;
   const priv = isPrivate(S, n), spot = spotOf(S), k = n.kissed && n.aro >= 45 && wants(S, n, 'sex', true) && (priv || spot) ? priv || willing(S, n) ? 'sex' : elsewhere(S, n) : !n.kissed && wants(S, n, 'kiss', true) ? 'kiss' : !c.near && (priv || nook(S, n)) && wants(S, n, 'touch', true) ? 'close' : ''; if (!k) return;
   c.ask = k; c.force = k !== 'close' && !pliable(S, n) && forceful(n, n.aro) && Math.random() < 0.75; const v = P[n.per].vibe; c.lines.push(!c.force ? askLine(n, k) : k === 'kiss' || k === 'sex' ? said(sayAs(FORCE, n)[k]) : `${said(sayAs(FORCE, n).go)} She’s heading for ${TO[k]}.`);
@@ -25,6 +43,7 @@ function herAsk(S, n, boost = 0) {   // puts a question to the player: c.ask, an
 function approach(S) {   // someone who's been thinking about you comes over
   if (PLACES[S.loc] && !S.convo && !S.show) { const hot = whoAt(S, S.loc).filter(n => n.g === 'f' && n.met && n.exhib >= KINKY && n.aro > 80 && n.noDay < S.day && !withPartner(S, n) && !S.did['x' + n.id]); if (hot.length && Math.random() < 0.45) { const n = pick(hot); S.did['x' + n.id] = 1; n.knowExhib = true; meet(S, n, 'place'); S.convo.lines.push(pick(FLASH[n.per])); heat(S, n, 4); if (n.exhib >= 75 && n.att >= 30) S.convo.more = true; return; } }
   if (!PLACES[S.loc] || S.convo || S.show) return; const l = whoAt(S, S.loc).filter(n => n.g === 'f' && n.met && S.talked[n.id] !== tick(S) && n.noDay < S.day && n.att >= 35 && n.aro >= 45 && !withPartner(S, n)); if (!l.length) return;
+  const hot = l.filter(maxed); if (hot.length && Math.random() < 0.75) { const n = pick(hot), before = S.text; meet(S, n, 'place'); if (takeHer(S, n, [...before, `${nm(n)} sees you, and comes straight over.`])) return; }
   const n = weighted(l.map(n => [n, 0.1 + forward(n)])); if (Math.random() > 0.12 + forward(n)) return; const before = S.text; meet(S, n, 'place'); S.convo.lines.unshift(...before, `${nm(n)} sees you, and comes straight over.`); herAsk(S, n, 0.25);
 }
 function arrive(S, loc) { go(S, loc); comesOn(S) || approach(S); }
@@ -440,14 +459,15 @@ function doAct(S, a, arg) {
   if (c.brink && a !== 'brink') return; c.mini = false; if (c.pinned && c.pinned === (a === 'grope' ? arg : a)) return;
   if (a === 'brink') { if (c.brink) c.lines = brink(S, n, arg !== 'let'); return; }
   if (a === 'yes' && c.offer) return together(S, n, 'hers');
-  const ask = c.ask, force = c.force; let turned = ''; c.ask = ''; c.force = false;
+  const ask = c.ask, force = c.force, taken = c.hers; let turned = ''; c.ask = ''; c.force = false; c.hers = false;
   if (a === 'asked') {
     if (!ask) return; S.did['a' + n.id] = 1; const { follow, hot } = c; c.follow = c.hot = false;
     if (KINDS[ask]) { c.lines = arg === 'yes' ? [SAID[ask], become(S, n, ask)] : ['You tell her you’d rather leave things as they are.', turnDown(S, n)]; return; }
     if (arg !== 'yes' && !(arg === 'push' && force)) { up(n, 'tr', 1); if (follow) { c.lines = ['You stay where you are. A minute later she comes back, still pink, laughs at herself, and picks up the conversation from a safe distance.']; return; } if (hot) { n.aro = Math.min(n.aro, 75); Object.assign(c, { near: false, play: 0 }); } if (force) { c.lines = [`“Stop,” you say, and she does, at once, both hands off you. ${speaks(n) ? '“Got it,” she says, a bit breathless. “Not now.”' : 'She steps back, nods, and gives you room.'}`]; return; } c.lines = [speaks(n) ? pick(['“Your loss,” she says, not offended at all.', '“Fair enough. I’ll ask again.”', '“Worth a try,” she says, and gives you a crooked smile.']) : 'She nods, lets out a breath, and goes back to being good.']; return; }
     if (ask === 'kiss') { a = 'kiss'; if (arg === 'push') { heat(S, n, 5); turned = leads(S, n) ? 'You turn the two of you round, so it’s her back against the wall, and you get there first.' : 'You try to turn her. She’s having none of it, and laughs into your mouth.'; } } else if (ask === 'close') { c.near = true; c.lines = ['You close the last of the distance.', react(n, 'yes', [], odd(S, n))]; return; }
     else { if (!(ask === 'sex' ? startSex(S, n, { fromKiss: true }) && (n.kissed = true) : takeTo(S, n, ask))) { c.lines = ['The moment passes, and neither of you chases it.']; return; }
-      if (force && S.sex) { startFight(S, n); if (arg === 'yes') sexTurn(S, 'fight', 'yield'); else S.sex.text.push('You push back. She likes that. For a second neither of you gives way.'); } return; }
+      if (force && S.sex) { startFight(S, n); if (arg === 'yes') sexTurn(S, 'fight', 'yield'); else S.sex.text.push('You push back. She likes that. For a second neither of you gives way.'); }
+      if (taken && S.sex) { S.sex.hers = true; if (arg === 'yes') { S.sex.lead = 'her'; S.sex.leadFor = 12; } S.sex.text.push(said(TAKEN[n.per].use)); } return; }
   }
   const spot = spotOf(S), quiet = nook(S, n) || (spot && willing(S, n) ? spot : ''), more = c.more || (c.near && n.kissed); c.more = false;   // open only straight after a kiss, or while she's close
   if (a === 'more' && more) {
