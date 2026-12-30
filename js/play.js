@@ -443,6 +443,7 @@ const turnedDown = (S, n) => { n.noDay = Math.max(n.noDay, S.day); };
 
 function act(S, a, arg) {   // the same, but with an eye on her partner if he's here
   const c = S.convo, n = S.npcs[c.id], q = himHere(S, n), was = n.noDay, lines = c.lines;
+  if (c.tale && a !== 'bye') { if (a === 'tale') doAct(S, a, arg); return; }
   if (c.quiz && !c.brink && a !== 'bye') { if (a === 'quiz') c.lines = answerHim(S, n, arg); return; }
   if (q && !c.adv && NEAR_HIM.includes(a) && !(c.brink && a !== 'brink') && (c.beats > 0 || c.near || c.brink)) {
     c.ask = ''; c.force = c.slip = c.more = false; const t = underHisNose(S, n, a, arg); if (t) { c.lines = t.filter(Boolean); if (c.beats <= 0 && !c.near && !c.caught && !c.ask && !c.quiz) c.lines.push(`${nm(n)} looks at the time. “I should get on.”`); return; }
