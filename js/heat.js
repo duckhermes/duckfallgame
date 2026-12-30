@@ -137,7 +137,7 @@ const FOLLOW = {
   gentle: 'She can’t look at you, but she hooks one finger through yours. “{To}?” she asks the floor.', confident: '“This isn’t finished,” she says. “{To}.” She goes ahead, and doesn’t check that you’re behind her.', mysterious: 'She goes, without another word. At the corner she looks back at you, once. She’s heading for {to}.',
 };
 const GOING = {   // arriving somewhere together
-  home: '“Show me how you live, then,” she says. She walks round your apartment, reading the spines of your books.', hers: 'She lets you in and kicks a pair of shoes out of the way. It smells of her. The door clicks shut, and there’s nobody else in.', lift: 'You hold the lift for her. The doors close, and there’s only the two of you and the hum of it.', toilet: 'You go first. A minute later she slips in after you and slides the bolt across.',
+  home: 'She walks round your apartment, reading the spines of your books.', hers: 'She lets you in and kicks a pair of shoes out of the way. It smells of her. The door clicks shut, and there’s nobody else in.', lift: 'You hold the lift for her. The doors close, and there’s only the two of you and the hum of it.', toilet: 'You go first. A minute later she slips in after you and slides the bolt across.',
   laundry: 'The laundry room is warm and smells of soap.', gym: 'The gym smells of rubber mats, and the mirror doubles the pair of you.', garden: 'You walk her out to the garden, and find a bench by the hedge.', rooftop: 'You climb the last of the stairs to the rooftop, and the city opens out in front of you.', cafe: 'You get a table by the window in the café.', bar: 'You find two stools at the end of the bar.',
   minimart: 'The minimart is bright and cold, and the drinks fridge hums.', court: 'You walk her out to the hard court, and the floodlights click on.', bikes: 'The bicycle bay is narrow. The racks leave room for the two of you and nobody else.', parcels: 'The parcel room is tight with lockers. The door swings shut behind you.',
 };
@@ -191,7 +191,7 @@ const ARRIVE = {   // what she does when you get somewhere together. The room it
     parcels: ['The door shuts. She checks the lockers once. “Private.”', 'She stands among the parcels, composed.', '“Quickly,” she says. “Before someone collects a box.”'],
   },
   church: {
-    home: ['She steps inside and folds her hands. “So this is where you live,” she says softly. “It’s… you.”', 'She looks round your apartment, shy. “Thank you for letting me see it.”', '“Your place,” she whispers. “I shouldn’t be this glad.”'],
+    home: ['She steps inside and folds her hands. “Your apartment,” she says softly. “It’s… you.”', 'She looks round your apartment, shy. “Thank you for letting me see it.”', '“Your place,” she whispers. “I shouldn’t be this glad.”'],
     hers: ['She lets you in and smooths her skirt. “It’s small. I’m sorry.”', 'She closes the door and stands there, pink. “Come in.”', 'Her room is neat. She moves a book so you can sit.'],
     lift: ['The doors close. She stands close and looks at the floor. “Just us.”', 'She holds your sleeve as the lift moves.', '“Would you stay close?” she asks, very quietly.'],
     toilet: ['She slips in after you and bolts the door, scarlet. “I can’t believe I’m doing this.”', 'She locks it and whispers, “Please be gentle with the noise.”', 'The bolt slides. She hides her face in your shoulder.'],
@@ -223,7 +223,7 @@ const ARRIVE = {   // what she does when you get somewhere together. The room it
     parcels: ['The door shuts. She jumps, then laughs.', 'She stands by the lockers, pink.', '“Nanti ada yang ambil paket,” she whispers.'],
   },
   polite: {
-    home: ['She steps in and smiles at the room. “So this is how you live,” she says. “I like seeing the unguarded version.”', 'She hangs her bag neatly and looks round. “Thank you for having me.”', '“Your place,” she says. “I was hoping you’d ask.”'],
+    home: ['She steps in and smiles at the room. “So this is your place,” she says. “I like seeing the unguarded version.”', 'She hangs her bag neatly and looks round. “Thank you for having me.”', '“Your place,” she says. “I was hoping you’d ask.”'],
     hers: ['She lets you in and smiles. “Ignore the shoes. Or don’t. I’m past caring.”', 'She closes the door and leans on it. “There.”', '“Come in,” she says. “I’ll find us something to drink. Later.”'],
     lift: ['The doors close. She smiles. “A few floors. Use them.”', 'She stands close enough that her sleeve brushes yours.', '“Lift,” she says. “How convenient.”'],
     toilet: ['She locks the door and smiles, flushed. “Well. Here we are.”', 'She bolts it and lowers her voice. “Quietly, please.”', 'The lock clicks. She draws you in.'],
