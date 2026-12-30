@@ -84,13 +84,13 @@ const RX = {
   blow: [['and she takes it slowly, looking up at you'], ['and she finds a rhythm, cheeks hollow'], ['and she moans around you, taking you deeper']],
 };
 const FEEL = {
-  minah: [['and she giggles, then stops giggling She laughs, loud'], ['and whatever she was about to joke about is gone She laughs, loud'], ['and she laughs and moans in the same breath She laughs, loud']],
-  abg: [['and she giggles, then stops giggling She giggles'], ['and whatever she was about to joke about is gone She giggles'], ['and she laughs and moans in the same breath She giggles']],
+  minah: [['and the laugh breaks, then comes back louder'], ['and whatever joke she had is gone'], ['and the laugh and the moan come out together']],
+  abg: [['and the giggle breaks off into a breath'], ['and the joke she was about to make is gone'], ['and she laughs and moans in the same breath']],
   tai: [['and she nods, lips parting She doesn’t look away'], ['and she moves you half an inch, to where it’s better She doesn’t look away'], ['and her composure goes, all at once She doesn’t look away']],
   church: [['and she blushes to her ears Her fingers find the cross at her throat'], ['and she makes a small sound and hides it Her fingers find the cross at her throat'], ['and she trembles all over, not hiding any of it Her fingers find the cross at her throat']],
-  indo: [['and she blushes to her ears She looks down, then up'], ['and she makes a small sound and hides it She looks down, then up'], ['and she trembles all over, not hiding any of it She looks down, then up']],
+  indo: [['and her ears go red'], ['and a small sound slips out, and she bites it back'], ['and she shakes, and stops trying to hide it']],
   polite: [['and she gives you a slow smile She smiles, a little flushed'], ['and the smile goes, and something hungrier replaces it She smiles, a little flushed'], ['and she’s forgotten to be charming altogether She smiles, a little flushed']],
-  homely: [['and she blushes to her ears She laughs, warm and a bit shy'], ['and she makes a small sound and hides it She laughs, warm and a bit shy'], ['and she trembles all over, not hiding any of it She laughs, warm and a bit shy']],
+  homely: [['and she blushes, laughing under her breath'], ['and a small sound escapes her, and she smiles'], ['and she trembles all over, laughing because she can’t help it']],
   cool: [['and she says nothing, but her breathing changes She waits'], ['and her eyes close, slowly She waits'], ['and she lets one low sound escape, and then another She waits']],   // the same, by manner
   charming: [['and she gives you a slow smile'], ['and the smile goes, and something hungrier replaces it'], ['and she’s forgotten to be charming altogether']],
   funny: [['and she giggles, then stops giggling'], ['and whatever she was about to joke about is gone'], ['and she laughs and moans in the same breath']],
@@ -435,6 +435,6 @@ function endSex(S) {
   if (x.cross) { up(n, 'tr', x.betrayed ? -40 : -14); up(n, 'att', x.betrayed ? -25 : -6); turnedDown(S, n); if (x.betrayed) n.noDay = S.day + 3; }
   if (x.orgasms.partner && !x.cross) charm(S, n, 3); const was = S.player.sex ?? 20, now = Math.min(100, was + Math.max(1, Math.round((3 + x.orgasms.partner * 2) * (1 - was / 130)))); S.player.sex = now;
   S.scene = { id: n.id, pages: x.betrayed ? [`${n.first} gets dressed with her back to you, and she doesn’t hurry, and she doesn’t speak. She won’t want to see you for some days. She’ll remember it for longer than that.`] : x.cross ? [`She’s dressed before you are. ${speaks(n) ? `“I’m not talking about it today,” says ${n.first}. “Ask me how I am tomorrow. Mean it.”` : `${n.first} stops on her way past, looks at you, and thinks better of whatever it was.`} Then she’s gone.`] : x.cuddled ? [x.cuddleText || `You stay like that for a long time, with ${n.first} asleep against you, and don’t think about anything at all.`] : x.spot ? [`${n.first} puts her clothes straight, checks yours, and does up your top button. Then she kisses you once more and slips out first, so nobody sees you leave together.`] : fillScene(chooseScene(LIB, S, n, 'after'), S, n), i: 0, then: 'sex', wet: !x.cross && !x.spot && x.squirts && x.surf === 'bed', note: now > was ? `Your sex skill is now ${now}.` : '' };
-  if (x.awol && p && p.id === x.awol && secretly(n) && !x.betrayed) { S.scene.pages.push(`${x.cream ? 'She goes back with your come still inside her. ' : ''}${BACK_TO_HIM[P[n.per].vibe].replace(/\{he\}/g, p.first)}`); up(p, 'sus', 8 * P[p.per].sus); } S.convo.awol = '';
+  if (x.awol && p && p.id === x.awol && secretly(n) && !x.betrayed) { S.scene.pages.push(`${x.cream ? 'She goes back with your come still inside her. ' : ''}${sayAs(BACK_TO_HIM, n).replace(/\{he\}/g, p.first)}`); up(p, 'sus', 8 * P[p.per].sus); } S.convo.awol = '';
   if (S.scene.wet) S.scene.pages.unshift(pick([`The sheets are a lost cause. You and ${n.first} pull them off together, laughing, and lie down on the bare mattress.`, `${n.first} finds the one dry corner of the bed and makes room in it for two.`]));
 }

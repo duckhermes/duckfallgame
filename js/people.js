@@ -98,12 +98,12 @@ const DOM = { minah: 60, abg: 50, tai: 75, church: 30, indo: 40, polite: 45, hom
 const SHOW = {
   minah: ['She catches you looking and lifts her hem, grinning. “You want see ah?”', 'She sees you at the window and pulls the curtain open instead of shut.', 'She turns once, slow, and laughs.'],
   abg: ['She sees you and lifts her top an inch. “You looking ah?”', 'She opens the curtain instead of closing it.', 'She turns, slow, and giggles.'],
-  tai: ['She holds your eye and undoes a button.', 'She leaves the curtain open.', 'She lets you look.'],
+  tai: ['She holds your eye and undoes a button.', 'She leaves the curtain open, and doesn’t pretend she didn’t see you.', 'She lets you look, unhurried.'],
   church: ['She lets one strap slip, and looks up to see if you’re watching.', 'She leaves the curtain open, cheeks burning.', 'She stands still under your eyes.'],
   indo: ['Dia melihatmu, dan membuka satu kancing.', 'Dia membiarkan tirai terbuka.', 'Dia berdiri diam di bawah pandanganmu.'],
-  polite: ['She smiles and undoes a button.', 'She leaves the curtain open.', 'She lets you look, and smiles.'],
-  homely: ['She sees you and lifts her blouse, laughing. “Aiyah, you looking.”', 'She leaves the curtain open.', 'She turns, and laughs.'],
-  cool: ['She undoes a button, watching you.', 'She leaves the curtain open.', 'She lets you look.'],
+  polite: ['She smiles and undoes a button.', 'She notices you and leaves the curtain as it is.', 'She lets you look, and smiles.'],
+  homely: ['She sees you and lifts her blouse, laughing. “Aiyah, you looking.”', 'She leaves the curtain open and waves you closer.', 'She turns, and laughs.'],
+  cool: ['She undoes a button, watching you.', 'She leaves the curtain open and goes on as if you weren’t there.', 'She meets your eyes and doesn’t cover up.'],
 };
 
 // How she takes being walked in on, by manner.

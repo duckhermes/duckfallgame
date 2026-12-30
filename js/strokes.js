@@ -14,22 +14,22 @@ const NOISE = { bed: 'The headboard knocks against the wall.', sofa: 'The sofa c
 // Each woman's own reaction, in the order deep, quick, slow rough, quick rough.
 const THRUST = {
   minah: ['“Deep, wei. All the way.”', '“Fast, fast, like that.”', '“Slow but hard. Aduh.”', '“Hard and fast, don’t stop.”'],
-  abg: ['“So deep, oh my god.”', '“Faster, faster lah.”', '“Slow but hard, yes.”', '“Hard and fast lah, don’t stop.”'],
+  abg: ['“All the way in. Oh my god.”', '“Quicker. Quicker. Don’t tease.”', '“Slow, but put your weight in.”', '“Don’t go easy. Faster, harder.”'],
   tai: ['“All the way. Yes.”', '“Faster. Don’t ease off.”', '“Slow, and hard.”', '“Harder. Faster.”'],
   church: ['“Deep. Oh, deep.”', '“Faster. Please.”', '“Slow, but don’t hold back.”', '“Harder. I can take it.”'],
   indo: ['“Dalam. Ya, dalam.”', '“Cepat, cepat.”', '“Pelan, tapi keras.”', '“Keras dan cepat.”'],
-  polite: ['“Deep. That’s deep.”', '“Faster, please.”', '“Slow, and firm.”', '“Harder. Don’t stop.”'],
-  homely: ['“Deep, dear. All the way.”', '“Faster, faster, dear.”', '“Slow but hard.”', '“Hard and fast.”'],
+  polite: ['“That’s deep. Keep it there.”', '“Quicker, if you would.”', '“Slow, and firm.”', '“Harder. Don’t stop.”'],
+  homely: ['“All the way. I can take it.”', '“Quicker now. I’m ready.”', '“Slow, and don’t spare me.”', '“Hard and quick. Both.”'],
   cool: ['“Deep.”', '“Faster.”', '“Slow. Hard.”', '“Harder.”'],
 };
 const MANNER_THRUST = {
-  minah: { deep: ['Her grin slips, and what’s under it is pure want. She laughs, loud', 'A long, low moan slides out of her, and she bites her lip and rocks down for more. She laughs, loud'], quick: ['She’s laughing, and the laugh keeps turning into a moan. She laughs, loud', 'She bounces with every thrust and loves it, her hands on her own breasts. She laughs, loud'], slowrough: ['She yelps, grins, and braces for another. She laughs, loud', 'Her mouth falls open every single time. She laughs, loud'], quickrough: ['She’s swearing and moaning in one long breath. She laughs, loud', 'She wraps her legs tight round you and hangs on for more. She laughs, loud'] },
-  abg: { deep: ['Her grin slips, and what’s under it is pure want. She giggles', 'A long, low moan slides out of her, and she bites her lip and rocks down for more. She giggles'], quick: ['She’s laughing, and the laugh keeps turning into a moan. She giggles', 'She bounces with every thrust and loves it, her hands on her own breasts. She giggles'], slowrough: ['She yelps, grins, and braces for another. She giggles', 'Her mouth falls open every single time. She giggles'], quickrough: ['She’s swearing and moaning in one long breath. She giggles', 'She wraps her legs tight round you and hangs on for more. She giggles'] },
+  minah: { deep: ['Her grin slips. What’s under it is want, and she laughs anyway.', 'A long moan slides out. She bites her lip and rocks down for more.'], quick: ['She laughs, and it keeps turning into a moan.', 'She bounces with every thrust, hands on her breasts, laughing.'], slowrough: ['She yelps, grins, and braces for another, laughing.', 'Her mouth falls open every time, and she laughs.'], quickrough: ['She’s swearing and moaning in one breath, then laughing.', 'She wraps her legs round you and hangs on, laughing.'] },
+  abg: { deep: ['Her giggle dies. She stares at you, mouth open, and pulls you in.', 'A low sound slips out. She covers it with a grin and rocks down again.'], quick: ['She tries to laugh and it comes out shaky.', 'She bounces to meet you, one hand over her mouth.'], slowrough: ['She hisses, then grins, and lifts her hips for the next one.', 'Each slow push knocks a breath out of her.'], quickrough: ['She’s swearing in two languages and not slowing down.', 'She locks her ankles behind you and takes it.'] },
   tai: { deep: ['She squeezes down on purpose, to see what your face does. She doesn’t look away', 'She arches to take the last inch. She doesn’t look away'], quick: ['She sets her heels and keeps pace. She doesn’t look away', 'She’s breathing through her teeth. She doesn’t look away'], slowrough: ['She shoves back just as hard. She doesn’t look away', 'Each one drags a groan out of her that she tried to keep to herself. She doesn’t look away'], quickrough: ['She’s snarling, sweat running down her back, taking every inch you give her. She doesn’t look away', 'Her legs give, and she locks them, and they give again. She doesn’t look away'] },
   church: { deep: ['She melts round you, sighing, warm and wet and soft. Her fingers find the cross at her throat', 'Her eyelids flutter each time you sink in. Her fingers find the cross at her throat'], quick: ['Small, helpless moans tumble out of her. Her fingers find the cross at her throat', 'Her cheeks are burning, and she’s stopped hiding them. Her fingers find the cross at her throat'], slowrough: ['She flinches with pleasure, and opens wider. Her fingers find the cross at her throat', 'She gasps, holds the gasp, and lets it go as a moan. Her fingers find the cross at her throat'], quickrough: ['She’s sobbing with pleasure, nodding, nodding, nodding. Her fingers find the cross at her throat', 'She can’t hold herself up any more. She doesn’t need to. Her fingers find the cross at her throat'] },
-  indo: { deep: ['She melts round you, sighing, warm and wet and soft. She looks down, then up', 'Her eyelids flutter each time you sink in. She looks down, then up'], quick: ['Small, helpless moans tumble out of her. She looks down, then up', 'Her cheeks are burning, and she’s stopped hiding them. She looks down, then up'], slowrough: ['She flinches with pleasure, and opens wider. She looks down, then up', 'She gasps, holds the gasp, and lets it go as a moan. She looks down, then up'], quickrough: ['She’s sobbing with pleasure, nodding, nodding, nodding. She looks down, then up', 'She can’t hold herself up any more. She doesn’t need to. She looks down, then up'] },
+  indo: { deep: ['She breathes out slowly and opens for the last inch.', 'Her lashes flutter, and she says your name under her breath.'], quick: ['Short moans slip out between her teeth.', 'Her face is hot. She stops turning it away.'], slowrough: ['She tenses, then opens her knees wider for you.', 'She holds a gasp, then lets it out as a low moan.'], quickrough: ['She nods hard, eyes wet, asking without words.', 'Her arms give. She lets you hold her up.'] },
   polite: { deep: ['She lets out a slow breath and rolls her hips to take every inch of it. She smiles, a little flushed', 'Her toes curl each time you reach the end of her. She smiles, a little flushed'], quick: ['Her breath comes hot and short against your ear, in time with you. She smiles, a little flushed', 'Her lips are parted and wet, and she’s stopped pretending to smile. She smiles, a little flushed'], slowrough: ['Her breasts bounce with it, and she arches, ready for the next. She smiles, a little flushed', 'She grips the nearest thing and pushes back. She smiles, a little flushed'], quickrough: ['She’s stopped trying to be anything but loud. She smiles, a little flushed', 'Her head rolls, her hair flies, and she’s asking for it harder with her hips. She smiles, a little flushed'] },
-  homely: { deep: ['She melts round you, sighing, warm and wet and soft. She laughs, warm and a bit shy', 'Her eyelids flutter each time you sink in. She laughs, warm and a bit shy'], quick: ['Small, helpless moans tumble out of her. She laughs, warm and a bit shy', 'Her cheeks are burning, and she’s stopped hiding them. She laughs, warm and a bit shy'], slowrough: ['She flinches with pleasure, and opens wider. She laughs, warm and a bit shy', 'She gasps, holds the gasp, and lets it go as a moan. She laughs, warm and a bit shy'], quickrough: ['She’s sobbing with pleasure, nodding, nodding, nodding. She laughs, warm and a bit shy', 'She can’t hold herself up any more. She doesn’t need to. She laughs, warm and a bit shy'] },
+  homely: { deep: ['She sighs, warm and open, and pulls your hips in with both hands.', 'Her eyes flutter shut. She laughs once, low, and takes the rest.'], quick: ['She moans, then laughs at herself, and the laugh breaks.', 'Her cheeks are red. She stops hiding her face.'], slowrough: ['She jolts, then spreads her knees and waits for the next.', 'A gasp turns into a moan she doesn’t bother to swallow.'], quickrough: ['She’s loud now, nodding, one hand fisted in the sheet.', 'Her arms give out. She laughs and lets you hold her up.'] },
   cool: { deep: ['A shudder travels slowly up her spine. She waits', 'She tightens round you and won’t let you leave. She waits'], quick: ['Her silence has turned into panting. She waits', 'Her fingers dig in, let go, and dig in again. She waits'], slowrough: ['Her eyes roll shut. She waits for the next one with her lips parted. She waits', 'A low sound escapes her, dark and pleased. She waits'], quickrough: ['She’s come apart entirely, and she’s pulling you deeper by the hips. She waits', 'She’s wordless and wild and wet down to her knees. She waits'] },   // wordless, by manner, so nobody repeats herself too soon
   charming: { deep: ['She lets out a slow breath and rolls her hips to take every inch of it.', 'Her toes curl each time you reach the end of her.'], quick: ['Her breath comes hot and short against your ear, in time with you.', 'Her lips are parted and wet, and she’s stopped pretending to smile.'], slowrough: ['Her breasts bounce with it, and she arches, ready for the next.', 'She grips the nearest thing and pushes back.'], quickrough: ['She’s stopped trying to be anything but loud.', 'Her head rolls, her hair flies, and she’s asking for it harder with her hips.'] },
   funny: { deep: ['Her grin slips, and what’s under it is pure want.', 'A long, low moan slides out of her, and she bites her lip and rocks down for more.'], quick: ['She’s laughing, and the laugh keeps turning into a moan.', 'She bounces with every thrust and loves it, her hands on her own breasts.'], slowrough: ['She yelps, grins, and braces for another.', 'Her mouth falls open every single time.'], quickrough: ['She’s swearing and moaning in one long breath.', 'She wraps her legs tight round you and hangs on for more.'] },
@@ -44,8 +44,8 @@ const SIZED = {
   tai: ['“That’s a great deal of you. Slowly.”', '“Mm. That fits.”', '“Modest. You’ll have to make up for it.”'],
   church: ['“Oh. It’s… a lot. Slowly, please.”', '“That feels right.”', '“It’s all right. Go gently.”'],
   indo: ['“Aduh, besar sekali. Pelan-pelan.”', '“Pas. Enak.”', '“Kecil, ya? Tidak apa. Coba lebih keras.”'],
-  polite: ['“Oh. That’s… quite a lot. Slowly, please.”', '“That feels good.”', '“It’s fine. Just go carefully.”'],
-  homely: ['“Aiyah, so big. Slow, slow.”', '“Mm. Just right.”', '“Small one ah? Never mind, you make up for it.”'],
+  polite: ['“Goodness. Give me a moment to take that.”', '“That sits well.”', '“Modest is fine. Be thorough.”'],
+  homely: ['“Aiyah, that’s a lot of you. Ease in.”', '“Mm. Comfortable. Stay there.”', '“Not much of you. Then use what you’ve got.”'],
   cool: ['“Big. Slow.”', '“Good.”', '“Small. Make it count.”'],
 };
 const SHAPE = {   // now and then, about the length or the thickness in particular
@@ -61,8 +61,8 @@ const SEEN = {
   church: { long: ['“Oh,” she whispers, and looks away, then back.', 'She flushes. “I didn’t expect…”', 'Her breath catches.'], thick: ['“It’s so…” She doesn’t finish.', 'She covers her mouth.', '“Oh. Oh my.”'], both: ['“Lord,” she whispers.', 'She stares, and forgets to look away.', '“I shouldn’t look.” She looks.'] },
   indo: { long: ['“Panjang sekali,” she whispers.', 'Dia melihat, lalu tertawa kecil. “Aduh.”', '“Kamu sembunyikan ini?”'], thick: ['“Besar,” katanya. “Tebal.”', 'Tangannya tidak bisa melingkar.', '“Aduh.”'], both: ['“Panjang dan tebal?”', 'Dia menatap. “Ya ampun.”', '“Bagaimana ini muat?”'] },
   polite: { long: ['“Oh,” she says. “That’s rather long.”', 'She looks, and colours.', '“I see. Goodness.”'], thick: ['“And thick,” she says quietly.', 'Her hand doesn’t close around you.', '“Goodness.”'], both: ['“Both,” she says. “Well.”', 'She looks for a moment longer than she means to.', '“That’s quite something.”'] },
-  homely: { long: ['“Aiyah, so long,” she says.', 'She looks and laughs, flustered.', '“You hide this ah?”'], thick: ['“Thick one,” she says.', 'Her hand doesn’t close. “Aiyah.”', '“Wah.”'], both: ['“Long and thick? Aiyah.”', 'She stares. “How to fit, dear?”', '“Okay. I see already.”'] },
-  cool: { long: ['She looks. “Long.”', 'Her eyes stay on you a moment.', '“Hm.”'], thick: ['“Thick,” she says.', 'Her hand doesn’t close.', 'She looks again.'], both: ['“Both.”', 'She looks, and says nothing.', '“All right.”'] },
+  homely: { long: ['“Aiyah, so long,” she says.', 'She looks and laughs, flustered.', '“You hide this ah?”'], thick: ['“Thick one,” she says.', 'She tries to close her hand and laughs. “Aiyah.”', '“Wah.”'], both: ['“Long and thick? Aiyah.”', 'She stares. “How to fit, dear?”', '“Okay. I see already.”'] },
+  cool: { long: ['She looks. “Long.”', 'Her eyes stay on you a moment.', '“Hm.”'], thick: ['“Thick,” she says.', 'Her fingers don’t meet around you.', 'She looks again.'], both: ['“Both.”', 'She looks, and says nothing.', '“All right.”'] },
 };
 const sizeKind = S => { const p = S.player, L = p.length >= 17, T = p.girth >= 13.5; return L && T ? 'both' : L ? 'long' : T ? 'thick' : ''; };
 const sizeNote = (S, n) => { const k = sizeKind(S); return k && n.g === 'f' && SEEN[n.per] ? pick(SEEN[n.per][k]) : ''; };
@@ -88,13 +88,13 @@ function strokeReact(S, n, x) {
 const EDGE = ['You’re right on the edge. One more thrust, one more touch, and that’s it.', 'It’s coming up from the base of your spine, and you’ve got about a second to decide.', 'Everything tightens. You’re about to come.'];
 const RESIST = ['You bite the inside of your cheek, stop dead, and think about the rent. It passes, barely.', 'You squeeze your eyes shut and hold still until your pulse comes down.', 'You breathe out, long and slow, and drag yourself back from it.'], RESPITE = 5;   // resisting always works, and buys this many actions
 const RESISTED = {
-  minah: '“Hold it, hold it,” she whispers, grinning, and squeezes round you on purpose. “Hold it for me.” She laughs, loud',
-  abg: '“Hold it, hold it,” she whispers, grinning, and squeezes round you on purpose. “Hold it for me.” She giggles',
+  minah: '“Hold it,” she whispers, squeezing on purpose. “Hold it for me.”',
+  abg: '“Tahan,” she whispers, squeezing. “Hold. Hold.”',
   tai: '“Good. I’m not finished with you.” She doesn’t look away',
   church: 'She keeps very still for you, stroking your arm, until you nod. Her fingers find the cross at her throat',
-  indo: 'She keeps very still for you, stroking your arm, until you nod. She looks down, then up',
+  indo: 'Dia diam, mengelus lenganmu, menunggu kamu mengangguk.',
   polite: '“Such restraint,” she says, and does her best to ruin it. She smiles, a little flushed',
-  homely: 'She keeps very still for you, stroking your arm, until you nod. She laughs, warm and a bit shy',
+  homely: 'She goes still under you, patting your back, and waits.',
   cool: 'She watches you fight it, and smiles, and waits. She waits', charming: '“Such restraint,” she says, and does her best to ruin it.', funny: '“Hold it, hold it,” she whispers, grinning, and squeezes round you on purpose. “Hold it for me.”', gentle: 'She keeps very still for you, stroking your arm, until you nod.', confident: '“Good. I’m not finished with you.”', mysterious: 'She watches you fight it, and smiles, and waits.' };
 
 // ---------- when she's come more than once ----------
@@ -106,19 +106,19 @@ const AGAIN = {
   tai: ['“Once more.”', 'She draws you back.'],
   church: ['“Again. Please.”', 'She holds on to you.'],
   indo: ['“Lagi, ya.”', 'Dia menarikmu kembali.'],
-  polite: ['“Again, please.”', 'She pulls you closer.'],
+  polite: ['“May I have another?”', 'She pulls you closer.'],
   homely: ['“Again, dear.”', 'She pulls you back, smiling.'],
   cool: ['“Again. Now.”', 'She pulls you back without a word.'],
 };
 const RAPTURE = {
   minah: ['She’s laughing and shaking, and she doesn’t let go.', 'She’s shaking and laughing and holding on.', '“More. More.”'],
-  abg: ['She’s shaking, and she pulls you closer.', 'She’s shaking and holding on.', '“More, more.”'],
+  abg: ['She’s shaking, and she pulls you closer.', 'She clings, still trembling, and won’t let you slip out.', '“Lagi. Lagi.”'],
   tai: ['She’s past words, and she keeps you there.', 'She’s past words, and still reaching for you.', '“More. Don’t stop.”'],
   church: ['She’s trembling, and her arms stay round you.', 'She’s trembling, and holding on.', '“More. Please.”'],
   indo: ['Dia gemetar, dan tidak melepaskanmu.', 'Dia gemetar, dan tetap memegangmu.', '“Lagi.”'],
-  polite: ['She’s trembling, and she holds on.', 'She’s trembling, and still holding on.', '“More, still.”'],
-  homely: ['She’s shaking, and she keeps hold of you.', 'She’s shaking, and holding on.', '“More, dear.”'],
-  cool: ['She’s shaking, and she doesn’t let go.', 'She’s shaking, and still holding on.', '“More. Keep going.”'],
+  polite: ['She’s trembling, and she holds on.', 'Her breath shakes, and she keeps you close.', '“More, still.”'],
+  homely: ['She’s shaking, and she keeps hold of you.', 'She holds your wrist against her and trembles through it.', '“Again. I’m not finished.”'],
+  cool: ['She shakes once, hard, and keeps you inside her.', 'Her arms stay locked. She isn’t done trembling.', '“More. Keep going.”'],
 };
 function spent(S, n, x, hush, reuse) {   // a line for how she is after several: one she hasn't used, or (reuse) any but the last
   const l = (x.orgasms.partner > EUPHORIC ? RAPTURE : AGAIN)[n.per], can = l.filter(t => !(hush && t.includes('“'))), fresh = can.filter(t => !(x.en || []).includes(t)), ok = fresh.length || !reuse ? fresh : can.filter(t => t !== x.lastSpent); if (!ok.length) return '';
@@ -132,11 +132,11 @@ const SPILL = { bed: 'The sheets are drenched.', sofa: 'The sofa cushions will n
 const PRESSURE = ['Something’s building in her that’s different. Her stomach has gone tight, and she’s holding her breath.', 'She’s bearing down without meaning to, thighs rigid.', 'She goes up on her toes, clutching at you, and a high, thin moan starts and doesn’t stop.'];
 const GUSH = {
   minah: { first: '“Alamak, was that me?” She stares, then laughs. “Lagi, lagi.”', then: ['She’s past words, still shaking.', 'She pulls you back in.', '“Lagi, sekarang.”'] },
-  abg: { first: '“Oh my god, was that me?” She laughs. “Again!”', then: ['She’s past words.', 'She pulls you back.', '“Again lah.”'] },
+  abg: { first: '“Oh my god, was that me?” She laughs. “Again!”', then: ['She’s past words.', 'She tugs you back in, grinning.', '“Again lah.”'] },
   tai: { first: '“Well,” she says, looking down. “That was new.”', then: ['She’s past words, still reaching.', 'She draws you back to her.', '“Do that.”'] },
   church: { first: '“Oh,” she whispers. “Did I…?”', then: ['She’s past words, eyes shut.', 'She keeps hold of you.', '“Please.”'] },
   indo: { first: '“Aduh, itu aku?”', then: ['Dia tidak bisa bicara.', 'Dia menarikmu.', '“Sekali lagi.”'] },
-  polite: { first: '“Oh. Was that me?”', then: ['She’s past words for a moment.', 'She pulls you back to her.', '“Again, now.”'] },
+  polite: { first: '“Oh. Was that me?”', then: ['She’s past words for a moment.', 'She draws you back in, smiling.', '“Again, now.”'] },
   homely: { first: '“Aiyah, was that me?”', then: ['She’s past words, and laughing.', 'She tugs you back, smiling.', '“Do again.”'] },
   cool: { first: '“That was me.”', then: ['She’s past words, holding on.', 'She draws you back without a word.', '“Do it.”'] },
 };

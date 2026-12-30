@@ -42,7 +42,7 @@ const OGLE = {
     ass: ['She glances back, surprised, then smiles and stays.', 'She smooths her clothes and lets your eyes stay.'],
     legs: ['She crosses her ankles, then sees you looking, and leaves them.', 'She smiles down at her legs, then at you.'],
     bareChest: ['She covers herself, then lowers her hands, cheeks pink.', 'She lets you look, and her breath catches.'],
-    bareAss: ['She looks back, bare, and smiles despite herself.', 'She stays still and lets you see her.'],
+    bareAss: ['She looks back, bare, and smiles despite herself.', 'She holds still, pink, and lets you see her.'],
     bareLegs: ['She lets her bare knees ease apart, watching you.', 'She doesn’t reach for her clothes. She waits.'] },
   homely: {
     chest: ['She catches you and laughs, warm. “Aiyah. Looking, is it?”', 'She pats her blouse and lets you look anyway.'],
@@ -56,7 +56,7 @@ const OGLE = {
     ass: ['She glances back once, and looks away again.', 'She stays where she is. The look is allowed.'],
     legs: ['She keeps her legs still and lets your eyes stay.', 'She doesn’t hide them.'],
     bareChest: ['She stands bare and doesn’t cover her breasts.', 'She meets your eyes and lets the look continue.'],
-    bareAss: ['She looks back, bare, expression unchanged.', 'She holds still and lets you see her.'],
+    bareAss: ['She looks back, bare, expression unchanged.', 'She stays bare and lets the look go on.'],
     bareLegs: ['She leaves her bare legs as they are.', 'She watches you look, and her breath gives her away.'] },
 };
 
