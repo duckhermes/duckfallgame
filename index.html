@@ -7,12 +7,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#25161f">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Duckfall">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Literata:opsz@7..72&family=Young+Serif&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app"></div>
+<script>
+// Request fullscreen on first user interaction (mobile browsers block automatic fullscreen)
+function requestFS() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  document.removeEventListener('click', requestFS);
+  document.removeEventListener('touchstart', requestFS);
+}
+document.addEventListener('click', requestFS);
+document.addEventListener('touchstart', requestFS);
+</script>
 <script src="js/names.js"></script>
 <script src="js/people.js"></script>
 <script src="js/gen.js"></script>
