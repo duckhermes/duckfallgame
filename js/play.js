@@ -77,7 +77,7 @@ function linger(S) {   // letting time pass: at home there's a view of the other
 
 // Voyeurs and exhibitionists, once arousal is past 80. Each personality acts on it in her own words.
 const VOYEUR = {
-  minah: ['“Eh, I just… I watch only, can?” She stays, and her hand slips between her own legs.', 'She doesn’t leave. She leans on the doorframe and touches herself, eyes on you.', '“Don’t stop, wei. I just want to see.”'],
+  minah: ['“Eh, I just… I watch only, can?” She stays, and her hand slips between her own legs.', 'She doesn’t leave. She leans on the doorframe and touches herself, eyes on you.', '“Don’t stop. I just want to see.”'],
   abg: ['“I look only,” she says, and stays, fingers already moving.', 'She watches, flushed, and touches herself without looking away.', '“Wah. Okay. I stay.”'],
   tai: ['“Don’t mind me,” she says, and stays to watch, one hand between her legs.', 'She leans in the doorway and touches herself, calm about it.', '“Go on. I’m watching.”'],
   church: ['“I shouldn’t,” she whispers, and stays, hand trembling between her legs.', 'She watches, ashamed, and touches herself anyway.', '“Forgive me. I can’t look away.”'],
@@ -220,14 +220,14 @@ const answer = (S, n, own) => { const c = S.convo, st = stageNow(S, n); return s
 const TOUCHED = {
   minah: {
     ass: ['“Eh, you grab my ass like that,” she says, loud enough, and pushes it back into your palm.', 'She squeals, laughs, and stays exactly where your hand is, hips rolling once against you.', '“Gila you,” she mutters, and reaches back to press your hand harder into her ass.'],
-    breasts: ['“Wei, careful, people can see,” she whispers, and still doesn’t move your hand off her breast.', 'She looks down at your fingers on her nipple and bites her lip, cheeks hot.', '“Aduh,” she breathes, and her nipple hardens under the cloth, right against your thumb.'],
-    between: ['“Eh…” She catches your wrist between her thighs, then lets it stay there.', 'She presses her legs together around your hand, then opens them again, breath shaky.', '“Don’t stop now, wei,” she says, very quietly, and rocks onto your palm.'],
+    breasts: ['“Eh, careful, people can see,” she whispers, and still doesn’t move your hand off her breast.', 'She looks down at your fingers on her nipple and bites her lip, cheeks hot.', '“Aduh,” she breathes, and her nipple hardens under the cloth, right against your thumb.'],
+    between: ['“Eh…” She catches your wrist between her thighs, then lets it stay there.', 'She presses her legs together around your hand, then opens them again, breath shaky.', '“Don’t stop now,” she says, very quietly, and rocks onto your palm.'],
     skirt: ['Your hand under her skirt makes her go still. Then she leans into it, thighs parting.', '“Malu lah,” she whispers, and still shifts so your palm sits properly between her legs.', 'She grabs your arm under the cloth, not to pull you out, to keep you there.'],
     pants: ['She sucks in a breath as your hand slides inside her waistband, stomach jumping under your wrist.', '“Can ah?” she whispers, and doesn’t pull your hand back out.', 'Her hips tilt so your fingers have more room against her.'],
     panties: ['She gasps when your fingers slip inside her panties, and her hand flies to your shoulder.', '“Aduh, wet already,” she whispers, embarrassed, and doesn’t stop you.', 'She holds your wrist and presses it closer, so your fingers stay on her bare skin.'],
     top: ['Your hand under her top makes her shiver, and she glances down at your wrist disappearing under the cloth.', '“Slow lah,” she says, and arches so your palm cups her breast properly.', 'She laughs once, nervous, and presses her chest into your hand.'],
     bra: ['She feels your fingers inside her bra and her breath catches. Her nipple is hard against them.', '“Eh, bold,” she says, and lets your hand stay inside the cup.', 'She looks down, then up, and pushes her breast into your fingers.'],
-    bare: ['She looks down at your hand on her bare skin and laughs, breathless. “Straight to it, ah?”', 'Her thighs open around your fingers, and she holds your wrist there.', '“Wei,” she whispers, and rocks onto your hand.'],
+    bare: ['She looks down at your hand on her bare skin and laughs, breathless. “Straight to it, ah?”', 'Her thighs open around your fingers, and she holds your wrist there.', '“Eh,” she whispers, and rocks onto your hand.'],
     barechest: ['She glances down at your hand on her bare breast and bites her lip.', '“Aduh,” she breathes, and her nipple tightens under your thumb.', 'She presses into your palm and doesn’t cover herself.'],
   },
   abg: {
