@@ -78,10 +78,10 @@ function strokeText(S, n, x, act, first) {
   return pick(STROKE[x.beat][ride ? 'ride' : 'top']).replace('{c}', cockWord(S)).replace('{hole}', act === 'anal' ? 'ass' : `${wetWord(x)} pussy`).replace('{who}', who).replace('{She}', first ? nm(n) : 'She');
 }
 function strokeReact(S, n, x) {
-  const hush = x.act.mouth === 'kiss' || x.spoke, b = x.beat, owns = [].concat(THRUST[n.per][Object.keys(PACES).indexOf(b)]), own = pick(owns), l = [...owns, ...sayAs(MANNER_THRUST, n)[b]].filter(t => !(x.en || []).includes(t) && !(hush && t.includes('“'))); let t = '';
-  if (l.length) { t = l.includes(own) && Math.random() < 0.6 ? own : pick(l); x.en = [t, ...(x.en || [])].slice(0, 14); }
+  const hush = x.act.mouth === 'kiss' || x.spoke, b = x.beat, bank = n.main && typeof MAIN_THRUST !== 'undefined' && MAIN_THRUST[n.main] ? MAIN_THRUST[n.main] : THRUST[n.per], owns = [].concat(bank[Object.keys(PACES).indexOf(b)]), own = pick(owns), l = [...owns, ...sayAs(MANNER_THRUST, n)[b]].filter(t => !(x.en || []).includes(t) && !(hush && t.includes('“'))); let t = '';
+  if (l.length) { t = l.includes(own) && Math.random() < 0.6 ? own : pick(l); x.en = [t, ...(x.en || [])].slice(0, 48); }
   if (FAVE[n.per] === b && !n.knowStroke) { n.knowStroke = true; t += `${t ? ' ' : ''}You’ve found the way she likes it best.`; }
-  if (/rough/.test(b) && NOISE[x.surf] && !(x.en || []).includes(NOISE[x.surf]) && Math.random() < 0.35) { x.en = [NOISE[x.surf], ...(x.en || [])].slice(0, 20); t += `${t ? ' ' : ''}${NOISE[x.surf]}`; } return t;
+  if (/rough/.test(b) && NOISE[x.surf] && !(x.en || []).includes(NOISE[x.surf]) && Math.random() < 0.35) { x.en = [NOISE[x.surf], ...(x.en || [])].slice(0, 48); t += `${t ? ' ' : ''}${NOISE[x.surf]}`; } return t;
 }
 
 // ---------- right on the edge ----------
@@ -122,7 +122,7 @@ const RAPTURE = {
 };
 function spent(S, n, x, hush, reuse) {   // a line for how she is after several: one she hasn't used, or (reuse) any but the last
   const l = (x.orgasms.partner > EUPHORIC ? RAPTURE : AGAIN)[n.per], can = l.filter(t => !(hush && t.includes('“'))), fresh = can.filter(t => !(x.en || []).includes(t)), ok = fresh.length || !reuse ? fresh : can.filter(t => t !== x.lastSpent); if (!ok.length) return '';
-  const aloud = speaks(n), fit = ok.filter(t => t.includes('“') === aloud), t = pick(fit.length ? fit : ok); x.lastSpent = t; x.en = [t, ...(x.en || [])].slice(0, 14); return t;
+  const aloud = speaks(n), fit = ok.filter(t => t.includes('“') === aloud), t = pick(fit.length ? fit : ok); x.lastSpent = t; x.en = [t, ...(x.en || [])].slice(0, 48); return t;
 }
 
 // ---------- squirting ----------

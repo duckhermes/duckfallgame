@@ -410,7 +410,7 @@ const AFTERSHOCK = ['It goes on for a long time, wave after wave, and you hold h
 const SKILL_NAMES = ['Beginner', 'Learning', 'Capable', 'Skilled', 'Masterful'], sexTier = S => { const s = S.player.sex ?? 20; return s < 30 ? 0 : s < 60 ? 1 : s < 85 ? 2 : 3; };
 function enjoy(S, n, x) {   // one sentence for a learner, up to four for somebody who knows what they're doing
   const tier = sexTier(S), st = stageOf(x.partnerAro), v = P[n.per].vibe, busy = x.act.cock === 'blow' || x.act.mouth === 'kiss', acts = Object.values(x.act).filter(a => ENJOY[a]).sort((a, b) => GAIN[b][1] - GAIN[a][1]);
-  const fresh = l => { const o = l.filter(t => !(x.en || []).includes(t)); if (!o.length) return ''; const t = pick(o); x.en = [t, ...(x.en || [])].slice(0, 14); return t; }; if (!acts.length) return '';
+  const fresh = l => { const o = l.filter(t => !(x.en || []).includes(t)); if (!o.length) return ''; const t = pick(o); x.en = [t, ...(x.en || [])].slice(0, 48); return t; }; if (!acts.length) return '';
   if (!tier) return Math.random() < 0.6 ? fresh(FUMBLE[st]) : ''; const best = () => fresh(ENJOY[acts[0]][st]) || (acts[1] ? fresh(ENJOY[acts[1]][st]) : ''), sound = () => busy || x.spoke ? '' : speaks(n) && aloud(x, talk(n, x)) || fresh(SOUND.heard[st]);
   const out = tier === 1 ? [best() || fresh(GLOW[st])] : tier === 2 ? [best(), Math.random() < 0.5 ? fresh(GLOW[st]) : fresh(sayAs(SAVOUR, n)[st])] : [best(), fresh(GLOW[st]), fresh(sayAs(SAVOUR, n)[st]), sound()]; if (tier === 2 && Math.random() < 0.5) out.push(sound()); return out.filter(Boolean).join(' ');
 }

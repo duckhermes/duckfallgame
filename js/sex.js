@@ -361,7 +361,8 @@ function crowdTurn(S, n, x) {   // people nearby notice, and it does something t
 }
 function sexReact(n, x) {   // something to end on that fits what's happening: said if she hasn't spoken yet this turn, otherwise shown
   const hush = mouthBusy(x) || x.spoke; if (!hush && speaks(n)) { const t = talk(n, x); if (t) return aloud(x, t); } if (x.partnerAro < 45) return '';
-  return aloud(x, unsaid(x, CLOSE[n.per].sex.filter(t => !(hush && t.includes('“')))));
+  const bank = n.main && typeof MAIN_SEX !== 'undefined' && MAIN_SEX[n.main] ? MAIN_SEX[n.main] : CLOSE[n.per].sex;
+  return aloud(x, unsaid(x, bank.filter(t => !(hush && t.includes('“')))));
 }
 
 // ---------- a turn ----------
