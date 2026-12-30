@@ -15,7 +15,7 @@ const PLACES = {
   corridor: { name: 'Corridor', desc: 'Your floor. Shoe racks, a flickering light, and doors that hear more than they should.', open: [0, 1, 2, 3, 4, 5], pull: [2, 1, 2, 3, 4, 2] },
   playground: { name: 'Playground', desc: 'A sandy patch behind the block, with a slide, two swings, and parents pretending not to watch.', open: [0, 1, 2, 3, 4], pull: [1, 2, 4, 3, 2, 0] },
   supper: { name: 'Supper stall', desc: 'A late stall past the bar. Wok smoke, plastic stools, and people who should already be home.', open: [3, 4, 5], pull: [0, 0, 0, 2, 5, 6] },
-  clinic: { name: 'Clinic', desc: 'The neighbourhood clinic under the next block. A number ticket, cold chairs, and a nurse who knows the building.', open: [1, 2, 3], pull: [0, 3, 3, 2, 0, 0] },
+  clinic: { name: 'Clinic', desc: 'The neighbourhood clinic under the next block. A number ticket, cold chairs, and a nurse who knows the building.', open: [1, 2], pull: [0, 3, 3, 0, 0, 0] },
 };
 const LINKS = {   // a short walk, not a trip across the estate
   home: ['corridor', 'stairs'],

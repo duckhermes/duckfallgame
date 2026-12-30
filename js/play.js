@@ -83,7 +83,7 @@ const HOUR_NOTE = {
   corridor: ['The corridor is still.', 'Doors open for work.', 'The corridor is empty.', 'Cooking starts behind the doors.', 'The corridor is busy.', 'Only one light is on.'],
   playground: ['The playground is wet with dew.', 'A parent crosses with a child.', 'The sand is hot.', 'Children have the swings.', 'The playground is emptying.', ''],
   supper: ['', '', '', 'The stall is just lighting the wok.', 'The stools are full.', 'The stall is still frying.'],
-  clinic: ['', 'The clinic has just opened.', 'The waiting room is full.', 'The last tickets are being called.', '', ''],
+  clinic: ['', 'The clinic has just opened.', 'The last tickets are being called.', '', '', ''],
   rooftop: ['', 'The roof is bright and empty.', 'The roof is too hot to linger.', 'The city is turning gold.', 'The string lights are on.', 'The roof is windy and late.'],
   bar: ['', '', '', 'The bar is just opening.', 'The bar is loud.', 'The bar is still going.'],
   gym: ['The gym is already busy.', 'The morning crowd is thinning.', 'The gym is quiet.', 'People come in after work.', 'The gym is busy again.', ''],
@@ -142,7 +142,7 @@ const PLACE_STAY = {
   parcels: ['A locker clicks, empty.', 'The parcel room holds its breath.', 'Someone’s box is still waiting.'],
 };
 function linger(S) {   // letting time pass: at home there's a view of the other windows, and sometimes a knock
-  const home = S.loc === 'home', stay = !home && PLACE_STAY[S.loc] ? pick(PLACE_STAY[S.loc]) : 'You let the hours go by.'; pass(S, stay); if (comesOn(S)) return; if (!home) return approach(S);
+  const home = S.loc === 'home', stay = !home && PLACE_STAY[S.loc] ? pick(PLACE_STAY[S.loc]) : 'You let the hours go by.'; pass(S, stay); if (comesOn(S)) return; if (!home) { approach(S); if (!S.convo) { const heard = overheard(S); if (heard) S.text.push(heard); } return; }
   const at = positions(S), k = Object.values(S.npcs).filter(n => { const p = at[n.id]; return n.g === 'f' && n.met && n.apt && p.k === 'home' && !p.asleep && p.apt === n.apt && n.noDay < S.day && n.apt !== S.home && ((n.att >= 45 && n.tr >= 25 && n.aro >= 50) || (n.us && n.aro >= 20)) && !withPartner(S, n) && !S.did['k' + n.id]; });
   if (k.length && Math.random() < (k.some(n => n.us) ? 0.55 : 0.3)) { const n = weighted(k.map(n => [n, 0.1 + forward(n) + rankOf(n) * 0.2])); if (Math.random() < 0.2 + forward(n) + rankOf(n) * 0.2) { const before = S.text; S.did['k' + n.id] = 1; S.guest = n.id; dirty(); meet(S, n, 'home'); S.convo.lines.unshift(...before, `There’s a knock. ${nm(n)} is at your door, and she didn’t come to borrow sugar.`); if ((n.us || n.aro >= 72) && Math.random() < 0.65) return startsIt(S, n, [...before, 'There’s a knock.'], isYours(n) ? `It’s ${nm(n)}. She’s in your arms before you’ve got the door open.` : `It’s ${nm(n)}, and she didn’t come to borrow sugar. She pushes the door shut behind her.`); return herAsk(S, n, 0.3); } }
   if (S.saw) { const w = S.npcs[S.saw]; S.saw = ''; if (w && w.g === 'f' && w.aro > 80 && w.noDay < S.day && wants(S, w, 'sex', true)) { meet(S, w, 'place'); S.convo.lines = [said(AFTERWATCH[w.per])]; S.convo.ask = 'sex'; return; } }
