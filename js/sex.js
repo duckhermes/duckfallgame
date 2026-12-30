@@ -430,3 +430,25 @@ function endSex(S) {
   if (x.awol && p && p.id === x.awol && secretly(n) && !x.betrayed) { S.scene.pages.push(`${x.cream ? 'She goes back with your come still inside her. ' : ''}${BACK_TO_HIM[P[n.per].vibe].replace(/\{he\}/g, p.first)}`); up(p, 'sus', 8 * P[p.per].sus); } S.convo.awol = '';
   if (S.scene.wet) S.scene.pages.unshift(pick([`The sheets are a lost cause. You and ${n.first} pull them off together, laughing, and lie down on the bare mattress.`, `${n.first} finds the one dry corner of the bed and makes room in it for two.`]));
 }
+// Unique "no condom needed" responses per personality
+const NOCONDOM = {
+  overachiever: 'She shakes her head, precise. “No. I want the data. Put it in raw.”',
+  party: '“Nah,” she laughs, already pulling you closer. “I wanna feel every bit of you. Live a little!”',
+  artist: 'She bites her lip, then nods. “No. I… I want to feel it. All of it.”',
+  influencer: 'She checks the light, then looks at you. “No condom. I want the real version.”',
+  newcomer: 'She hesitates, then shakes her head. “No. I want to know what you feel like.”',
+  newlywed: 'She turns her ring once, then looks up. “No. Not tonight. I want you bare.”',
+  shark: '“No,” she says, like it’s a term in a contract. “I want the full experience.”',
+  freespirit: '“No need,” she smiles, warm and easy. “I want all of you, just you.”',
+  gossip: 'She leans in, eyes bright. “No. And I’m not telling anyone. I want to feel you.”',
+  nurse: 'She shakes her head, practical. “No. I’m clean, you’re clean. I want skin.”',
+  neglected: '“No,” she says quietly. “I want to feel someone want me. All of me.”',
+  divorcee: '“God, no,” she laughs, low. “I’ve had enough of barriers. I want you raw.”',
+  queenbee: 'She adjusts her pearls. “No. I decide what I feel. And I want you bare.”',
+  devout: 'She touches the pendant, then looks at you. “No. Just… no. I want to feel it.”',
+  fitness: '“No,” she says, competitive. “I want the full intensity. No padding.”',
+  widow: '“Darling,” she says, amused, “I’ve outlived the need for those. Come here.”',
+  performer: 'She strikes a pose. “No. The full performance, unfiltered. I insist.”',
+  matchmaker: 'She pats your hand. “No, dear. I want you to feel everything. That’s the point.”',
+  icequeen: 'She meets your eyes. “No. I want to feel you. Exactly as you are.”',
+};
