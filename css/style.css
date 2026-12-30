@@ -66,5 +66,6 @@ h2 .nm{color:inherit;text-decoration-color:var(--lit)}
 .acts.plea{margin:0 0 12px}
 .pick .on small{color:var(--dark)}
 .look{margin:0 auto 14px;text-align:center}.look img{height:180px;image-rendering:pixelated}.look figcaption{font-size:15px;color:var(--soft)}
+.place{margin:0 0 14px;border-radius:12px;overflow:hidden;background:var(--place,#3a1a28)}.place svg{display:block;width:100%;height:72px}.place figcaption{padding:8px 12px 10px;font-size:14px;color:var(--soft);background:#1c1016}.place.wet figcaption{color:#d7ecff}
 .now{display:flex;align-items:center;gap:16px;margin:0 0 12px}.now img{flex:none;height:180px;image-rendering:pixelated}.now>div{flex:1}.now p{margin:6px 0 0}
 .vy{color:#a9cdf6}.vh{color:#f7bccb}.vo{color:#bfdcae}.say{font-weight:700}.vy.say{color:#7db9ff}.vh.say{color:#ff94b0}.vo.say{color:#9fd483}:is(.vy,.vh,.vo) .nm{color:inherit}

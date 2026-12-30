@@ -10,7 +10,7 @@ const shiftPay = S => { const b = baseRent(S.setup), j = JOBS[S.setup.job]; retu
 const tell = (S, ...t) => { S.text = t.filter(Boolean); };
 const isPrivate = (S, n) => ['home', 'apt'].includes(S.convo && S.convo.where) && !withPartner(S, n) && !(S.convo.where === 'apt' && familyIn(S, n)) && !(S.convo.where === 'home' && livesHere(S, n).length);
 // Quiet corners where the two of you might not be seen, the hours they're quiet, and the odds of being walked in on.
-const NOOKS = { lift: [[0, 1, 2, 3, 4, 5], 0.12], laundry: [[0, 1, 2, 3, 4], 0.16], gym: [[0, 4], 0.14], garden: [[4], 0.12], rooftop: [[4, 5], 0.08], toilet: [[0, 1, 2, 3, 4, 5], 0.06], bikes: [[0, 1, 2, 3, 4, 5], 0.1], parcels: [[0, 1, 2, 3, 4], 0.1] }, TOILETS = ['cafe', 'bar', 'gym'];
+const NOOKS = { lift: [[0, 1, 2, 3, 4, 5], 0.12], laundry: [[0, 1, 2, 3, 4], 0.16], gym: [[0, 4], 0.14], garden: [[4], 0.12], rooftop: [[4, 5], 0.08], toilet: [[0, 1, 2, 3, 4, 5], 0.06], bikes: [[0, 1, 2, 3, 4, 5], 0.1], parcels: [[0, 1, 2, 3, 4], 0.1], stairs: [[0, 1, 2, 3, 4, 5], 0.11], corridor: [[4, 5], 0.07] }, TOILETS = ['cafe', 'bar', 'gym', 'clinic'];
 const nook = (S, n) => { const c = S.convo, k = c && (c.where === 'lift' || c.where === 'toilet' ? c.where : c.where === 'place' ? S.loc : ''); return NOOKS[k] && NOOKS[k][0].includes(S.block) && (k === c.where || whoAt(S, k).every(x => x.id === n.id)) ? k : ''; };
 // She may offer to show herself. The player looks or doesn't; her private details are learned only by looking, or by intimacy.
 const mayShow = (S, n, odds) => { if (S.did['s' + n.id] || !wants(S, n, 'show') || !(isPrivate(S, n) || nook(S, n)) || Math.random() > odds) return; S.did['s' + n.id] = 1; S.show = { id: n.id, at: 0, line: said(SHOW[n.per][0]) }; };
@@ -46,7 +46,93 @@ function approach(S) {   // someone who's been thinking about you comes over
   const hot = l.filter(maxed); if (hot.length && Math.random() < 0.75) { const n = pick(hot), before = S.text; meet(S, n, 'place'); if (takeHer(S, n, [...before, `${nm(n)} sees you, and comes straight over.`])) return; }
   const n = weighted(l.map(n => [n, 0.1 + forward(n)])); if (Math.random() > 0.12 + forward(n)) return; const before = S.text; meet(S, n, 'place'); S.convo.lines.unshift(...before, `${nm(n)} sees you, and comes straight over.`); herAsk(S, n, 0.25);
 }
-function arrive(S, loc) { go(S, loc); storyEncounter(S, 'place') || comesOn(S) || approach(S); }
+const WALKS = {
+  stairs: ['You take the stairs. Your footsteps come back at you off the walls.', 'The stairwell smells of rain and someone’s dinner.', 'You climb, one hand on the rail, and listen for who else is using it.'],
+  corridor: ['You step out into the corridor. A door shuts somewhere along it.', 'The corridor light buzzes. Someone’s slippers are outside a door.', 'You walk the length of your floor, past shoe racks and a folded umbrella.'],
+  playground: ['You cut behind the block to the playground. Sand sticks to your shoes.', 'The swings creak even when nobody is on them.', 'You walk to the playground, past the fence and the sand.'],
+  supper: ['You follow the wok smoke to the supper stall.', 'Plastic stools scrape. The stall is still frying.', 'You walk past the bar to the supper stall, where the night is louder.'],
+  clinic: ['You walk to the clinic under the next block.', 'The clinic door sticks, then gives.', 'You take a number without meaning to, and put it back.'],
+  lobby: ['You come down to the void deck.', 'The letter boxes tick as the lift doors open.', 'You step onto the void deck, where the block does its talking.'],
+  rooftop: ['You take the last stairs to the roof.', 'The roof door is heavy. The city is louder up here.', 'You climb to the rooftop and the wind finds you.'],
+};
+function walkLine(from, to) {
+  if (!PLACES[to]) return '';
+  const here = from === 'home' || String(from).startsWith('apt:') ? 'home' : from;
+  if (linked(here, to)) return pick(WALKS[to] || [`You walk the short way to the ${PLACES[to].name.toLowerCase()}.`]);
+  return `You cross the block to the ${PLACES[to].name.toLowerCase()}.`;
+}
+function passNote(S) {
+  if (S.loc !== 'clinic') return '';
+  const n = whoAt(S, 'clinic').find(w => w.g === 'f' && w.met && w.preg && (w.preg.known || (w.tale && w.tale.told) || S.set.cheats));
+  return n ? `${nm(n)} is in the clinic, one hand resting low on her stomach. She sees you and doesn’t look away.` : '';
+}
+function walkInto(S, from, to) {
+  if (S.convo || !PLACES[to]) return false;
+  const mid = linked(from === 'home' || String(from).startsWith('apt:') ? 'home' : from, to) ? '' : 'stairs';
+  if (!mid || !PLACES.stairs.open.includes(S.block)) return false;
+  const n = whoAt(S, 'stairs').find(w => w.g === 'f' && w.met && w.noDay < S.day);
+  if (!n || Math.random() > 0.4) return false;
+  S.loc = 'stairs'; dirty(); meet(S, n, 'place');
+  if (S.convo) S.convo.lines.unshift(`On the way to the ${PLACES[to].name.toLowerCase()}, you meet ${nm(n)} in the stairwell.`);
+  return !!S.convo;
+}
+const HOUR_NOTE = {
+  lobby: ['The void deck is almost empty.', 'A few people cross with breakfast.', 'The stone tables are taken.', 'Neighbours stop to talk.', 'The void deck is louder after dinner.', ''],
+  cafe: ['The kopitiam is still waking up.', 'Breakfast is the whole room.', 'Lunch fills every table.', 'The kopitiam has gone quiet.', '', ''],
+  stairs: ['The stairwell is cool.', 'Footsteps, then quiet.', 'The stairwell holds the afternoon heat.', 'People are coming home.', 'The stairwell is dim.', 'Someone is still awake below.'],
+  corridor: ['The corridor is still.', 'Doors open for work.', 'The corridor is empty.', 'Cooking starts behind the doors.', 'The corridor is busy.', 'Only one light is on.'],
+  playground: ['The playground is wet with dew.', 'A parent crosses with a child.', 'The sand is hot.', 'Children have the swings.', 'The playground is emptying.', ''],
+  supper: ['', '', '', 'The stall is just lighting the wok.', 'The stools are full.', 'The stall is still frying.'],
+  clinic: ['', 'The clinic has just opened.', 'The last tickets are being called.', '', '', ''],
+  rooftop: ['', 'The roof is bright and empty.', 'The roof is too hot to linger.', 'The city is turning gold.', 'The string lights are on.', 'The roof is windy and late.'],
+  bar: ['', '', '', 'The bar is just opening.', 'The bar is loud.', 'The bar is still going.'],
+  gym: ['The gym is already busy.', 'The morning crowd is thinning.', 'The gym is quiet.', 'People come in after work.', 'The gym is busy again.', ''],
+};
+const OVERHEAR = {
+  minah: '“Eh, later lah. Not here.”',
+  abg: '“Don’t look. Later I tell you.”',
+  tai: '“This is not a conversation for the corridor.”',
+  church: '“Please. Not where people can hear.”',
+  indo: '“Nanti saja. Jangan di sini.”',
+  polite: '“We’ll talk properly another time.”',
+  homely: '“Aiyah, the whole block will know by dinner.”',
+  cool: 'She answers with a look, and the other person stops talking.',
+};
+function overheard(S) {
+  if (!PLACES[S.loc]) return '';
+  const l = whoAt(S, S.loc).filter(n => n.met); if (l.length < 2 || Math.random() > 0.4) return '';
+  const a = pick(l), b = pick(l.filter(n => n.id !== a.id)), line = OVERHEAR[a.per] || 'They stop talking when they see you.';
+  return `${nm(a)} is talking to ${nm(b)}. ${line} They both look over when they notice you.`;
+}
+const OUTSIDE = ['lobby', 'garden', 'rooftop', 'court', 'playground', 'bikes', 'stairs'];
+const RAIN_NOTE = {
+  lobby: 'Rain blows across the void deck. People wait under the block.',
+  garden: 'Rain darkens the path. The herbs smell sharper.',
+  rooftop: 'Rain blows across the roof. The city goes soft.',
+  court: 'The court shines. Rain ticks on the fence.',
+  playground: 'The swings are wet. Rain ticks on the slide.',
+  bikes: 'Rain beads on the racks.',
+  stairs: 'Rain finds the stairwell windows.',
+  home: 'Rain streaks your window. The other flats have their lights on early.',
+};
+function rainNote(S) {
+  if (!raining(S)) return '';
+  const key = S.loc === 'home' || String(S.loc).startsWith('apt:') ? 'home' : S.loc;
+  if (RAIN_NOTE[key]) return RAIN_NOTE[key];
+  if (PLACES[S.loc] && !OUTSIDE.includes(S.loc)) return 'Rain drums outside. People have come in out of it.';
+  return '';
+}
+const RAIN_TALK = {
+  minah: ['She shakes water off her sleeve. “Wah, this rain. Nobody warned me.”', 'She steps in out of the drip and laughs. “Stay here first.”'],
+  abg: ['She pushes wet hair back and grins. “Rain. Okay. Dramatic.”', 'She huddles closer. “I’m dripping. Don’t look so pleased.”'],
+  tai: ['She closes her umbrella with care. “This weather has no manners.”', 'She glances at the rain, then at you. “We can wait.”'],
+  church: ['She holds her bag over her hair. “I didn’t bring an umbrella.”', 'Rain sits on her lashes. She smiles anyway. “It passes.”'],
+  indo: ['She shakes her umbrella. “Hujan. Tunggu dulu.”', 'She stays close to the wall, out of the rain.'],
+  polite: ['She brushes rain from her sleeve. “I should have checked the sky.”', 'She smiles. “Shall we wait until it eases?”'],
+  homely: ['She tuts at the sky. “Aiyah, rain. Don’t stand in it.”', 'She pats the dry spot beside her. “Here. Drier.”'],
+  cool: ['Rain beads in her hair. She doesn’t wipe it.', 'She watches the rain and stays where she is.'],
+};
+function arrive(S, loc) { const from = S.loc; if (walkInto(S, from, loc)) return; go(S, loc); const walk = walkLine(from, loc), note = passNote(S), hour = HOUR_NOTE[loc] && HOUR_NOTE[loc][S.block], wet = rainNote(S); if (walk || note || hour || wet) S.text = [walk, hour, wet, note, ...S.text].filter(Boolean); if (storyEncounter(S, 'place') || comesOn(S) || approach(S)) return; const heard = overheard(S); if (heard) S.text.push(heard); }
 function moveTo(S, n, k) {   // the two of you go somewhere else, and she's really there until time moves on
   const c = S.convo, keen = c.near && welcomes(S, n), from = c.from || { at: c.where, loc: S.loc }; S.guest = S.out = null;
   if (k === 'home') { S.loc = 'home'; S.guest = n.id; } else if (k === 'hers') { S.loc = 'apt:' + n.apt; S.out = { id: n.id, to: k }; } else if (PLACES[k]) { S.loc = k; S.out = { id: n.id, to: k }; }
@@ -65,8 +151,26 @@ function joins(S, n, k) {
   if (n.noDay >= S.day) return false; if (withPartner(S, n)) return !!himHere(S, n) && risksIt(S, n) && (['toilet', 'lift', 'home'].includes(k) || emptyNooks(S).includes(k)); if (anytime(n) || (pliable(S, n) && n.att >= 20)) return true; const keen = welcomes(S, n);
   if (k === 'toilet') return keen && dare(n) + 15 >= EXPOSED.toilet; if (k === 'home' || k === 'hers') return keen || (n.att >= 25 && n.tr >= 25); if (k === 'lift' || emptyNooks(S).includes(k)) return keen || (n.att >= 15 && n.tr >= 15); return n.tr >= 10;
 }
+const PLACE_STAY = {
+  stairs: ['Someone’s radio leaks down the stairwell, then stops.', 'Footsteps pass two floors below, and don’t come up.', 'The stairwell holds the day’s heat.'],
+  corridor: ['A door opens, and shuts again before you see who it was.', 'Someone’s cooking drifts under a door.', 'The corridor light ticks, and settles.'],
+  playground: ['A swing moves, though nobody pushed it.', 'Sand shifts under the slide.', 'The playground is quieter than the road.'],
+  supper: ['The wok flares, and the cook shouts an order.', 'Someone laughs over a late plate.', 'Smoke hangs over the plastic stools.'],
+  clinic: ['A number is called, and nobody stands.', 'The clinic radio is on low.', 'Someone comes out holding a small paper bag.'],
+  lobby: ['The letter boxes click. Nobody takes anything.', 'A neighbour crosses the void deck without looking up.', 'The notice board lifts in the breeze.'],
+  cafe: ['Cups knock. Someone asks for kopi-o.', 'The kopitiam fan turns slowly.', 'A plate lands on the next table.'],
+  bar: ['The match on the screen gets a shout.', 'Ice hits a glass.', 'Someone leaves, and the door swings back.'],
+  rooftop: ['The city hums below the rail.', 'A plane crosses, small and late.', 'The string lights tick in the wind.'],
+  garden: ['The herbs smell stronger after dark.', 'Someone’s cat crosses the path and thinks better of you.', 'A bench is still warm.'],
+  gym: ['A machine resets with a clack.', 'The mirror holds the empty room.', 'Someone’s towel is still on the bench.'],
+  laundry: ['A drum finishes and beeps.', 'Warm air sits in the room.', 'Someone’s shirt turns, and turns.'],
+  minimart: ['The fridge hums.', 'The auntie at the till counts the same notes again.', 'A door chime, and nobody you know.'],
+  court: ['A ball hits the fence and rolls back.', 'The floodlights buzz.', 'The court keeps the day’s heat.'],
+  bikes: ['A pedal ticks as it settles.', 'The bay smells of rubber and rain.', 'One bike is unlocked. Nobody comes for it.'],
+  parcels: ['A locker clicks, empty.', 'The parcel room holds its breath.', 'Someone’s box is still waiting.'],
+};
 function linger(S) {   // letting time pass: at home there's a view of the other windows, and sometimes a knock
-  const home = S.loc === 'home'; pass(S, 'You let the hours go by.'); if (comesOn(S)) return; if (!home) return approach(S);
+  const home = S.loc === 'home', stay = !home && PLACE_STAY[S.loc] ? pick(PLACE_STAY[S.loc]) : 'You let the hours go by.'; pass(S, stay); const wet = rainNote(S); if (wet) S.text.push(wet); if (comesOn(S)) return; if (!home) { approach(S); if (!S.convo) { const heard = overheard(S); if (heard) S.text.push(heard); } return; }
   const at = positions(S), k = Object.values(S.npcs).filter(n => { const p = at[n.id]; return n.g === 'f' && n.met && n.apt && p.k === 'home' && !p.asleep && p.apt === n.apt && n.noDay < S.day && n.apt !== S.home && ((n.att >= 45 && n.tr >= 25 && n.aro >= 50) || (n.us && n.aro >= 20)) && !withPartner(S, n) && !S.did['k' + n.id]; });
   if (k.length && Math.random() < (k.some(n => n.us) ? 0.55 : 0.3)) { const n = weighted(k.map(n => [n, 0.1 + forward(n) + rankOf(n) * 0.2])); if (Math.random() < 0.2 + forward(n) + rankOf(n) * 0.2) { const before = S.text; S.did['k' + n.id] = 1; S.guest = n.id; dirty(); meet(S, n, 'home'); S.convo.lines.unshift(...before, `There’s a knock. ${nm(n)} is at your door, and she didn’t come to borrow sugar.`); if ((n.us || n.aro >= 72) && Math.random() < 0.65) return startsIt(S, n, [...before, 'There’s a knock.'], isYours(n) ? `It’s ${nm(n)}. She’s in your arms before you’ve got the door open.` : `It’s ${nm(n)}, and she didn’t come to borrow sugar. She pushes the door shut behind her.`); return herAsk(S, n, 0.3); } }
   if (S.saw) { const w = S.npcs[S.saw]; S.saw = ''; if (w && w.g === 'f' && w.aro > 80 && w.noDay < S.day && wants(S, w, 'sex', true)) { meet(S, w, 'place'); S.convo.lines = [said(AFTERWATCH[w.per])]; S.convo.ask = 'sex'; return; } }
@@ -166,6 +270,28 @@ function lift(S) {
 }
 
 // ---------- conversation ----------
+const PLACE_CHAT = {
+  lobby: { minah: ['She grins at the letter boxes. “Void deck also can talk. Everybody talks here.”', 'She waves at someone, then forgets them.'], abg: ['She giggles. “Void deck. Everyone see. Okay.”', 'She checks her phone, then you.'], tai: ['She keeps her voice low. “The void deck is not private.”', 'She glances at the notice board, unimpressed.'], church: ['She smiles at a neighbour, then back at you.', 'She keeps her hands folded by the letter boxes.'], indo: ['She nods at the void deck. “Ramai, tapi oke.”', 'She stays near the letter boxes.'], polite: ['She smiles. “The void deck is where this block pretends not to listen.”', 'She keeps her voice pleasant.'], homely: ['She knows who just collected a letter.', 'She pats the stone table. “Sit. Tell me.”'], cool: ['She watches the void deck.', 'She stands by the letter boxes and says little.'] },
+  cafe: { minah: ['She is already ordering. “Kopi first. Then gossip.”', 'She laughs at the next table.'], abg: ['She wants something sweet. “Then we talk.”', 'She waves at the counter.'], tai: ['She chooses the quieter table.', 'She orders without looking at the menu for long.'], church: ['She asks for tea.', 'She sits and smiles at the morning noise.'], indo: ['She smiles. “Teh saja.”', 'She sits by the window.'], polite: ['She orders carefully.', 'She keeps her voice easy over the cups.'], homely: ['She knows what you should eat.', 'She greets the uncle at the stall.'], cool: ['She takes the corner seat.', 'She drinks slowly.'] },
+  bar: { minah: ['She claims a stool. “Loud. Good. Nobody hear us.”', 'She grins at the screen.'], abg: ['She wants the music louder.', 'She pulls the stool close.'], tai: ['She looks at the bar, then sits anyway.', 'She orders something decent.'], church: ['She stays close in the noise.', 'She looks unsure, and stays.'], indo: ['She stays near you in the noise.', 'She asks for something not too strong.'], polite: ['She smiles at the noise. “One drink.”', 'She sits where she can still hear you.'], homely: ['She laughs at the football shout.', 'She orders and keeps your seat.'], cool: ['She takes the end stool.', 'She watches the room.'] },
+  rooftop: { minah: ['She laughs at the wind. “Wah. Worth it.”', 'She leans on the rail.'], abg: ['She takes a photo of the lights, then of you.', 'She laughs. “Okay. Nice.”'], tai: ['She looks at the city and says little.', 'The wind moves her hair. She lets it.'], church: ['She looks at the lights and goes quiet.', 'She stays by the rail.'], indo: ['She looks out and smiles. “Tinggi.”', 'She holds the rail.'], polite: ['She looks at the city. “This was a good idea.”', 'She stands close to the rail.'], homely: ['She points out a block she knows.', 'She laughs at the wind.'], cool: ['She looks at the city for a long time.', 'She stays at the rail.'] },
+  garden: { minah: ['She finds the bench. “Mosquito later. Sit now.”', 'She laughs at the dark path.'], abg: ['She keeps your hand on the path.', 'She giggles. “Garden. Very sweet.”'], tai: ['She sits as if the bench were chosen.', 'She looks at the herbs.'], church: ['She smiles at the quiet path.', 'She sits and leaves a little room, then not.'], indo: ['She walks close on the path.', 'She sits and keeps her voice soft.'], polite: ['She takes the bench. “This is kinder than the corridor.”', 'She smiles at the dark.'], homely: ['She names a plant, probably correctly.', 'She sits and pats the bench.'], cool: ['She walks the path without hurrying.', 'She sits and watches the hedge.'] },
+  laundry: { minah: ['She sits on a machine. “Warm. Good.”', 'She laughs at the soap smell.'], abg: ['She hops onto a machine.', 'She giggles. “Laundry date.”'], tai: ['She looks at the machines. “Not elegant. Private.”', 'She stays by the door.'], church: ['She smiles, nervous. “Nobody here.”', 'She sits carefully.'], indo: ['She smiles. “Tidak ada orang.”', 'She sits and pats the seat.'], polite: ['She glances at the machines. “Not elegant. Private.”', 'She leans on a washer.'], homely: ['She checks a drum like it is hers.', 'She laughs. “Laundry. Very romantic.”'], cool: ['She listens to the drums.', 'She leans on a machine.'] },
+  gym: { minah: ['She eyes the mirror and laughs.', 'She pats the bench.'], abg: ['She checks her hair in the mirror.', 'She sits and grins.'], tai: ['She looks at the empty gym. “Acceptable.”', 'She sits, composed.'], church: ['She looks at the empty gym and blushes.', 'She sits on the end of the bench.'], indo: ['She looks at the empty gym, pink.', 'She sits carefully.'], polite: ['She smiles at the mirror. “Just us.”', 'She sits and waits.'], homely: ['She laughs. “I did not come to exercise.”', 'She sits on the bench.'], cool: ['She looks at the empty gym.', 'She sits and waits.'] },
+  stairs: { minah: ['She lowers her voice, which for her is still loud. “Stairwell gossip hits different.”', 'She sits on the step like she owns the landing.'], abg: ['She giggles. “Stairwell. Very secret. Not secret.”', 'She peeks down the stairs, then back at you.'], tai: ['She keeps one hand on the rail. “I don’t usually take the stairs.”', 'She looks down the stairwell, then at you.'], church: ['She keeps her voice small. “Someone could be coming down.”', 'She stands close to the wall and waits.'], indo: ['She holds the rail. “Tangga ini sepi.”', 'She glances down, then smiles at you.'], polite: ['She lowers her voice. “The stairwell hears everything.”', 'She smiles. “I took the stairs for the quiet.”'], homely: ['She fans herself. “Aiyah, these stairs.”', 'She sits and pats the step. “Rest first.”'], cool: ['She listens to the stairwell before she looks at you.', 'She stays on the landing.'] },
+  corridor: { minah: ['She glances at the doors. “Your floor also can gossip.”', 'She grins. “Don’t let them hear us.”'], abg: ['She whispers, then forgets to whisper. “Corridor. Dangerous.”', 'She checks both ends of the corridor.'], tai: ['She keeps her voice level. “Your neighbours have ears.”', 'She stands as if the corridor were a lobby.'], church: ['She looks at the closed doors. “I hope nobody looks out.”', 'She keeps her hands folded.'], indo: ['She whispers. “Jangan keras-keras.”', 'She stays close to the wall.'], polite: ['She smiles politely at a shut door. “Good evening, if anyone is listening.”', 'She keeps her voice down.'], homely: ['She lowers her voice, then laughs anyway.', 'She looks at the shoe racks. “People leave everything outside.”'], cool: ['She looks down the corridor and says nothing yet.', 'She waits until the corridor is quiet.'] },
+  playground: { minah: ['She laughs at the empty swings. “Wah, nostalgia.”', 'She kicks the sand and grins.'], abg: ['She sits on a swing. “Push. Don’t tell anyone.”', 'She laughs. “Playground. Cute.”'], tai: ['She looks at the sand and stays on the path.', '“I came for the air,” she says.'], church: ['She watches the empty swings. “It’s gentle here, once the children leave.”', 'She sits on the bench.'], indo: ['She smiles at the swings. “Sepi. Saya suka.”', 'She sits on the bench.'], polite: ['She laughs softly. “I haven’t been on a swing in years.”', 'She takes the bench.'], homely: ['She looks at the slide. “I used to stand here for hours.”', 'She pats the bench beside her.'], cool: ['She watches the swings move.', 'She sits on the bench and says little.'] },
+  supper: { minah: ['She is already looking at the menu. “Eat first. Talk later.”', 'She waves at the cook.'], abg: ['She grins. “Supper. Best decision.”', 'She pulls the stool closer.'], tai: ['She looks at the stall, then sits. “Just this once.”', 'She orders without raising her voice.'], church: ['She looks at the late crowd. “I don’t usually stay out this late.”', 'She sits carefully.'], indo: ['She smiles at the wok. “Baunya enak.”', 'She sits close to the stall.'], polite: ['She smiles. “I haven’t done a late supper in ages.”', 'She sits and sets her bag down neatly.'], homely: ['She greets the cook. “The usual, and something for him.”', 'She pulls a stool out for you.'], cool: ['She takes the end stool.', 'She watches the wok and waits.'] },
+  clinic: { minah: ['She turns the ticket in her fingers. “Don’t look so serious.”', 'She keeps her voice down in the waiting room.'], abg: ['She giggles, too bright. “Clinic. So adult.”', 'She sits and bumps your knee.'], tai: ['She sits straight. “I prefer not to discuss it here.”', 'She keeps the ticket folded.'], church: ['She holds the ticket and touches her cross.', 'She whispers. “Thank you for waiting.”'], indo: ['She holds the ticket carefully. “Temani aku sebentar.”', 'She sits quietly.'], polite: ['She smiles, a little tight. “Hospitals make me formal.”', 'She keeps her bag on her lap.'], homely: ['She pats the chair beside her. “Sit. Waiting is easier with company.”', 'She keeps her voice soft.'], cool: ['She holds the ticket and waits.', 'She looks at you, not the posters.'] },
+};
+function placeChat(S, n) {
+  if (S.loc === 'clinic' && n.g === 'f' && n.preg && (n.preg.known || (n.tale && n.tale.told) || S.set.cheats)) return `${n.first} keeps one hand low on her stomach. “The clinic,” she says quietly. “I’d rather you heard it from me than from the waiting room.”`;
+  const bank = PLACE_CHAT[S.loc] && PLACE_CHAT[S.loc][n.per];
+  if (bank) return pick(bank);
+  const other = whoAt(S, S.loc).find(o => o.id !== n.id && o.met);
+  if (other && Math.random() < 0.45) return `${nm(other)} is here too, and pretends not to be listening.`;
+  return PLACE_STAY[S.loc] ? pick(PLACE_STAY[S.loc]) : '';
+}
 function meet(S, n, where, offer) {
   if (n.angry > S.day) { S.convo = { id: n.id, where, beats: 0, lines: [`${nm(n)} looks at you, and then past you. “We’ve got nothing to say to each other,” ${they(n)} says.`], topics: topicsFor(n), offer: false }; S.talked[n.id] = tick(S); return; }
   const p = P[n.per], first = !n.met, lines = []; n.met = true;
@@ -179,6 +305,8 @@ function meet(S, n, where, offer) {
   else if (!first) mayShow(S, n, 0.25);
   const him = introducesHim(S, n); if (him) lines.push(him);
   const tale = storyMeet(S, n, where); if (tale && !again) lines.push(tale);
+  const here = where === 'place' && PLACES[S.loc] ? placeChat(S, n) : ''; if (here && !again) lines.push(here);
+  if (!again && n.g === 'f' && raining(S) && RAIN_TALK[n.per] && (where === 'place' || where === 'lift')) lines.push(pick(RAIN_TALK[n.per]));
 }
 function topicsFor(n) { const all = Object.keys(TOPICS), out = new Set([pick(P[n.per].topics)]); while (out.size < 3) out.add(pick(all)); return [...out].sort(() => rnd() - 0.5); }
 function roleText(S, n) {

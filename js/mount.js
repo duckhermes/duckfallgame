@@ -67,6 +67,7 @@ function mountTurn(S, n, x, how) {   // your answer
   x.mount = null; x.partnerAro = Math.min(99, x.partnerAro + 4); x.playerAro = Math.min(99, x.playerAro + 3); S.player.dom = Math.min(100, (S.player.dom ?? 50) + 1); return [line, said(v.held)];
 }
 function breakFree(S, n, x, how) {   // trying to get out from under her
-  const v = sayAs(TAKING, n), win = Math.random() < resistOdds(S, n, how); x.lastTry = how; if (!win) { x.partnerAro = Math.min(100, x.partnerAro + 8); x.playerAro = Math.min(99, x.playerAro + 6); return [pick(TACTICS[how][3]), unsaid(x, v.kept) || pick(v.kept)]; }
-  Object.assign(x, { taken: null, inside: '', held: '', holder: '', lastTry: '', lead: 'you', leadFor: 6, claim: true }); x.act.cock = 'none'; for (const h of ['lh', 'rh']) if (x.act[h] === 'hold') x.act[h] = 'none'; S.player.dom = Math.min(100, (S.player.dom ?? 50) + 1.5); return [said(v.freed)];
+  const v = sayAs(TAKING, n), win = Math.random() < resistOdds(S, n, how); x.lastTry = how; if (!win) { if (x.taken) x.taken.loose = 0; x.partnerAro = Math.min(100, x.partnerAro + 8); x.playerAro = Math.min(99, x.playerAro + 6); return [pick(TACTICS[how][3]), unsaid(x, v.kept) || pick([].concat(v.kept))]; }
+  x.taken.loose = (x.taken.loose || 0) + 1; if (x.taken.loose < 2) { x.partnerAro = Math.min(100, x.partnerAro + 4); return [pick(TACTICS[how][2]), 'You get one hand free. She clamps her thighs and stays on you, breathing hard. She isn’t off you yet.']; }
+  Object.assign(x, { taken: null, inside: '', held: '', holder: '', lastTry: '', lead: 'you', leadFor: 6, claim: true }); x.act.cock = 'none'; for (const h of ['lh', 'rh']) if (x.act[h] === 'hold') x.act[h] = 'none'; S.player.dom = Math.min(100, (S.player.dom ?? 50) + 1.5); return [said([].concat(v.freed))];
 }
