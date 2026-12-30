@@ -88,7 +88,23 @@ const HOUR_NOTE = {
   bar: ['', '', '', 'The bar is just opening.', 'The bar is loud.', 'The bar is still going.'],
   gym: ['The gym is already busy.', 'The morning crowd is thinning.', 'The gym is quiet.', 'People come in after work.', 'The gym is busy again.', ''],
 };
-function arrive(S, loc) { const from = S.loc; if (walkInto(S, from, loc)) return; go(S, loc); const walk = walkLine(from, loc), note = passNote(S), hour = HOUR_NOTE[loc] && HOUR_NOTE[loc][S.block]; if (walk || note || hour) S.text = [walk, hour, note, ...S.text].filter(Boolean); storyEncounter(S, 'place') || comesOn(S) || approach(S); }
+const OVERHEAR = {
+  minah: '“Eh, later lah. Not here.”',
+  abg: '“Don’t look. Later I tell you.”',
+  tai: '“This is not a conversation for the corridor.”',
+  church: '“Please. Not where people can hear.”',
+  indo: '“Nanti saja. Jangan di sini.”',
+  polite: '“We’ll talk properly another time.”',
+  homely: '“Aiyah, the whole block will know by dinner.”',
+  cool: 'She answers with a look, and the other person stops talking.',
+};
+function overheard(S) {
+  if (!PLACES[S.loc]) return '';
+  const l = whoAt(S, S.loc).filter(n => n.met); if (l.length < 2 || Math.random() > 0.4) return '';
+  const a = pick(l), b = pick(l.filter(n => n.id !== a.id)), line = OVERHEAR[a.per] || 'They stop talking when they see you.';
+  return `${nm(a)} is talking to ${nm(b)}. ${line} They both look over when they notice you.`;
+}
+function arrive(S, loc) { const from = S.loc; if (walkInto(S, from, loc)) return; go(S, loc); const walk = walkLine(from, loc), note = passNote(S), hour = HOUR_NOTE[loc] && HOUR_NOTE[loc][S.block]; if (walk || note || hour) S.text = [walk, hour, note, ...S.text].filter(Boolean); if (storyEncounter(S, 'place') || comesOn(S) || approach(S)) return; const heard = overheard(S); if (heard) S.text.push(heard); }
 function moveTo(S, n, k) {   // the two of you go somewhere else, and she's really there until time moves on
   const c = S.convo, keen = c.near && welcomes(S, n), from = c.from || { at: c.where, loc: S.loc }; S.guest = S.out = null;
   if (k === 'home') { S.loc = 'home'; S.guest = n.id; } else if (k === 'hers') { S.loc = 'apt:' + n.apt; S.out = { id: n.id, to: k }; } else if (PLACES[k]) { S.loc = k; S.out = { id: n.id, to: k }; }
