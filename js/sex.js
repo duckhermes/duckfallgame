@@ -218,7 +218,7 @@ function sexMoves(S) {
   add('more', 'hold', '', 'Hold back', 'Slow down and last longer', early);
   for (const [k, label] of [['home', 'your place'], ['hers', 'her place'], ...emptyNooks(S).map(k => [k, TO[k] || k])]) if (k !== (x.spot || (isPrivate(S, n) ? (S.convo.where === 'home' ? 'home' : 'hers') : ''))) add('more', 'move', k, 'Go to ' + label, 'She decides', x.taken ? LOCKED : '');
   if (coverG(x.wear).lvl < 2) add('more', 'ask', 'self', 'Ask her to touch herself', n.knowExhib ? 'She loves being watched' : 'Some like an audience more than others');
-  if (isIn(x)) { const w = said(wish(S, n, x, 'inside')); add('more', 'cum', 'inside', 'Finish inside her', [x.condom ? 'With the condom on' : x.hidden ? 'She thinks you’re wearing one' : 'Without a condom', w.hint].filter(Boolean).join('. '), w.lock); }
+  if (isIn(x)) { const w = said(wish(S, n, x, 'inside')); add('more', 'cum', 'inside', 'Finish inside her', [x.condom ? 'With the condom on' : x.hidden ? 'She thinks you’re wearing one' : 'Without a condom', w.hint].filter(Boolean).join('. '), early); }
   if (x.act.cock === 'blow') { const w = said(wish(S, n, x, 'mouth')); add('more', 'cum', 'mouth', 'Finish in her mouth', w.hint, w.lock); }
   add('more', 'cum', 'on', !cockOut(x) ? `Finish in your ${x.you.bottom.s}` : isIn(x) ? 'Pull out and finish on her' : 'Finish on her', '', early || (x.taken ? LOCKED : '')); return o;
 }
@@ -226,7 +226,7 @@ function sexMoves(S) {
 function edgeMoves(S) {   // at 100 you choose: fight it and carry on, or finish, and where
   const x = S.sex, l = [{ kind: 'resist', arg: '', label: 'Resist, and keep going', hint: 'You won’t be asked again for a while' }];
   const n = S.npcs[x.id], said = w => ({ hint: wishHint[w], lock: w === 'no' ? 'She’s told you not to' : '' }), w = said(wish(S, n, x, isIn(x) ? 'inside' : 'mouth'));
-  if (isIn(x)) l.push({ kind: 'cum', arg: 'inside', label: 'Finish inside her', hint: [x.condom ? 'With the condom on' : x.hidden ? 'She thinks you’re wearing one' : 'Without a condom', w.hint].filter(Boolean).join('. '), lock: w.lock }); if (x.act.cock === 'blow') l.push({ kind: 'cum', arg: 'mouth', label: 'Finish in her mouth', ...w });
+  if (isIn(x)) l.push({ kind: 'cum', arg: 'inside', label: 'Finish inside her', hint: [x.condom ? 'With the condom on' : x.hidden ? 'She thinks you’re wearing one' : 'Without a condom', w.hint].filter(Boolean).join('. '), lock: '' }); if (x.act.cock === 'blow') l.push({ kind: 'cum', arg: 'mouth', label: 'Finish in her mouth', ...w });
   l.push({ kind: 'cum', arg: 'on', label: !cockOut(x) ? `Finish in your ${x.you.bottom.s}` : isIn(x) ? 'Pull out and finish on her' : 'Finish on her', hint: '', lock: x.taken && w.hint === wishHint.beg ? 'She won’t let go of you' : '' }); return l.map(m => ({ tab: 'edge', lock: '', ...m }));
 }
 
@@ -418,7 +418,7 @@ function finish(S, n, x, where) {   // [what you do, then how she takes it]
   const own = where === 'inside' ? x.condom ? `You bury your ${c} in her ${hole} and come hard, the condom still on.` : `You bury your ${c} in her ${hole} and come deep inside her.` : where === 'mouth' ? 'You come in her mouth, one hand braced beside her.' : !cockOut(x) ? `You come in your ${x.you.bottom.s}, pressed up against her.`
     : `${isIn(x) ? 'You pull out and come' : 'You come'} across her ${pos.up ? b.lvl ? b.item.s : `${bustWord(n)} breasts` : pos.face ? b.lvl ? b.item.s : 'stomach and breasts' : g.lvl ? g.item.s : g.skirt ? 'thighs' : 'back and ass'}.`;
   let together = ''; if (where === 'inside' && hot >= 85) { x.partnerAro = 100; together = `It tips her over with you. ${climax(S, n, x)}`; }
-  const asks = w === 'torn' && !x.told ? where === 'mouth' ? sayAs(FINISH, n).mouth[1] : said(FINALE[n.per].torn) : '';   // you didn't wait for the edge, so she says it now
+  const asks = !x.told && (w === 'torn' || w === 'no') && where !== 'on' ? where === 'mouth' ? sayAs(FINISH, n).mouth[1] : w === 'no' ? sayAs(FINISH, n).out : said(FINALE[n.per].torn) : '';   // you didn't wait for the edge, so she says it now
   x.done = true; x.touched = true; x.orgasms.player++; if (where === 'inside' && !x.condom) x.cream = (x.cream || 0) + 1; const after = takesIt(S, n, x, where, w, hot, !!together); return [asks, own, together, ...after, ...startGlow(S, n, x, where)].filter(Boolean);
 }
 
