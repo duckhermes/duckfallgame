@@ -1,11 +1,11 @@
 // Afterwards: still tangled up together, with nowhere to be. Tender things bring her closer, until she drifts off in your arms. Hungrier ones wake her up again,
 // until she wants another round, or can't wait for you to offer and pounces. x.glow holds it: her (her arousal), close, ready (how far you've got your strength back).
 const AFTERGLOW = {
-  minah: { start: 'She’s sprawled across you, grinning, hair everywhere. “Wah. Okay. That was something.”', tender: ['She traces your chest and hums.', 'She kisses your shoulder, lazy.', '“Don’t move yet, wei.”'], hot: ['She slides a hand down you. “Lagi?”', 'She climbs back on, not done.'], settle: 'She falls asleep on your arm, still smiling.', pounce: 'She rolls on top of you. “Again.”' },
-  abg: { start: 'She’s curled against you, glowing. “Oh my god. Okay.”', tender: ['She plays with your fingers.', 'She kisses your jaw.', '“Stay like this.”'], hot: ['“Again can?”', 'She climbs on top of you.'], settle: 'She drops off with her face in your neck.', pounce: '“Again,” she says, and climbs on.' },
+  minah: { start: ['She’s sprawled across you, grinning, hair everywhere. “Wah. Okay. That was something.”', 'She flops on you, laughing. “Okay. Wow.”', 'She grins into your neck. “Again later. First, lie here.”'], tender: ['She traces your chest and hums.', 'She kisses your shoulder, lazy.', '“Don’t move yet, wei.”'], hot: ['She slides a hand down you. “Lagi?”', 'She climbs back on, not done.', '“Not finished,” she says, and pulls you in.'], settle: ['She falls asleep on your arm, still smiling.', 'She drops off mid-laugh, face on your chest.', 'She sighs and sleeps, still holding you.'], pounce: ['She rolls on top of you. “Again.”', 'She climbs on, grinning. “Not done.”', '“Once more,” she says, already moving.'] },
+  abg: { start: ['She’s curled against you, glowing. “Oh my god. Okay.”', 'She giggles into your shoulder. “Wow. Okay.”', 'She stays on you. “Don’t move yet.”'], tender: ['She plays with your fingers.', 'She kisses your jaw.', '“Stay like this.”'], hot: ['“Again can?”', 'She climbs on top of you.', '“More,” she says, and pulls you in.'], settle: ['She drops off with her face in your neck.', 'She falls asleep with her fingers still in yours.', 'She sighs and sleeps against you.'], pounce: ['“Again,” she says, and climbs on.', 'She rolls on top of you. “Not done.”', '“Once more,” she giggles.'] },
   tai: { start: 'She lies back, composed again, one hand on your chest. “Well.”', tender: ['She traces a slow line down your arm.', 'She kisses you, unhurried.', '“Stay.”'], hot: ['“Once more,” she says.', 'She draws you back to her.'], settle: 'She drifts off against your shoulder.', pounce: 'She rolls on top of you. “Once more.”' },
   church: { start: 'She lies against you, quiet, one hand over her heart. “Oh.”', tender: ['She holds your hand.', 'She kisses your shoulder.', '“Don’t leave yet.”'], hot: ['“Again,” she whispers.', 'She hooks a leg over yours and pulls you in.'], settle: 'She falls asleep holding your hand.', pounce: 'She pulls you back down. “Please.”' },
-  indo: { start: 'Dia bersandar padamu, tersenyum. “Aduh.”', tender: ['Dia mengelus dadamu.', 'Dia mencium bahumu.', '“Jangan pergi dulu.”'], hot: ['“Lagi?”', 'Dia menarikmu kembali.'], settle: 'Dia tertidur di lenganmu.', pounce: '“Lagi,” katanya, dan menarikmu.' },
+  indo: { start: 'She leans against you, smiling. “Aduh.”', tender: ['She strokes your chest.', 'She kisses your shoulder, lightly.', '“Jangan pergi dulu.”'], hot: ['“Lagi?”', 'She pulls you back to her.'], settle: 'She falls asleep on your arm.', pounce: '“Lagi,” she says, and pulls you in.' },
   polite: { start: 'She lies against you, smiling. “That was lovely.”', tender: ['She strokes your arm.', 'She kisses your shoulder, and smiles.', '“Stay a while.”'], hot: ['“Again?”', 'She draws you closer.'], settle: 'She drifts off with a smile still on, one hand on your chest.', pounce: 'She pulls you back. “Once more.”' },
   homely: { start: 'She lies against you, flushed and happy. “Aiyah. Okay.”', tender: ['She pats your chest.', 'She kisses your cheek.', '“Stay a bit. The bed’s warm.”'], hot: ['“Another round?”', 'She pulls you back against her, smiling.'], settle: 'She falls asleep on your shoulder.', pounce: '“One more,” she says, and pulls you down.' },
   cool: { start: 'She lies against you, quiet. “Hm.”', tender: ['She traces your arm.', 'She kisses your shoulder, slowly.', '“Stay here.”'], hot: ['“Again.”', 'She draws you back without a word.'], settle: 'She falls asleep against you, still holding your hand.', pounce: 'She rolls you under her without a word.' },
@@ -25,7 +25,7 @@ const PILLOW = {
   abg: ['She makes up stories about the unit upstairs. Each one is worse.', '“Score?” she asks. You say eleven. “Okay, fair.”', 'She pulls the face you made at the end. It’s mean, and right.'],
   tai: ['“You’ll do,” she says. You ask what for. “I’m deciding.” She doesn’t look away', 'You argue, lazily, about whose leg has gone to sleep. She doesn’t look away', 'She asks you a real question, for once, and waits for the answer. She doesn’t look away'],
   church: ['You talk in whispers, though there’s nobody to wake. Her fingers find the cross at her throat', '“What are you thinking?” she asks. You tell her. She’s quiet, and then she squeezes your hand. Her fingers find the cross at her throat', 'She tells you about a day when she was happy. It was quite an ordinary day. This one’s like it, she says. Her fingers find the cross at her throat'],
-  indo: ['Kalian bicara pelan, walau tidak ada yang perlu dibangunkan.', '“Kamu pikir apa?” tanyanya. Kamu jawab. Dia meremas tanganmu.', 'Dia cerita hari biasa yang dia suka. Katanya, hari ini mirip.'],
+  indo: ['You talk quietly, though there’s nobody to wake.', '“Kamu pikir apa?” she asks. You tell her. She squeezes your hand.', 'She tells you about an ordinary day she loved. She says today feels like it.'],
   polite: ['She asks you for something you’ve never told anybody. You tell her. She doesn’t laugh. She smiles, a little flushed', 'You talk about nothing. She’s very good at nothing. She smiles, a little flushed', '“If I’d met you first,” she says, and doesn’t say before whom. She smiles, a little flushed'],
   homely: ['You keep your voices down. She laughs at how careful you both are.', '“Penny for it,” she says. You tell her. She squeezes your hand.', 'She talks about a quiet Sunday she loved. She says tonight feels like that.'],
   cool: ['Neither of you says much. It seems to be a conversation all the same. She waits', '“Don’t ask me what it means,” she says. You hadn’t. You’d been about to. She waits', 'She tells you a dream she had. You’re nearly sure you’re in it. She waits'],
@@ -34,11 +34,11 @@ const PILLOW = {
   mysterious: ['Neither of you says much. It seems to be a conversation all the same.', '“Don’t ask me what it means,” she says. You hadn’t. You’d been about to.', 'She tells you a dream she had. You’re nearly sure you’re in it.'],
 };
 const NOT_YET = {
-  minah: '“Tease lah,” she says, flops back on you, and bites your shoulder, laughing.',
-  abg: '“Mean,” she says, drops back onto you, and nips your shoulder.',
+  minah: ['“Tease lah,” she says, flops back on you, and bites your shoulder, laughing.', '“Mean,” she says, and drops back onto you, laughing.', '“Okay, okay. Later.” She stays close.'],
+  abg: ['“Mean,” she says, drops back onto you, and nips your shoulder.', '“Okay. Later,” she says, and stays on you.', 'She pouts, then laughs, and settles.'],
   tai: '“Fine,” she says. “You’ve got ten minutes.” She doesn’t get off you straight away. She doesn’t look away',
   church: '“Sorry,” she says, laughing, hiding her face. “You just looked so nice.” She curls up again. Her fingers find the cross at her throat',
-  indo: '“Maaf,” katanya, menutup wajah. “Kamu kelihatan enak.” Dia meringkuk lagi.',
+  indo: '“Maaf,” she says, hiding her face. “Kamu kelihatan enak.” She curls up again.',
   polite: '“Cruel,” she says, and settles down on you instead, and kisses your chin. She smiles, a little flushed',
   homely: 'She hides her face and laughs. “You looked too good. That’s all.”',
   cool: 'She looks at you for a moment longer, and then folds herself down along you, humming with it. She waits', charming: '“Cruel,” she says, and settles down on you instead, and kisses your chin.', funny: '“Tease,” she says, and flops back down against you, and bites your shoulder.', gentle: '“Sorry,” she says, laughing, hiding her face. “You just looked so nice.” She curls up again.', confident: '“Fine,” she says. “You’ve got ten minutes.” She doesn’t get off you straight away.', mysterious: 'She looks at you for a moment longer, and then folds herself down along you, humming with it.' };
@@ -47,7 +47,7 @@ const MOST_ROUNDS = 4, cuddly = n => clamp(1.15 - n.dom / 400 + (P[n.per].vibe =
 function startGlow(S, n, x, where) {   // not when there's an audience, and not when she's furious
   if (x.cross || x.betrayed || x.caught || x.seen) return []; const inside = where === 'inside', kind = SURF[x.surf].kind;
   x.glow = { her: clamp(x.partnerAro * 0.45 + (x.orgasms.partner ? 0 : 28) + (x.again ? 12 : 0) + (n.lib - 60) / 5, 10, 70), close: x.dazed ? 30 : x.orgasms.partner ? 18 : 5, ready: x.again ? 40 : 15, inside, turns: 0, last: '', rep: 0, talks: 0, sore: x.orgasms.partner > 2 || !!x.dazed };
-  return [`${pick(inside ? TANGLED.inside : TANGLED[kind])}${x.dazed ? '' : ' ' + AFTERGLOW[n.per].start}`];
+  return [`${pick(inside ? TANGLED.inside : TANGLED[kind])}${x.dazed ? '' : ' ' + said(AFTERGLOW[n.per].start)}`];
 }
 const roundsLeft = x => (x.round || 1) < MOST_ROUNDS;
 function glowMoves(S) {   // what you can do, and what's in the way
@@ -58,7 +58,7 @@ function pillow(S, n, x) {   // people say things, afterwards
   const g = x.glow, v = P[n.per].vibe; if (g.talks++ < 2) {
     const k = learnPref(n); if (k && Math.random() < 0.6) return `She tells you what she likes, half asleep. ${k.like ? `She has a weakness for ${PREFS[k.k].label}.` : `${cap(PREFS[k.k].label)} does nothing for her.`}`;
     if (!n.knowPast) { n.knowPast = true; return `You ask, and she doesn’t mind being asked. ${confess(n)}`; } if (!n.knowSecret && n.tr >= 45) { n.knowSecret = true; return `She goes quiet, and then she tells you something she doesn’t tell people. ${P[n.per].secret}`; }
-    if (secretly(n) && !x.compared) return aboutHim(S, n, sayAs(PARTNER, n).after);
+    if (secretly(n) && !x.compared) return aboutHim(S, n, said(sayAs(PARTNER, n).after));
   } return unsaid(x, sayAs(PILLOW, n)) || 'You run out of things to say, and it doesn’t matter.';
 }
 function glowTurn(S, k) {
@@ -67,22 +67,22 @@ function glowTurn(S, k) {
   g.her = clamp(g.her + (h > 0 ? h * (0.6 + n.lib / 125) * wear * hit * (sore ? 0.4 : 1) : h), 0, 100); g.close = clamp(g.close + c * cuddly(n) * wear, 0, 100); g.ready = clamp(g.ready + r + (n.lib > 70 ? 2 : 0), 0, 100); if (soft) up(n, 'tr', 0.5);
   const lines = (soft ? a.tender : a.hot).filter(t => !(hush && t.includes('“'))), out = [k === 'talk' ? hush ? 'You talk to her quietly. She can’t answer yet, but she’s listening.' : pillow(S, n, x) : pick(GLOW_DO[k])]; if (sore) out.push(TOO_MUCH); else if (k !== 'talk') out.push(unsaid(x, lines) || unsaid(x, HERS_AFTER[soft ? 'tender' : 'hot']));
   if (g.close >= 100 && g.close > g.her && !g.asked) { g.asked = true; const step = wouldAsk(S, n, 0.7); if (step) { g.over = 'ask'; g.ask = step; x.text = [...out, 'She’s nearly asleep. Then she isn’t.', proposes(S, n, step)].filter(Boolean); return true; } }
-  if (g.close >= 100 && g.close > g.her) { g.over = 'cuddle'; x.text = [...out, a.settle].filter(Boolean); return true; }
-  if (g.her >= 100) { if (roundsLeft(x)) { g.pounce = true; x.text = [...out, a.pounce].filter(Boolean); return true; } g.her = 70; g.close = clamp(g.close + 20, 0, 100); out.push('She wants to. You can see her wanting to. Then she laughs, and gives up, and lets her head drop. Neither of you has another one in you.'); }
+  if (g.close >= 100 && g.close > g.her) { g.over = 'cuddle'; x.text = [...out, said(a.settle)].filter(Boolean); return true; }
+  if (g.her >= 100) { if (roundsLeft(x)) { g.pounce = true; x.text = [...out, said(a.pounce)].filter(Boolean); return true; } g.her = 70; g.close = clamp(g.close + 20, 0, 100); out.push('She wants to. You can see her wanting to. Then she laughs, and gives up, and lets her head drop. Neither of you has another one in you.'); }
   else if (Math.random() < 0.35) { const hot = Math.random() < g.her / 100 + (n.lib - 60) / 200; out.push(unsaid(x, HERS_AFTER[hot ? 'hot' : 'tender'])); if (hot) { g.her = Math.min(99, g.her + 5); g.ready = Math.min(100, g.ready + 12); } else g.close = Math.min(99, g.close + 4); }
   if (x.spot && x.spot !== 'toilet' && g.turns >= 5) { g.over = 'move'; out.push(x.spot === 'lift' ? 'The lift gives a lurch. Somebody’s called it. You look at each other, and start hunting for your clothes.' : 'There are footsteps somewhere. They’re not close, but they’re closer than they were. You look at each other, and start hunting for your clothes.'); }
   x.text = out.filter(Boolean); return true;
 }
 function glowPick(S, how) {   // again, or how you take being pounced on: let, fight or off
   const x = S.sex, g = x && x.glow, n = x && S.npcs[x.id]; if (!g) return false;
-  if (g.over === 'ask') { if (!['yes', 'no'].includes(how)) return false; g.over = 'cuddle'; x.text = [how === 'yes' ? SAID[g.ask] : 'You tell her you’d rather leave things as they are.', how === 'yes' ? become(S, n, g.ask) : turnDown(S, n), AFTERGLOW[n.per].settle]; return true; }
+  if (g.over === 'ask') { if (!['yes', 'no'].includes(how)) return false; g.over = 'cuddle'; x.text = [how === 'yes' ? SAID[g.ask] : 'You tell her you’d rather leave things as they are.', how === 'yes' ? become(S, n, g.ask) : turnDown(S, n), said(AFTERGLOW[n.per].settle)]; return true; }
   if (how === 'again') { if (g.pounce || g.over || againLock(x)) return false; x.again = true; x.partnerAro = Math.max(x.partnerAro, g.her); return goAgain(S); }
-  if (!g.pounce) return false; if (how === 'off') { g.pounce = false; g.her = 55; g.close = Math.min(95, g.close + 12); x.text = ['You catch her by the hips, and laugh, and tell her not yet.', sayAs(NOT_YET, n)]; return true; }
+  if (!g.pounce) return false; if (how === 'off') { g.pounce = false; g.her = 55; g.close = Math.min(95, g.close + 12); x.text = ['You catch her by the hips, and laugh, and tell her not yet.', said(sayAs(NOT_YET, n))]; return true; }
   x.again = true; x.partnerAro = 65; const condom = x.condom === true; goAgain(S);
   if (how === 'fight') { if (!x.fight) startFight(S, n); x.text = ['You’re not having that. You get a grip on her and push back, and she laughs in your face, and pushes harder.']; return true; }
   x.fight = null; const o = sexMoves(S).filter(m => m.kind === 'pos').map(m => m.arg.split('.')).filter(([k]) => POS[k].role === 'bottom' && !POS[k].up && !POS[k].down), astride = o.filter(([k]) => ['cowgirl', 'lap', 'squatwall'].includes(k)), l = astride.filter(([, s]) => s === x.surf), to = pick(l.length ? l : astride.length ? astride : o); if (to) setPos(S, ...to); x.lead = 'her'; x.leadFor = 6;
   x.text = [pick(['You let her. You’re not sure you could have stopped her.', 'You lie back and let it happen to you.', 'You put your hands up, and she grins, and takes them.']), condom ? 'She finds another condom, and rolls it on you herself, not very patiently.' : '', posNow(x)].filter(Boolean); return true;
 }
 function glowEnd(S, how) {   // 'cuddle': you stay until she's asleep, or near enough. 'up': you get up
-  const x = S.sex, g = x && x.glow; if (!g || g.pounce || g.over === 'ask') return false; const n = S.npcs[x.id]; if (how === 'cuddle' && g.over !== 'move') { up(n, 'tr', 3 + g.close / 14); charm(S, n, 2 + g.close / 25); x.cuddled = true; if (g.over !== 'cuddle') x.cuddleText = AFTERGLOW[n.per].settle; } endSex(S); return true;
+  const x = S.sex, g = x && x.glow; if (!g || g.pounce || g.over === 'ask') return false; const n = S.npcs[x.id]; if (how === 'cuddle' && g.over !== 'move') { up(n, 'tr', 3 + g.close / 14); charm(S, n, 2 + g.close / 25); x.cuddled = true; if (g.over !== 'cuddle') x.cuddleText = said(AFTERGLOW[n.per].settle); } endSex(S); return true;
 }

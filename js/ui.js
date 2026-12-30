@@ -64,7 +64,7 @@ function person1(n, a = 'talk') { const p = n.met || S.set.cheats; return `<li><
 function vHere() {
   if (S.scene) { const n = S.npcs[S.scene.id]; return `<div class="story scene">${paras([S.scene.pages[S.scene.i]])}</div><div class="acts one">${btn('page', S.scene.i + 1 < S.scene.pages.length ? 'Go on' : 'Close', '', 'main')}</div>`; }
   if (S.sex) return vSex();
-  if (S.show) { const n = S.npcs[S.show.id]; return `<h2>${nameBtn(n.id, true)}</h2><div class="story">${paras([...(S.convo ? S.convo.lines : S.text), ...(S.show.at ? [`Across the way there’s a light on in ${n.apt}. It’s ${nm(n)}.`] : []), SHOW[n.per][S.show.at]])}</div><div class="acts">${btn('look', 'Look', 'yes', 'main')}${btn('look', 'Look away', 'no')}</div>`; }
+  if (S.show) { const n = S.npcs[S.show.id]; return `<h2>${nameBtn(n.id, true)}</h2><div class="story">${paras([...(S.convo ? S.convo.lines : S.text), ...(S.show.at ? [`Across the way there’s a light on in ${n.apt}. It’s ${nm(n)}.`] : []), (S.show.line || (S.show.line = said(SHOW[n.per][S.show.at])))])}</div><div class="acts">${btn('look', 'Look', 'yes', 'main')}${btn('look', 'Look away', 'no')}</div>`; }
   if (S.convo) return vConvo();
   let desc = '', people = '', acts = ''; const pay = `Earns about ${money(baseRent(S.setup) * 0.45 * JOBS[S.setup.job].pay)}`, home = row('go', 'Go home', 'home', 'Back to your apartment');
   if (S.loc === 'home') {
