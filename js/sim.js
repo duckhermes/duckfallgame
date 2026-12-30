@@ -180,7 +180,7 @@ function newDay(S, out) {
     const l = all.filter(x => x.g !== n.g && !isKin(n, x) && x.id !== n.rel.id && !x.affair && x.apt && x.apt !== n.apt && !x.times && (!x.rel || x.loy < 55 || isOpen(x))), o = l.length ? weighted(l.map(x => [x, compatible(n, x) ** 3 * (1 + (tieOf(S, n, x) || { v: 0 }).v / 20)])) : null;
     if (o) startAffair(S, n, o);
   }
-  socialDay(S); storyDay(S);
+  socialDay(S); pregDay(S); storyDay(S);
   if (weekday(S) === 0) {
     const due = rentDue(S) + S.owed;
     if (S.money >= due) { S.money -= due; S.owed = 0; out.push(`Rent day. ${cash(S.setup, due)} leaves your account, and you’re square for the week.`); }
