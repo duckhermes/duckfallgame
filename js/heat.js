@@ -140,6 +140,7 @@ const GOING = {   // arriving somewhere together
   home: 'She walks round your apartment, reading the spines of your books.', hers: 'She lets you in and kicks a pair of shoes out of the way. It smells of her. The door clicks shut, and there’s nobody else in.', lift: 'You hold the lift for her. The doors close, and there’s only the two of you and the hum of it.', toilet: 'You go first. A minute later she slips in after you and slides the bolt across.',
   laundry: 'The laundry room is warm and smells of soap.', gym: 'The gym smells of rubber mats, and the mirror doubles the pair of you.', garden: 'You walk her out to the garden, and find a bench by the hedge.', rooftop: 'You climb the last of the stairs to the rooftop, and the city opens out in front of you.', cafe: 'You get a table by the window in the café.', bar: 'You find two stools at the end of the bar.',
   minimart: 'The minimart is bright and cold, and the drinks fridge hums.', court: 'You walk her out to the hard court, and the floodlights click on.', bikes: 'The bicycle bay is narrow. The racks leave room for the two of you and nobody else.', parcels: 'The parcel room is tight with lockers. The door swings shut behind you.',
+  stairs: 'The stairwell is quiet enough to hear both of you breathing.', corridor: 'The corridor is empty for the moment. A television murmurs behind one door.', playground: 'The playground is empty. The swings move a little in the wind.', supper: 'The supper stall is hot and bright. The cook doesn’t look up.', clinic: 'The clinic is quiet. The chairs are cold, and the corridor smells of antiseptic.',
 };
 const ARRIVE = {   // what she does when you get somewhere together. The room itself stays in GOING
   minah: {
@@ -157,6 +158,11 @@ const ARRIVE = {   // what she does when you get somewhere together. The room it
     court: ['The floodlights click on. She laughs and kicks off her slippers. “Race you. Loser pays supper.”', 'She walks onto the court and spins once under the lights.', '“Nobody here,” she says, pleased. “Good. I shout when I’m happy.”'],
     bikes: ['The bay is narrow. She squeezes past a rack and pulls you in after her. “Tight. I like tight.”', 'She leans on a bicycle and grins. “Private enough.”', '“Don’t knock the bikes,” she whispers, then laughs because she just did.'],
     parcels: ['The lockers click behind you. She laughs, a bit too loud, and covers her mouth.', '“Parcel room,” she says. “Very romantic. Don’t tell anyone.”', 'She backs against the lockers and grins. “Door shut. Good.”'],
+    stairs: ['She stops on the landing and laughs. “Stairs. Very exercise. Come closer.”', 'She sits on a step and pats the one beside her. “Nobody uses this. Their loss.”', '“Shh,” she says, still grinning. “The whole block can hear.”'],
+    corridor: ['She glances down the corridor and pulls you toward the wall. “Your floor. Don’t shout my name.”', 'She leans by your door and grins. “So near. So dangerous.”', '“Corridor,” she whispers. “If a door opens, we were talking only.”'],
+    playground: ['She sits on a swing and kicks once. “Wah, I haven’t done this in years.”', 'She laughs at the empty slide. “Catch me. No, don’t. Okay, catch me.”', '“Playground at night,” she says. “My makcik would faint. Again.”'],
+    supper: ['She orders before you sit. “Fried rice. And you. Sit.”', 'She pulls a stool close. “Eat. Then we see.”', 'The wok flares. She laughs and bumps your knee under the table.'],
+    clinic: ['She holds her number ticket and laughs, nervous. “Don’t look so worried. I’m fine.”', 'She sits and keeps your sleeve. “Wait with me. Please.”', '“Clinic,” she says quietly. “Thank you for coming.”'],
   },
   abg: {
     home: ['“So this is your place,” she says, already opening a cupboard. “Hmm. Okay. I can work with this.”', 'She toes off her slippers and looks around. “Cute. A bit sad. I fix.” She laughs.', '“Invite me and then hide the mess?” She grins. “Too late. I see everything.”'],
@@ -173,6 +179,11 @@ const ARRIVE = {   // what she does when you get somewhere together. The room it
     court: ['The lights click on. She kicks off her slippers. “Race. Loser treat.”', 'She spins once under the floodlights, laughing.', '“Empty court,” she says. “I can be loud.”'],
     bikes: ['She squeezes past a rack and pulls you in. “Tight. Okay.”', 'She leans on a bike and grins. “Private.”', 'She knocks a bell, freezes, then giggles.'],
     parcels: ['The door shuts. She giggles and covers her mouth.', '“Parcel room,” she whispers. “Don’t tell.”', 'She leans on the lockers and grins. “Okay. Now.”'],
+    stairs: ['She giggles on the landing. “Stairs. So bad. I like.”', 'She sits and tugs you down. “Quick. Before someone come.”', '“Shh,” she says, and doesn’t stop smiling.'],
+    corridor: ['She checks the corridor, then your mouth. “Your floor. Crazy.”', 'She leans on the wall and giggles. “Someone will see.”', '“Don’t knock,” she whispers. “Not yet.”'],
+    playground: ['She takes a swing and laughs. “Push. Gently. Okay, not gently.”', 'She sits in the sand and grins. “Childish. I know.”', '“Nobody here,” she says. “Good.”'],
+    supper: ['She waves at the cook. “Two. Spicy.” Then she grins at you.', 'She steals from your plate and laughs.', '“Supper date,” she says. “Very boyfriend. Don’t tell.”'],
+    clinic: ['She twists the ticket and giggles, too bright. “I’m okay. Sit.”', 'She keeps your hand under the chair.', '“Wait with me,” she says. “Please.”'],
   },
   tai: {
     home: ['She sets her bag on your table and looks the room over. “This is you, then. Don’t perform.”', 'She sets her bag down and looks round once. “Smaller than mine. We’ll manage.”', '“Your place,” she says. “I’ll decide what stays.”'],
@@ -189,6 +200,11 @@ const ARRIVE = {   // what she does when you get somewhere together. The room it
     court: ['The lights come on. She looks at the empty court. “Fine.”', 'She stands under the floodlights, unbothered.', '“Nobody booked it,” she says. “Good.”'],
     bikes: ['She steps into the narrow bay. “Close enough.”', 'She glances at the racks. “This will do.”', '“Don’t lean on the bikes,” she says, and leans on you instead.'],
     parcels: ['The door shuts. She checks the lockers once. “Private.”', 'She stands among the parcels, composed.', '“Quickly,” she says. “Before someone collects a box.”'],
+    stairs: ['She stops on the landing and looks down at you. “Private enough.”', 'She rests a hand on the rail. “Don’t waste the quiet.”', '“Stairs,” she says. “Keep your voice down.”'],
+    corridor: ['She glances at the doors. “Your floor. Behave.”', 'She stands close, composed. “If anyone asks, we met by accident.”', '“Corridor,” she says. “Briefly.”'],
+    playground: ['She looks at the empty swings. “Sentimental. Fine.”', 'She sits on the bench, not the sand.', '“Nobody fashionable comes here,” she says. “Good.”'],
+    supper: ['She looks at the stools, then sits anyway. “One plate. Then we leave.”', 'She orders plainly. “Something decent.”', '“Don’t let the smoke get in my hair,” she says, and stays.'],
+    clinic: ['She sits straight, ticket folded small. “You didn’t have to come.”', 'She doesn’t look at the other patients. She looks at you.', '“Wait,” she says. “I would rather not do this alone.”'],
   },
   church: {
     home: ['She steps inside and folds her hands. “Your apartment,” she says softly. “It’s… you.”', 'She looks round your apartment, shy. “Thank you for letting me see it.”', '“Your place,” she whispers. “I shouldn’t be this glad.”'],
@@ -205,6 +221,11 @@ const ARRIVE = {   // what she does when you get somewhere together. The room it
     court: ['The floodlights startle her. She laughs softly.', 'She stands at the edge of the court. “It’s so open.”', '“Nobody’s playing,” she says. “Good.”'],
     bikes: ['She edges into the bay and holds your sleeve.', 'She glances at the racks, then at you.', '“It’s narrow,” she whispers. “Stay.”'],
     parcels: ['The door shuts. She jumps, then laughs at herself.', 'She stands among the lockers, pink.', '“Someone could come for a parcel,” she whispers.'],
+    stairs: ['She stops on the landing, hand on the rail. “Someone could come down.”', 'She keeps close on the stairs. “Stay with me.”', '“The stairwell,” she whispers. “I shouldn’t like how quiet it is.”'],
+    corridor: ['She looks at your door, then away. “Your floor. I’m only walking you.”', 'She stands close enough that her sleeve touches yours.', '“If a neighbour looks out,” she whispers, “we were talking.”'],
+    playground: ['She watches the empty swings and smiles. “I used to bring… never mind.”', 'She sits on the bench and leaves room, then doesn’t.', '“It’s peaceful when the children have gone,” she says.'],
+    supper: ['She looks at the stall, unsure, and stays close. “Just tea?”', 'She sits and folds her hands. “This is nice. And a bit wicked.”', '“Don’t let me order too much,” she says, smiling.'],
+    clinic: ['She holds the ticket in both hands. “Thank you for waiting with me.”', 'She sits and touches the cross at her throat.', '“I didn’t want to come alone,” she says quietly.'],
   },
   indo: {
     home: ['She steps in and looks round, shy. “Jadi ini rumahmu,” she says. “Rapi. Atau kamu rapi untuk aku?”', 'She smiles at your shelves. “Boleh aku lihat?”', '“Rumahmu,” she says softly. “Aku senang kamu ajak aku.”'],
@@ -221,6 +242,11 @@ const ARRIVE = {   // what she does when you get somewhere together. The room it
     court: ['The lights startle her. She laughs softly.', 'She stands at the edge. “Luas sekali.”', '“Tidak ada orang,” she says. “Bagus.”'],
     bikes: ['She edges in and holds your sleeve. “Sempit.”', 'She looks at the bicycles, then back at you.', '“Pelan,” she whispers.'],
     parcels: ['The door shuts. She jumps, then laughs.', 'She stands by the lockers, pink.', '“Nanti ada yang ambil paket,” she whispers.'],
+    stairs: ['She stops on the landing. “Tangga. Pelan-pelan.”', 'She holds the rail, then your sleeve.', '“Jangan ribut,” she whispers.'],
+    corridor: ['She looks down the corridor and steps closer. “Lantai kamu.”', 'She stands by your door, shy. “Sebentar saja.”', '“Kalau ada orang,” she whispers, “kita bicara saja.”'],
+    playground: ['She sits on the bench and smiles. “Sepi. Bagus.”', 'She watches the swings. “Dulu aku suka.”', '“Di sini tenang,” she says.'],
+    supper: ['She looks at the menu, then at you. “Kamu pilih.”', 'She sits close on the stool. “Makan dulu.”', '“Pedas?” she asks, and smiles.'],
+    clinic: ['She holds the ticket carefully. “Temani aku.”', 'She sits and keeps her voice low.', '“Terima kasih sudah datang,” she says.'],
   },
   polite: {
     home: ['She steps in and smiles at the room. “So this is your place,” she says. “I like seeing the unguarded version.”', 'She hangs her bag neatly and looks round. “Thank you for having me.”', '“Your place,” she says. “I was hoping you’d ask.”'],
@@ -237,6 +263,11 @@ const ARRIVE = {   // what she does when you get somewhere together. The room it
     court: ['The lights come on. She laughs softly.', 'She stands on the empty court. “Open air. Still private enough.”', '“Nobody booked it,” she says.'],
     bikes: ['She steps into the bay and smiles. “Cosy.”', 'She looks along the racks and nods. “Private enough.”', '“Mind the pedals,” she says, amused.'],
     parcels: ['The door shuts. She smiles. “Well. That’s us hidden.”', 'She stands by the lockers, flushed.', '“If someone comes for a parcel,” she says, “we were looking for mine.”'],
+    stairs: ['She stops on the landing and smiles. “The scenic route.”', 'She rests on the rail. “A minute. Then we behave.”', '“Stairwell,” she says. “How romantic. Don’t tell my colleagues.”'],
+    corridor: ['She glances at the doors and lowers her voice. “Your floor. I’ll be brief.”', 'She stands close, polite and not leaving.', '“If anyone asks,” she says, “I was returning something.”'],
+    playground: ['She looks at the swings and laughs softly. “I haven’t sat on one in years.”', 'She takes the bench. “Just for a minute.”', '“This is ridiculous,” she says, pleased.'],
+    supper: ['She looks at the stools and sits. “I haven’t done this in ages.”', 'She orders carefully. “Something I can eat without ruining the blouse.”', '“Supper,” she says. “Don’t look so surprised.”'],
+    clinic: ['She holds the ticket and smiles, a little tight. “Thank you for coming.”', 'She sits and keeps her bag on her lap.', '“I didn’t want the waiting room to myself,” she says.'],
   },
   homely: {
     home: ['She steps in and looks round, smiling. “So this is your place, dear. Show me the kitchen. I judge a home by the kitchen.”', 'She toes her shoes off and laughs. “Cosy. I like cosy.”', '“Invite an aunty in and she rearranges you,” she says. “Don’t worry. I’ll only rearrange the cushions.”'],
@@ -253,6 +284,11 @@ const ARRIVE = {   // what she does when you get somewhere together. The room it
     court: ['The lights come on. She laughs. “Aiyah, bright.”', 'She stands on the empty court.', '“Nobody here. Good. I can laugh loud.”'],
     bikes: ['She squeezes into the bay and laughs. “Tight squeeze, dear.”', 'She holds your arm by the racks.', '“Mind the pedals.”'],
     parcels: ['The door shuts. She laughs and fans herself.', 'She stands by the lockers. “Very secret.”', '“If someone comes,” she says, “we were checking a parcel.”'],
+    stairs: ['She stops on the landing and fans herself. “Aiyah, stairs.”', 'She sits and pats the step. “Rest. Then gossip.”', '“The whole block uses the lift,” she says. “Good. More stairs for us.”'],
+    corridor: ['She looks down the corridor and lowers her voice. “Your floor. I only came to see.”', 'She stands by your door with a container she may or may not have brought.', '“If a neighbour asks,” she says, “I was feeding you.”'],
+    playground: ['She sits on the bench and laughs. “The children have gone. Good.”', 'She watches the swings. “I used to push them for hours.”', '“Sit,” she says. “Nobody needs us for a minute.”'],
+    supper: ['She orders for both of you. “Eat. You’re too thin.”', 'She pulls the stool closer. “Supper. No arguments.”', '“The stall uncle knows me,” she says. “Be nice.”'],
+    clinic: ['She holds the ticket and pats your arm. “Sit. I’ll wait too.”', 'She keeps her voice soft in the waiting room.', '“Thank you for coming, dear.”'],
   },
   cool: {
     home: ['She walks in and looks once round the room. “So this is it,” she says. She doesn’t sit until she’s seen the window.', 'She sets her book down and stays standing. “Show me.”', 'She closes your door herself. “Your place. All right.”'],
@@ -269,10 +305,15 @@ const ARRIVE = {   // what she does when you get somewhere together. The room it
     court: ['The lights come on. She looks up once.', 'She stops at the centre line and waits.', '“Empty,” she says.'],
     bikes: ['She steps into the bay and stops.', 'She glances at the racks.', '“Close,” she says.'],
     parcels: ['The door shuts. She listens.', 'She stands by the lockers.', '“Quiet,” she says.'],
+    stairs: ['She stops on the landing and listens.', 'She sits one step below you. She waits.', 'The stairwell. She stays close and says nothing.'],
+    corridor: ['She looks down the corridor, then at your door.', 'She stands close to the wall. She waits.', '“Your floor,” she says. That’s all.'],
+    playground: ['She sits on the bench and watches the empty swings.', 'She doesn’t take a swing. She stays.', '“Quiet,” she says.'],
+    supper: ['She takes the end stool.', 'She orders with a nod.', 'She eats slowly and stays.'],
+    clinic: ['She holds the ticket and sits.', 'She doesn’t look at the posters. She looks at you.', '“Stay,” she says.'],
   },
 };
 const goingLine = (n, k) => { const t = n && ARRIVE[n.per] && ARRIVE[n.per][k]; return t ? said(t) : GOING[k]; };
-const TO = { home: 'your place', hers: 'her place', lift: 'the lift', toilet: 'the toilets', laundry: 'the laundry room', gym: 'the gym', garden: 'the garden', rooftop: 'the rooftop', cafe: 'the café', bar: 'the bar', minimart: 'the minimart', court: 'the hard court', bikes: 'the bicycle bay', parcels: 'the parcel room' };
+const TO = { home: 'your place', hers: 'her place', lift: 'the lift', toilet: 'the toilets', laundry: 'the laundry room', gym: 'the gym', garden: 'the garden', rooftop: 'the rooftop', cafe: 'the café', bar: 'the bar', minimart: 'the minimart', court: 'the hard court', bikes: 'the bicycle bay', parcels: 'the parcel room', stairs: 'the stairwell', corridor: 'the corridor', playground: 'the playground', supper: 'the supper stall', clinic: 'the clinic' };
 const placed = (t, k, aloud) => { const to = aloud && k === 'hers' ? 'my place' : TO[k]; return t.replace('{To}', cap(to)).replace('{to}', to).replace('{at}', k === 'rooftop' ? 'on the rooftop' : 'in ' + to); };
 const askLine = (who, k) => { const t = typeof who === 'string' ? ASK[who] : sayAs(ASK, who); return said(t[k]) || placed(said(t.quiet), k); };
 // ---------- a light touch, and a hard one ----------

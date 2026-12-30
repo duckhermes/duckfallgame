@@ -10,7 +10,7 @@ const shiftPay = S => { const b = baseRent(S.setup), j = JOBS[S.setup.job]; retu
 const tell = (S, ...t) => { S.text = t.filter(Boolean); };
 const isPrivate = (S, n) => ['home', 'apt'].includes(S.convo && S.convo.where) && !withPartner(S, n) && !(S.convo.where === 'apt' && familyIn(S, n)) && !(S.convo.where === 'home' && livesHere(S, n).length);
 // Quiet corners where the two of you might not be seen, the hours they're quiet, and the odds of being walked in on.
-const NOOKS = { lift: [[0, 1, 2, 3, 4, 5], 0.12], laundry: [[0, 1, 2, 3, 4], 0.16], gym: [[0, 4], 0.14], garden: [[4], 0.12], rooftop: [[4, 5], 0.08], toilet: [[0, 1, 2, 3, 4, 5], 0.06], bikes: [[0, 1, 2, 3, 4, 5], 0.1], parcels: [[0, 1, 2, 3, 4], 0.1] }, TOILETS = ['cafe', 'bar', 'gym'];
+const NOOKS = { lift: [[0, 1, 2, 3, 4, 5], 0.12], laundry: [[0, 1, 2, 3, 4], 0.16], gym: [[0, 4], 0.14], garden: [[4], 0.12], rooftop: [[4, 5], 0.08], toilet: [[0, 1, 2, 3, 4, 5], 0.06], bikes: [[0, 1, 2, 3, 4, 5], 0.1], parcels: [[0, 1, 2, 3, 4], 0.1], stairs: [[0, 1, 2, 3, 4, 5], 0.11], corridor: [[4, 5], 0.07] }, TOILETS = ['cafe', 'bar', 'gym', 'clinic'];
 const nook = (S, n) => { const c = S.convo, k = c && (c.where === 'lift' || c.where === 'toilet' ? c.where : c.where === 'place' ? S.loc : ''); return NOOKS[k] && NOOKS[k][0].includes(S.block) && (k === c.where || whoAt(S, k).every(x => x.id === n.id)) ? k : ''; };
 // She may offer to show herself. The player looks or doesn't; her private details are learned only by looking, or by intimacy.
 const mayShow = (S, n, odds) => { if (S.did['s' + n.id] || !wants(S, n, 'show') || !(isPrivate(S, n) || nook(S, n)) || Math.random() > odds) return; S.did['s' + n.id] = 1; S.show = { id: n.id, at: 0, line: said(SHOW[n.per][0]) }; };
@@ -46,7 +46,27 @@ function approach(S) {   // someone who's been thinking about you comes over
   const hot = l.filter(maxed); if (hot.length && Math.random() < 0.75) { const n = pick(hot), before = S.text; meet(S, n, 'place'); if (takeHer(S, n, [...before, `${nm(n)} sees you, and comes straight over.`])) return; }
   const n = weighted(l.map(n => [n, 0.1 + forward(n)])); if (Math.random() > 0.12 + forward(n)) return; const before = S.text; meet(S, n, 'place'); S.convo.lines.unshift(...before, `${nm(n)} sees you, and comes straight over.`); herAsk(S, n, 0.25);
 }
-function arrive(S, loc) { go(S, loc); storyEncounter(S, 'place') || comesOn(S) || approach(S); }
+const WALKS = {
+  stairs: ['You take the stairs. Your footsteps come back at you off the walls.', 'The stairwell smells of rain and someone’s dinner.', 'You climb, one hand on the rail, and listen for who else is using it.'],
+  corridor: ['You step out into the corridor. A door shuts somewhere along it.', 'The corridor light buzzes. Someone’s slippers are outside a door.', 'You walk the length of your floor, past shoe racks and a folded umbrella.'],
+  playground: ['You cut behind the block to the playground. Sand sticks to your shoes.', 'The swings creak even when nobody is on them.', 'You walk to the playground, past the fence and the sand.'],
+  supper: ['You follow the wok smoke to the supper stall.', 'Plastic stools scrape. The stall is still frying.', 'You walk past the bar to the supper stall, where the night is louder.'],
+  clinic: ['You walk to the clinic under the next block.', 'The clinic door sticks, then gives.', 'You take a number without meaning to, and put it back.'],
+  lobby: ['You come down to the void deck.', 'The letter boxes tick as the lift doors open.', 'You step onto the void deck, where the block does its talking.'],
+  rooftop: ['You take the last stairs to the roof.', 'The roof door is heavy. The city is louder up here.', 'You climb to the rooftop and the wind finds you.'],
+};
+function walkLine(from, to) {
+  if (!PLACES[to]) return '';
+  const here = from === 'home' || String(from).startsWith('apt:') ? 'home' : from;
+  if (linked(here, to)) return pick(WALKS[to] || [`You walk the short way to the ${PLACES[to].name.toLowerCase()}.`]);
+  return `You cross the block to the ${PLACES[to].name.toLowerCase()}.`;
+}
+function passNote(S) {
+  if (S.loc !== 'clinic') return '';
+  const n = whoAt(S, 'clinic').find(w => w.g === 'f' && w.met && w.preg && (w.preg.known || (w.tale && w.tale.told) || S.set.cheats));
+  return n ? `${nm(n)} is in the clinic, one hand resting low on her stomach. She sees you and doesn’t look away.` : '';
+}
+function arrive(S, loc) { const from = S.loc; go(S, loc); const walk = walkLine(from, loc), note = passNote(S); if (walk || note) S.text = [walk, note, ...S.text].filter(Boolean); storyEncounter(S, 'place') || comesOn(S) || approach(S); }
 function moveTo(S, n, k) {   // the two of you go somewhere else, and she's really there until time moves on
   const c = S.convo, keen = c.near && welcomes(S, n), from = c.from || { at: c.where, loc: S.loc }; S.guest = S.out = null;
   if (k === 'home') { S.loc = 'home'; S.guest = n.id; } else if (k === 'hers') { S.loc = 'apt:' + n.apt; S.out = { id: n.id, to: k }; } else if (PLACES[k]) { S.loc = k; S.out = { id: n.id, to: k }; }
@@ -65,8 +85,26 @@ function joins(S, n, k) {
   if (n.noDay >= S.day) return false; if (withPartner(S, n)) return !!himHere(S, n) && risksIt(S, n) && (['toilet', 'lift', 'home'].includes(k) || emptyNooks(S).includes(k)); if (anytime(n) || (pliable(S, n) && n.att >= 20)) return true; const keen = welcomes(S, n);
   if (k === 'toilet') return keen && dare(n) + 15 >= EXPOSED.toilet; if (k === 'home' || k === 'hers') return keen || (n.att >= 25 && n.tr >= 25); if (k === 'lift' || emptyNooks(S).includes(k)) return keen || (n.att >= 15 && n.tr >= 15); return n.tr >= 10;
 }
+const PLACE_STAY = {
+  stairs: ['Someone’s radio leaks down the stairwell, then stops.', 'Footsteps pass two floors below, and don’t come up.', 'The stairwell holds the day’s heat.'],
+  corridor: ['A door opens, and shuts again before you see who it was.', 'Someone’s cooking drifts under a door.', 'The corridor light ticks, and settles.'],
+  playground: ['A swing moves, though nobody pushed it.', 'Sand shifts under the slide.', 'The playground is quieter than the road.'],
+  supper: ['The wok flares, and the cook shouts an order.', 'Someone laughs over a late plate.', 'Smoke hangs over the plastic stools.'],
+  clinic: ['A number is called, and nobody stands.', 'The clinic radio is on low.', 'Someone comes out holding a small paper bag.'],
+  lobby: ['The letter boxes click. Nobody takes anything.', 'A neighbour crosses the void deck without looking up.', 'The notice board lifts in the breeze.'],
+  cafe: ['Cups knock. Someone asks for kopi-o.', 'The kopitiam fan turns slowly.', 'A plate lands on the next table.'],
+  bar: ['The match on the screen gets a shout.', 'Ice hits a glass.', 'Someone leaves, and the door swings back.'],
+  rooftop: ['The city hums below the rail.', 'A plane crosses, small and late.', 'The string lights tick in the wind.'],
+  garden: ['The herbs smell stronger after dark.', 'Someone’s cat crosses the path and thinks better of you.', 'A bench is still warm.'],
+  gym: ['A machine resets with a clack.', 'The mirror holds the empty room.', 'Someone’s towel is still on the bench.'],
+  laundry: ['A drum finishes and beeps.', 'Warm air sits in the room.', 'Someone’s shirt turns, and turns.'],
+  minimart: ['The fridge hums.', 'The auntie at the till counts the same notes again.', 'A door chime, and nobody you know.'],
+  court: ['A ball hits the fence and rolls back.', 'The floodlights buzz.', 'The court keeps the day’s heat.'],
+  bikes: ['A pedal ticks as it settles.', 'The bay smells of rubber and rain.', 'One bike is unlocked. Nobody comes for it.'],
+  parcels: ['A locker clicks, empty.', 'The parcel room holds its breath.', 'Someone’s box is still waiting.'],
+};
 function linger(S) {   // letting time pass: at home there's a view of the other windows, and sometimes a knock
-  const home = S.loc === 'home'; pass(S, 'You let the hours go by.'); if (comesOn(S)) return; if (!home) return approach(S);
+  const home = S.loc === 'home', stay = !home && PLACE_STAY[S.loc] ? pick(PLACE_STAY[S.loc]) : 'You let the hours go by.'; pass(S, stay); if (comesOn(S)) return; if (!home) return approach(S);
   const at = positions(S), k = Object.values(S.npcs).filter(n => { const p = at[n.id]; return n.g === 'f' && n.met && n.apt && p.k === 'home' && !p.asleep && p.apt === n.apt && n.noDay < S.day && n.apt !== S.home && ((n.att >= 45 && n.tr >= 25 && n.aro >= 50) || (n.us && n.aro >= 20)) && !withPartner(S, n) && !S.did['k' + n.id]; });
   if (k.length && Math.random() < (k.some(n => n.us) ? 0.55 : 0.3)) { const n = weighted(k.map(n => [n, 0.1 + forward(n) + rankOf(n) * 0.2])); if (Math.random() < 0.2 + forward(n) + rankOf(n) * 0.2) { const before = S.text; S.did['k' + n.id] = 1; S.guest = n.id; dirty(); meet(S, n, 'home'); S.convo.lines.unshift(...before, `There’s a knock. ${nm(n)} is at your door, and she didn’t come to borrow sugar.`); if ((n.us || n.aro >= 72) && Math.random() < 0.65) return startsIt(S, n, [...before, 'There’s a knock.'], isYours(n) ? `It’s ${nm(n)}. She’s in your arms before you’ve got the door open.` : `It’s ${nm(n)}, and she didn’t come to borrow sugar. She pushes the door shut behind her.`); return herAsk(S, n, 0.3); } }
   if (S.saw) { const w = S.npcs[S.saw]; S.saw = ''; if (w && w.g === 'f' && w.aro > 80 && w.noDay < S.day && wants(S, w, 'sex', true)) { meet(S, w, 'place'); S.convo.lines = [said(AFTERWATCH[w.per])]; S.convo.ask = 'sex'; return; } }

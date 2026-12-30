@@ -11,7 +11,32 @@ const PLACES = {
   court: { name: 'Hard court', desc: 'A fenced court behind the block, with a hoop, floodlights, and somebody always practising.', open: [0, 1, 2, 3, 4], pull: [3, 2, 2, 4, 3, 0] },
   bikes: { name: 'Bicycle bay', desc: 'A narrow bay of bike racks beside the void deck. One person fills it.', open: [0, 1, 2, 3, 4, 5], pull: [2, 1, 1, 2, 2, 1], cap: 1 },
   parcels: { name: 'Parcel room', desc: 'A small room of lockers by the letter boxes. Only one person fits between the shelves.', open: [0, 1, 2, 3, 4], pull: [1, 3, 3, 3, 1, 0], cap: 1 },
+  stairs: { name: 'Stairwell', desc: 'Painted steps, a rail worn smooth, and voices carrying up from the floor below.', open: [0, 1, 2, 3, 4, 5], pull: [2, 2, 2, 3, 3, 2], cap: 2 },
+  corridor: { name: 'Corridor', desc: 'Your floor. Shoe racks, a flickering light, and doors that hear more than they should.', open: [0, 1, 2, 3, 4, 5], pull: [2, 1, 2, 3, 4, 2] },
+  playground: { name: 'Playground', desc: 'A sandy patch behind the block, with a slide, two swings, and parents pretending not to watch.', open: [0, 1, 2, 3, 4], pull: [1, 2, 4, 3, 2, 0] },
+  supper: { name: 'Supper stall', desc: 'A late stall past the bar. Wok smoke, plastic stools, and people who should already be home.', open: [3, 4, 5], pull: [0, 0, 0, 2, 5, 6] },
+  clinic: { name: 'Clinic', desc: 'The neighbourhood clinic under the next block. A number ticket, cold chairs, and a nurse who knows the building.', open: [1, 2, 3], pull: [0, 3, 3, 2, 0, 0] },
 };
+const LINKS = {   // a short walk, not a trip across the estate
+  home: ['corridor', 'stairs'],
+  corridor: ['home', 'stairs'],
+  stairs: ['home', 'corridor', 'lobby', 'laundry', 'rooftop'],
+  lobby: ['stairs', 'bikes', 'parcels', 'minimart', 'cafe', 'playground'],
+  bikes: ['lobby', 'court'],
+  parcels: ['lobby'],
+  minimart: ['lobby', 'cafe', 'supper'],
+  cafe: ['lobby', 'minimart', 'garden'],
+  garden: ['cafe', 'playground', 'court'],
+  playground: ['lobby', 'garden', 'court'],
+  court: ['playground', 'garden', 'bikes'],
+  laundry: ['stairs', 'gym'],
+  gym: ['laundry'],
+  rooftop: ['stairs'],
+  bar: ['supper', 'minimart'],
+  supper: ['bar', 'minimart'],
+  clinic: ['cafe', 'minimart'],
+};
+const linked = (a, b) => a === b || (LINKS[a] || []).includes(b);
 const hers = n => n.g === 'f' ? 'her' : 'his', them = n => n.g === 'f' ? 'her' : 'him', they = n => n.g === 'f' ? 'she' : 'he';
 const tick = S => S.day * 6 + S.block;
 const weekday = S => (S.day - 1) % 7;
