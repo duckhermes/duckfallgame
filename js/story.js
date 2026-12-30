@@ -8,6 +8,8 @@ const MAINS = [
   { id: 'homely', per: 'homely', age: [32, 44] },
 ];
 const mainOf = (S, id) => Object.values(S.npcs).find(n => n.main === id);
+const HAUNTS = { minah: ['lobby', 'lift', 'court'], abg: ['bar', 'minimart', 'cafe'], church: ['garden', 'lobby', 'laundry'], tai: ['gym', 'rooftop', 'lift'], homely: ['cafe', 'minimart', 'laundry'] };
+const hauntName = k => k === 'lift' ? 'the lift' : PLACES[k] ? PLACES[k].name.toLowerCase() : k;
 const fertile = n => n.age <= 45;
 const pregDays = (S, n) => n.preg ? S.day - n.preg.day : 0;
 const slept = n => (n.hist && n.hist.sex) || n.times || 0;
@@ -129,8 +131,9 @@ function endingBeat(S, n) {
   if (S.day < 90 || !n.met || saw(n, 'end')) return '';
   markSeen(n, 'end');
   if (n.preg && n.tale && n.tale.told) {
-    const pass = partnerOf(S, n) && n.himDay && Math.abs(n.preg.day - n.himDay) <= 4 && n.loy >= 40;
-    const told = !pass && (n.tr >= 55 || n.loy < 32);
+    const lean = n.tale.lean || '';
+    const pass = lean === 'cover' || (!lean && partnerOf(S, n) && n.himDay && Math.abs(n.preg.day - n.himDay) <= 4 && n.loy >= 40);
+    const told = lean === 'confess' || lean === 'leave' || (!pass && !lean && (n.tr >= 55 || n.loy < 32));
     if (told && partnerOf(S, n)) { const q = partnerOf(S, n); discover(S, q, n); n.tale.end = 'told'; return taleLine(S, n, 'endTold'); }
     if (pass) { n.tale.end = 'pass'; return taleLine(S, n, 'endPass'); }
     n.tale.end = 'open'; return taleLine(S, n, 'end');
@@ -138,18 +141,96 @@ function endingBeat(S, n) {
   n.tale.end = slept(n) ? 'affair' : 'strain';
   return slept(n) ? taleLine(S, n, 'affair') : taleLine(S, n, 'strain');
 }
-
-function storyMeet(S, n) {
+function nextBeat(S, n) {
   if (!n.main || !TALE[n.main]) return '';
   n.tale = n.tale || { seen: {}, told: false, end: '' };
-  if (!saw(n, 'meet')) { markSeen(n, 'meet'); n.knowRel = true; return taleLine(S, n, 'meet'); }
-  return pregnancyBeat(S, n) || calendarBeat(S, n) || endingBeat(S, n);
+  if (!saw(n, 'meet')) return 'meet';
+  if (!n.met) return '';
+  if (n.preg) {
+    const d = pregDays(S, n);
+    if (d >= 16 && !saw(n, 'late')) return 'late';
+    if (d >= 24 && !saw(n, 'test')) return 'test';
+    if (d >= 40 && !saw(n, 'hide')) return 'hide';
+    if (d >= 58 && !saw(n, 'decide')) return 'decide';
+  } else {
+    if (S.day >= 8 && !saw(n, 'strain')) return 'strain';
+    if (S.day >= 22 && slept(n) && !saw(n, 'affair')) return 'affair';
+  }
+  if (S.day >= 90 && !saw(n, 'end')) return 'end';
+  return '';
+}
+function atHaunt(S, n, where) {
+  const loc = where === 'lift' ? 'lift' : where === 'place' ? S.loc : '';
+  return !!(n.main && HAUNTS[n.main] && HAUNTS[n.main].includes(loc));
+}
+function taleChoices(key) {
+  if (['late', 'test', 'hide'].includes(key)) return [
+    { k: 'stay', label: 'Stay with her', hint: 'She needs someone who doesn’t flinch' },
+    { k: 'urge', label: 'Tell her to tell him', hint: 'The lie gets heavier if she waits' },
+    { k: 'cover', label: 'Help her keep it quiet', hint: 'Her husband hears nothing from you' },
+  ];
+  if (['decide', 'end'].includes(key)) return [
+    { k: 'confess', label: 'Tell him the truth', hint: 'The marriage may not survive it' },
+    { k: 'cover', label: 'Let him believe the child is his', hint: 'The dates have to fit' },
+    { k: 'leave', label: 'Ask her to leave him', hint: 'She would have to choose' },
+    { k: 'wait', label: 'Leave the choice to her', hint: 'Don’t decide it for her' },
+  ];
+  return [
+    { k: 'listen', label: 'Listen', hint: 'Let her finish' },
+    { k: 'careful', label: 'Tell her to be careful', hint: 'Her husband is already counting' },
+    { k: 'want', label: 'Tell her you want her anyway', hint: 'The affair gets harder to hide' },
+  ];
+}
+function offerTale(S, n, key) {
+  const line = key === 'end' ? endingBeat(S, n) : key === 'meet' ? (markSeen(n, 'meet'), n.knowRel = true, taleLine(S, n, 'meet')) : key === 'late' || key === 'test' || key === 'hide' || key === 'decide' ? pregnancyBeat(S, n) : calendarBeat(S, n);
+  if (!line || !S.convo) return '';
+  S.convo.tale = { key, choices: taleChoices(key) };
+  return line;
+}
+const REPLY = {
+  listen: 'You let her talk. She watches your face the whole time, and some of the tightness leaves her shoulders.',
+  careful: 'You tell her to be careful. She nods, and checks the corridor before she answers.',
+  want: 'You tell her you want her anyway. Her breath catches. She doesn’t step back.',
+  stay: 'You stay. She grips your sleeve and doesn’t let go until her breathing steadies.',
+  urge: 'You tell her he deserves the truth. She looks sick, and she doesn’t say you’re wrong.',
+  cover: 'You tell her you’ll keep it quiet. She nods once, grateful and ashamed.',
+  confess: 'You tell her to tell him. She closes her eyes. “Then I tell him,” she says.',
+  leave: 'You ask her to leave him. She shakes her head, then looks at you as if the question has landed.',
+  wait: 'You leave the choice with her. She nods, slowly, and doesn’t thank you for it.',
+};
+function taleAnswer(S, n, arg) {
+  const c = S.convo, key = c.tale && c.tale.key; if (!key || !taleChoices(key).some(o => o.k === arg)) return;
+  c.tale = null; n.tale = n.tale || { seen: {}, told: false, end: '' };
+  if (arg === 'listen' || arg === 'stay' || arg === 'wait') up(n, 'tr', 4);
+  if (arg === 'careful') { up(n, 'tr', 2); up(n, 'loy', 2); }
+  if (arg === 'want') { charm(S, n, 5); up(n, 'loy', -4); const q = partnerOf(S, n); if (q) up(q, 'sus', 4); }
+  if (arg === 'urge' || arg === 'confess') { n.tale.lean = 'confess'; up(n, 'tr', 1); up(n, 'loy', -2); }
+  if (arg === 'cover') { n.tale.lean = 'cover'; up(n, 'loy', -3); up(n, 'tr', 2); }
+  if (arg === 'leave') { n.tale.lean = 'leave'; up(n, 'loy', -6); charm(S, n, 3); }
+  c.lines = [REPLY[arg] || REPLY.listen];
+}
+function storyMeet(S, n, where) {
+  if (!n.main || !TALE[n.main]) return '';
+  const key = nextBeat(S, n);
+  if (!key) return '';
+  if (key !== 'meet' && !atHaunt(S, n, where)) return '';
+  return offerTale(S, n, key);
+}
+function storyEncounter(S, where) {
+  if (S.convo || S.show || S.sex) return false;
+  const loc = where === 'lift' ? 'lift' : S.loc;
+  const ready = Object.values(S.npcs).filter(n => n.main && n.noDay < S.day && HAUNTS[n.main].includes(loc) && nextBeat(S, n));
+  if (!ready.length || Math.random() > 0.45) return false;
+  const n = pick(ready), first = !n.met;
+  meet(S, n, where === 'lift' ? 'lift' : 'place');
+  if (S.convo) S.convo.lines.unshift(first ? `You run into ${nm(n)} at ${hauntName(loc)}. You haven’t met before.` : `${nm(n)} is at ${hauntName(loc)}, and she comes straight to you.`);
+  return !!S.convo;
 }
 function storyDay(S) {
   for (const n of Object.values(S.npcs)) {
-    if (!n.main || !n.met || !n.phone || n.noDay >= S.day) continue;
-    const line = pregnancyBeat(S, n) || calendarBeat(S, n) || endingBeat(S, n);
-    if (line) message(S, n, line.replace(/\[\[(n\d+)\]\]/g, (_, id) => S.npcs[id] ? S.npcs[id].first : 'him'));
+    if (!n.main || !n.met || !n.phone || n.noDay >= S.day || !nextBeat(S, n) || S.did['u' + n.id]) continue;
+    const spot = pick(HAUNTS[n.main]); S.did['u' + n.id] = 1;
+    message(S, n, `Can you come to ${hauntName(spot)}? I need to tell you something.`);
   }
 }
 function pregNote(n) {
