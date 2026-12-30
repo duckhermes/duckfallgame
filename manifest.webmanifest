@@ -1,0 +1,10 @@
+{
+  "name": "Duckfall",
+  "short_name": "Duckfall",
+  "start_url": ".",
+  "display": "fullscreen",
+  "background_color": "#25161f",
+  "theme_color": "#25161f",
+  "orientation": "portrait",
+  "icons": []
+}
