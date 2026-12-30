@@ -82,11 +82,13 @@ const mellow = S => !!(S.set && S.set.cheats && S.set.mellow), neverAngry = (S, 
 const ANYTIME = 50, openness = n => n.g !== 'f' || n.exhib < KINKY ? 0 : clamp(n.exhib - 50 + (EASY[n.per] || 0) + (n.lib - 50) * 0.3 - barrier(n) * 0.5, 0, 100), anytime = n => openness(n) >= ANYTIME;
 // A repressed masochist who has given way to a light touch: pliable until time moves on. She needs less persuading, and lets you lead. A no still stands.
 const YIELDS = 65, pliable = (S, n) => n.soft === tick(S);
+// Low dominance, worked up, and masochistic: she lets a touch land even when she isn't attracted. A no still stands.
+const givesIn = n => masochist(n) && n.dom <= 35 && n.aro >= YIELDS;
 // The one consent check. No setting, cheat or meter skips it, and a no lasts until the next day. hers: she'd be the one starting it, which takes real feelings however open she is.
 function wants(S, n, what, hers) {
   if (n.g !== 'f' || n.age < ADULT || S.player.age < ADULT || n.noDay >= S.day) return false;
   if (what === 'show') return n.exhib >= KINKY && n.aro >= 35 && n.att >= 30 && n.tr >= 15 && pull(n) >= 28;   // she offers this one herself
-  if (!hers && anytime(n)) return true; const soft = !hers && pliable(S, n), us = !n.us ? 1 : n.us.kind === 'fwb' ? 0.7 : 0.55, k = hers ? Math.max(us, 0.7) : (1 - openness(n) / 120) * (soft ? 0.6 : 1) * us, draw = pull(n) + (soft ? barrier(n) * 0.5 : 0);
+  if (!hers && (anytime(n) || (what === 'touch' && givesIn(n)))) return true; const soft = !hers && pliable(S, n), us = !n.us ? 1 : n.us.kind === 'fwb' ? 0.7 : 0.55, k = hers ? Math.max(us, 0.7) : (1 - openness(n) / 120) * (soft ? 0.6 : 1) * us, draw = pull(n) + (soft ? barrier(n) * 0.5 : 0);
   if (what === 'touch') return n.lib >= 55 * k && n.aro >= (50 - ((P[n.per].pace || 1) - 1) * 20) * k && n.att >= 35 * k && n.tr >= 20 * k && draw >= 35 * k;   // bold ones need less warming up
   if (what === 'kiss') return n.att >= 30 * k && n.tr >= 20 * k && draw >= 28 * k;
   const him = partnerOf(S, n), smaller = him && him.g === 'm' && him.length && S.player.length >= him.length + 2.5;

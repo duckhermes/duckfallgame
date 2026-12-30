@@ -414,7 +414,7 @@ function pressOn(S, n, side = 'back') {
   const heatLine = st && Math.random() < 0.5 ? fresh(c, sayAs(FLUSTER, n)[st - 1]) : '', note = sizeNote(S, n); return [you, t, heatLine, note, partnerSmaller(S, n) ? 'She presses back, curious, as if comparing.' : '', ...landed(S, n, 'press')].filter(Boolean);
 }
 function lightly(S, n) {   // barely a touch. It does most to the woman trying hardest not to show it
-  const c = S.convo, out = [pick(LIGHTLY)], v = P[n.per].vibe, spot = spotOf(S); if (n.att < 15 && !anytime(n)) { up(n, 'tr', -1); return [...out, 'She shifts out of reach, and carries on as though nothing had happened.']; }
+  const c = S.convo, out = [pick(LIGHTLY)], v = P[n.per].vibe, spot = spotOf(S); if (n.att < 15 && !anytime(n) && !givesIn(n)) { up(n, 'tr', -1); return [...out, 'She shifts out of reach, and carries on as though nothing had happened.']; }
   if (repressed(n) && n.aro >= YIELDS && n.att >= 20) { const again = pliable(S, n); n.soft = tick(S); n.knowMaso = true; heat(S, n, 6); charm(S, n, 3); if (gropeHere(S, n) && (isPrivate(S, n) || nook(S, n) || (spot && willing(S, n)))) c.near = true; const t = other(HUSH[n.per].yields, n.lastReact); n.lastReact = t; return [...out, t, again ? '' : 'You could lead her anywhere with one finger.']; }
   heat(S, n, repressed(n) ? 6 : 4); charm(S, n, 1.5); if (repressed(n)) return [...out, HUSH[n.per].tense]; if (masochist(n) && n.aro >= YIELDS) { n.knowMaso = true; return [...out, sayAs(MORE, n)]; } return [...out, other(sayAs(LIGHT, n), n.lastReact)];
 }
