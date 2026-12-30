@@ -155,7 +155,7 @@ function advance(S, blocks = 1) {
     for (const n of all) up(n, 'aro', 0.4 + n.lib / 40); mingle(S, pos);
     for (const n of all) if (n.g === 'f') {
       const p = partnerOf(S, n), o = n.affair && S.npcs[n.affair], at = pos[n.id], withHer = x => x && pos[x.id].k === 'home' && at.k === 'home' && pos[x.id].apt === at.apt;
-      if (withHer(p) && S.block >= 4 && Math.random() < 0.02 + n.loy / 100 * (n.aro + p.aro) / 500) { n.aro = 5; p.aro = 5; }
+      if (withHer(p) && S.block >= 4 && Math.random() < 0.02 + n.loy / 100 * (n.aro + p.aro) / 500) { n.aro = 5; p.aro = 5; n.himDay = S.day; }
       if (withHer(o)) { n.aro = Math.min(n.aro, 8); o.aro = Math.min(o.aro, 8); risk(S, n, 9); const q = partnerOf(S, o); if (q) up(q, 'sus', 6 * P[q.per].sus); }
     }
     for (const p of all) if (p.sus >= 100 && p.rel) discover(S, p, S.npcs[p.rel.id]);
@@ -180,7 +180,7 @@ function newDay(S, out) {
     const l = all.filter(x => x.g !== n.g && !isKin(n, x) && x.id !== n.rel.id && !x.affair && x.apt && x.apt !== n.apt && !x.times && (!x.rel || x.loy < 55 || isOpen(x))), o = l.length ? weighted(l.map(x => [x, compatible(n, x) ** 3 * (1 + (tieOf(S, n, x) || { v: 0 }).v / 20)])) : null;
     if (o) startAffair(S, n, o);
   }
-  socialDay(S);
+  socialDay(S); storyDay(S);
   if (weekday(S) === 0) {
     const due = rentDue(S) + S.owed;
     if (S.money >= due) { S.money -= due; S.owed = 0; out.push(`Rent day. ${cash(S.setup, due)} leaves your account, and you’re square for the week.`); }

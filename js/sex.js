@@ -426,7 +426,7 @@ function finish(S, n, x, where) {   // [what you do, then how she takes it]
 // Leave the session: on to the "after" scene, or back to the conversation if it never got past kissing.
 function endSex(S) {
   const x = S.sex, n = S.npcs[x.id]; S.sex = null; S.convo.offer = S.convo.near = false; const p = partnerOf(S, n), h = history(n);
-  if (x.touched || x.done) { if (!h.sex++) n.past = (n.past || 0) + 1; h.her += x.orgasms.partner; h.you += x.orgasms.player; h.cream += x.cream || 0; }   // what goes on her sheet
+  if (x.touched || x.done) { if (!h.sex++) n.past = (n.past || 0) + 1; h.her += x.orgasms.partner; h.you += x.orgasms.player; h.cream += x.cream || 0; maybeConceive(S, n, x); }   // what goes on her sheet
   if (x.seen && (x.touched || x.done)) { news(S, `You and ${nm(n)} were seen at it ${x.spot === 'rooftop' ? 'on' : 'in'} the ${PLACES[x.spot].name.toLowerCase()}, in front of everyone. Nobody is talking about anything else.`); if (p && !isOpen(n)) up(p, 'sus', 40); }
   if (x.caught) { S.convo.lines = [`You both scramble for your clothes. ${nm(n)} is dressed first.`]; S.convo.beats = 0; return; }
   if ((x.mount || x.taken) && !x.done) { S.convo.lines = [`“Stop,” you say, and she does, that second. ${x.taken ? 'She lifts herself off you, and lets go of your wrist.' : 'Her hands come off you.'} “Okay,” says ${nm(n)}, out of breath. “Okay. Are you all right?”`, 'You tell her you are. She sits beside you and gets her breath back, and leaves it to you whether she stays.']; up(n, 'tr', 2); return; }
