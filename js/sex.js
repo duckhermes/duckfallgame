@@ -173,7 +173,19 @@ function sexPick(S, part, act) {
   const x = S.sex; if (!x || x.done || !PARTS[part] || actLock(S, part, act) !== '') return false;
   x.act[part] = act; if (act === 'stroke') x.act.cock = 'none'; if (act === 'vaginal') for (const h of ['lh', 'rh']) if (x.act[h] === 'finger') x.act[h] = 'rub'; if (part === 'cock' && act !== 'none') for (const h of ['lh', 'rh']) if (x.act[h] === 'stroke') x.act[h] = 'none'; return true;
 }
-function settle(S) { const x = S.sex, pos = POS[x.pos]; for (const p in PARTS) if (actLock(S, p, x.act[p]) !== '') x.act[p] = p !== 'mouth' && p !== 'cock' && pos.hands ? pos.hands[0] : 'none'; }
+function settle(S) { 
+  const x = S.sex, pos = POS[x.pos]; 
+  for (const p in PARTS) {
+    if (actLock(S, p, x.act[p]) !== '') {
+      // Force clear any action that the position forbids
+      x.act[p] = (p !== 'mouth' && p !== 'cock' && pos.hands) ? pos.hands[0] : 'none';
+    }
+  }
+  // Extra safety: if mouth is doing something the position forbids, clear it
+  if (pos.no && pos.no.includes('neck') && x.act.mouth === 'neck') x.act.mouth = 'none';
+  if (pos.no && pos.no.includes('kiss') && x.act.mouth === 'kiss') x.act.mouth = 'none';
+  if (pos.no && pos.no.includes('blow') && x.act.cock === 'blow') x.act.cock = 'none';
+}
 function setPos(S, pos, surf) { const x = S.sex; Object.assign(x, { pos, surf, held: '', holder: '' }); settle(S); }
 
 // ---------- clothes ----------
@@ -330,7 +342,7 @@ function condomTalk(S, n, x, arg) {
   if (arg === 'new') { x.condom = true; return `You tear open another and roll it on while she watches. ${speaks(n) ? '“Good,” she says. “Now, where were we?”' : 'She checks it with her own hand, slowly, and then she nods.'}`; }
   if (arg === 'wear') { x.condom = true; if (x.barred) { x.no = x.no.filter(a => a !== 'vaginal'); x.barred = false; } return `You find a condom after all, and roll it on. ${WORN[P[n.per].vibe]}`; }
   if (arg === 'sneak') { x.condom = false; x.hidden = true; return isIn(x) ? 'You draw all the way back, and slip the condom off where she can’t see. When you push into her again there’s nothing between you. You don’t tell her.' : 'You look away for a second, and roll the condom off where she can’t see. You don’t tell her.'; }
-  if (arg === 'ask') { x.condom = !!n.wary || n.lib < 70 && n.per !== 'freespirit' && n.per !== 'party' && Math.random() > 0.35; x.covered = !x.condom; return x.condom ? pick(['“Put one on,” she says. “I’m not risking it.”', 'She looks at you. “Condom. Non-negotiable.” She tears the packet open herself.']) : (NOCONDOM[n.per] || 'She shakes her head. “No need. I want to feel you.”'); }
+  if (arg === 'ask') { x.condom = !!n.wary || n.lib < 70 && n.per !== 'freespirit' && n.per !== 'party' && Math.random() > 0.35; x.covered = !x.condom; return x.condom ? pick(['“Put one on,” she says. “I’m not risking it.”', 'She looks at you. “Condom. Non-negotiable.” She tears the packet open herself.']) : pick(['“I’m covered,” she says. “Come here.”', 'She shakes her head. “No need. I want to feel you.”']); }
   x.condom = false; if (n.per === 'devout' || n.per === 'overachiever' || (n.lib < 50 && Math.random() > 0.4)) { x.no.push('vaginal'); x.barred = true; return 'You tell her you’d rather not use one. “Then not in my pussy,” she says. “Anything else, ask me.”'; }
   return 'You tell her you’d rather not use one. She thinks about it, then nods. “Okay. Just this once.”';
 }
