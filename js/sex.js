@@ -44,7 +44,7 @@ const NOCOCK = 'grind thighs vaginal anal blow stroke', POS = {
   spoon: { kind: 'flat', role: 'top', go: 'spoon her {at}', now: 'You’re on your sides {at}, her back against your chest.', no: 'kiss tits oral blow', reach: 1 },
   cowgirl: { kind: 'flat', role: 'bottom', go: 'move into cowgirl {at}', now: 'You’re on your back {at}, and she’s astride you.', no: 'oral blow', face: 1, reach: 1 },
   rcow: { kind: 'flat', role: 'bottom', go: 'move into reverse cowgirl {at}', now: 'You’re on your back {at}, and she’s astride you, facing your feet.', no: 'kiss neck tits oral blow breasts hair', reach: 1 },
-  sixty: { kind: 'flat', role: 'bottom', go: 'move into sixty-nine {at}', now: 'You’re on your back {at}, and she’s over you, head to tail.', no: 'kiss neck tits breasts hair hold grind thighs vaginal anal', up: 1 },
+  sixty: { kind: 'flat', role: 'bottom', go: 'move into sixty-nine {at}', now: 'You’re on your back {at}, and she’s over you, head to tail.', no: 'kiss neck tits breasts hold grind thighs vaginal anal', up: 1 },
   between: { kind: 'flat', role: 'bottom', go: 'settle between her legs {at}', now: 'She’s on her back {at}, and your head is between her thighs.', no: 'kiss neck tits hair ' + NOCOCK, down: 1 },
   lie: { kind: 'flat', role: 'bottom', go: 'lie back for her mouth {at}', now: 'You’re on your back {at}, and she’s kneeling between your legs.', no: 'kiss neck tits oral ass pussy grind thighs vaginal anal', up: 1 },
   lap: { kind: 'seat', role: 'bottom', go: 'pull her into your lap {at}', now: 'You’re sitting {at}, and she’s in your lap, facing you.', no: 'oral blow', face: 1, reach: 1 },
@@ -168,12 +168,16 @@ function actLock(S, part, act) {
   if (act === 'vaginal' || act === 'anal') return x.no.includes(act) ? act === 'vaginal' && x.barred ? 'Put on a condom first' : 'She’s said no to this' : x.strict && x.condom === null ? 'She wants a new condom first' : !cockOut(x) ? mine : g.lvl ? hersOn(g.item) : x.condom === null ? 'Talk about a condom first' : '';
   return '';
 }
-const sexParts = S => S.sex ? Object.keys(PARTS).map(p => ({ part: p, now: S.sex.act[p], list: Object.keys(ACTS[p]).map(a => ({ act: a, label: ACTS[p][a][0], lock: actLock(S, p, a) })).filter(a => a.lock !== null) })) : [];
+const headReach = x => !!(POS[x.pos].up || x.act.cock === 'blow');
+const handLabel = (x, part, act) => (part === 'lh' || part === 'rh') && headReach(x) ? act === 'hair' ? 'Grab her head' : act === 'light' ? 'Caress her head' : ACTS[part][act][0] : ACTS[part][act][0];
+const sexParts = S => S.sex ? Object.keys(PARTS).map(p => ({ part: p, now: S.sex.act[p], list: Object.keys(ACTS[p]).map(a => ({ act: a, label: handLabel(S.sex, p, a), lock: actLock(S, p, a) })).filter(a => a.lock !== null) })) : [];
 function sexPick(S, part, act) {
   const x = S.sex; if (!x || x.done || !PARTS[part] || actLock(S, part, act) !== '') return false;
-  x.act[part] = act; if (act === 'stroke') x.act.cock = 'none'; if (act === 'vaginal') for (const h of ['lh', 'rh']) if (x.act[h] === 'finger') x.act[h] = 'rub'; if (part === 'cock' && act !== 'none') for (const h of ['lh', 'rh']) if (x.act[h] === 'stroke') x.act[h] = 'none'; return true;
+  x.act[part] = act; if (act === 'stroke') x.act.cock = 'none'; if (act === 'vaginal') for (const h of ['lh', 'rh']) if (x.act[h] === 'finger') x.act[h] = 'rub'; if (part === 'cock' && act !== 'none') for (const h of ['lh', 'rh']) if (x.act[h] === 'stroke') x.act[h] = 'none';
+  if (part === 'cock' && act === 'blow') { settle(S); if (!['lh', 'rh'].some(h => ['hair', 'light'].includes(x.act[h]))) { const h = ['lh', 'rh'].find(h => x.held !== h && x.act[h] === 'none'); if (h) x.act[h] = 'light'; } }
+  return true;
 }
-function settle(S) { const x = S.sex, pos = POS[x.pos]; for (const p in PARTS) if (actLock(S, p, x.act[p]) !== '') x.act[p] = p !== 'mouth' && p !== 'cock' && pos.hands ? pos.hands[0] : 'none'; }
+function settle(S) { const x = S.sex, pos = POS[x.pos]; for (const p in PARTS) if (actLock(S, p, x.act[p]) !== '') x.act[p] = p !== 'mouth' && p !== 'cock' && pos.hands ? pos.hands[0] : 'none'; if (x.act.cock === 'blow') x.act.mouth = 'none'; }
 function setPos(S, pos, surf) { const x = S.sex; Object.assign(x, { pos, surf, held: '', holder: '' }); settle(S); }
 
 // ---------- clothes ----------
@@ -225,11 +229,11 @@ function touchText(S, n, x, act, who) {   // [singular verb, plural verb, object
   const w = x.wear, b = coverB(w), g = coverG(w), sk = g.skirt ? ` under her ${g.skirt.s}` : '', st = stageOf(x.partnerAro);
   if (act === 'breasts') return [...pick([['gropes', 'grope'], ['kneads', 'knead'], ['squeezes', 'squeeze']]), b.lvl === 0 ? `${who} bare, ${bustWord(n)} breasts` : `${who} ${bustWord(n)} breasts ${b.lvl === 1.5 ? `through her ${b.item.s}, with nothing underneath` : `over her ${b.item.s}`}`];
   if (act === 'ass') return [...pick([['gropes', 'grope'], ['grips', 'grip'], ['squeezes', 'squeeze']]), g.lvl === 0 ? `${who} bare, ${assWord(n)} ass${sk}` : `${who} ${assWord(n)} ass${sk ? sk + ',' : ''} over her ${g.item.s}`];
-  if (act === 'light') return ['trails', 'trail', `one fingertip along ${who} ${pick(['throat', 'inner thigh', 'ribs', 'hip'])}, barely touching`];
+  if (act === 'light') return headReach(x) ? ['caresses', 'caress', `${who} head, fingers moving slowly through her hair`] : ['trails', 'trail', `one fingertip along ${who} ${pick(['throat', 'inner thigh', 'ribs', 'hip'])}, barely touching`];
   if (act === 'spank') return ['lands', 'land', `a smack on ${who} ${g.lvl === 0 ? 'bare, ' : ''}${assWord(n)} ass${sk}${g.lvl ? `${sk ? ',' : ''} over her ${g.item.s}` : ''}`];
   if (act === 'rub') return g.lvl === 2 ? ['rubs', 'rub', `between ${who} legs over her ${g.item.s}`] : g.lvl === 1 ? ['strokes', 'stroke', `${who} pussy${sk ? sk + ',' : ''} through her ${['', 'damp ', 'soaked '][st]}${g.item.s}`] : ['circles', 'circle', `${who} clit${sk}, ${['slowly', 'slick with how wet she is', 'soaked by now'][st]}`];
   if (act === 'finger') return ['slides', 'slide', `${pick(['two fingers', 'a finger, then two,'])} into ${who} ${wetWord(x)} pussy${sk}`];
-  if (act === 'hair') return ['winds', 'wind', `itself into ${who} hair and holds on`]; if (act === 'hold') return ['holds', 'hold', `${who} hand, fingers laced`];
+  if (act === 'hair') return headReach(x) ? x.act.cock === 'blow' ? ['grabs', 'grab', `${who} head and fucks her mouth`] : ['holds', 'hold', `${who} head`] : ['winds', 'wind', `itself into ${who} hair and holds on`]; if (act === 'hold') return ['holds', 'hold', `${who} hand, fingers laced`];
   return ['strokes', 'stroke', `your own ${cockWord(S)} while she watches`];
 }
 function mouthText(S, n, x, act, who) {
@@ -308,7 +312,7 @@ function herMove(S, n, x) {   // someone who likes to lead sometimes rearranges 
 function herPlea(S, n, x) {
   const st = stageOf(x.partnerAro), inn = isIn(x); if (x.partnerAro >= 85 || x.movedAt === x.turn) return '';   // too close to want anything changed
   if (Math.random() > 0.06 + st * 0.11 + n.dom / 800 + (n.lib - 50) / 500) return ''; const o = [], idle = ['lh', 'rh'].filter(h => x.held !== h).sort((a, b) => (x.act[a] !== 'none') - (x.act[b] !== 'none'))[0], doing = Object.values(x.act);
-  for (const [part, act, from, w] of [['mouth', 'neck', 0, 1], [idle, 'breasts', 0, 1], ['mouth', 'tits', 1, 1.5], [idle, 'finger', 1, 2], ['mouth', 'oral', 1, 2], ['cock', 'vaginal', 1, 1 + st * 2], ...(masochist(n) && (!repressed(n) || pliable(S, n)) ? [[idle, 'spank', 1, 2.5]] : [])]) if (part && st >= from && !(inn && ['finger', 'oral', 'vaginal'].includes(act)) && !doing.includes(act) && actLock(S, part, act) === '') o.push([{ kind: 'act', part, act, key: act, label: ACTS[part][act][0] }, w]);
+  for (const [part, act, from, w] of [['mouth', 'neck', 0, 1], [idle, 'breasts', 0, 1], ['mouth', 'tits', 1, 1.5], [idle, 'finger', 1, 2], ['mouth', 'oral', 1, 2], ['cock', 'vaginal', 1, 1 + st * 2], ...(headReach(x) && idle ? [[idle, 'hair', 1, 1.4], [idle, 'light', 0, 1.2]] : []), ...(masochist(n) && (!repressed(n) || pliable(S, n)) ? [[idle, 'spank', 1, 2.5]] : [])]) if (part && st >= from && !(inn && ['finger', 'oral', 'vaginal'].includes(act)) && !doing.includes(act) && actLock(S, part, act) === '') o.push([{ kind: 'act', part, act, key: act, label: handLabel(x, part, act) }, w]);
   if (x.condom === null && st && cockOut(x)) o.push([{ kind: 'condom', arg: x.strict ? 'new' : 'ask', key: 'condom', label: x.strict ? 'Put on another condom' : 'Talk about a condom' }, 3]);
   if (st && x.turn > 2 && x.turn - (x.movedAt ?? -9) > 3) { const role = n.dom >= 55 ? 'bottom' : 'top', l = sexMoves(S).filter(m => m.kind === 'pos' && POS[m.arg.split('.')[0]].role === role && !POS[m.arg.split('.')[0]].up); if (l.length) { const near = l.filter(m => m.arg.endsWith('.' + x.surf)), m = pick(near.length ? near : l); o.push([{ kind: 'pos', arg: m.arg, key: role, label: m.label }, 1.5]); } }
   const news = o.filter(i => i[0].key !== x.lastPlea); if (!news.length) return ''; x.plea = weighted(news); x.lastPlea = x.plea.key; return aloud(x, PLEA[x.plea.key][!mouthBusy(x) && !x.spoke && speaks(n) ? 0 : 1]);
@@ -374,6 +378,7 @@ function sexTurn(S, kind = 'go', arg = '') {
   }
   if (kind === 'cum') { x.playerAro = 100; x.edge = false; where = arg; }
   if (kind === 'go') {
+    settle(S);
     for (const h of ['lh', 'rh']) if (x.act[h] === 'free') { if (leads(S, n)) { x.held = x.holder = ''; x.act[h] = 'none'; you.push(`You work your ${SIDE[h]} hand free.`); } else { x.act[h] = 'hold'; you.push(`You try to slip your ${SIDE[h]} hand free. She tightens her grip and smiles.`); } }
     const t = herReach(S, n, x); if (t) { you.push(t); fresh = !!x.held; }
     for (const h of ['lh', 'rh']) if (x.act[h] === 'spank' && n.maso < 35) { if (!x.no.includes('spank')) { x.no.push('spank'); n.noSpank = true; you.push(`Your ${SIDE[h]} hand comes down on her ass. ${SMACK[P[n.per].vibe].no}`); } x.act[h] = 'none'; }
