@@ -104,7 +104,35 @@ function overheard(S) {
   const a = pick(l), b = pick(l.filter(n => n.id !== a.id)), line = OVERHEAR[a.per] || 'They stop talking when they see you.';
   return `${nm(a)} is talking to ${nm(b)}. ${line} They both look over when they notice you.`;
 }
-function arrive(S, loc) { const from = S.loc; if (walkInto(S, from, loc)) return; go(S, loc); const walk = walkLine(from, loc), note = passNote(S), hour = HOUR_NOTE[loc] && HOUR_NOTE[loc][S.block]; if (walk || note || hour) S.text = [walk, hour, note, ...S.text].filter(Boolean); if (storyEncounter(S, 'place') || comesOn(S) || approach(S)) return; const heard = overheard(S); if (heard) S.text.push(heard); }
+const OUTSIDE = ['lobby', 'garden', 'rooftop', 'court', 'playground', 'bikes', 'stairs'];
+const RAIN_NOTE = {
+  lobby: 'Rain blows across the void deck. People wait under the block.',
+  garden: 'Rain darkens the path. The herbs smell sharper.',
+  rooftop: 'Rain blows across the roof. The city goes soft.',
+  court: 'The court shines. Rain ticks on the fence.',
+  playground: 'The swings are wet. Rain ticks on the slide.',
+  bikes: 'Rain beads on the racks.',
+  stairs: 'Rain finds the stairwell windows.',
+  home: 'Rain streaks your window. The other flats have their lights on early.',
+};
+function rainNote(S) {
+  if (!raining(S)) return '';
+  const key = S.loc === 'home' || String(S.loc).startsWith('apt:') ? 'home' : S.loc;
+  if (RAIN_NOTE[key]) return RAIN_NOTE[key];
+  if (PLACES[S.loc] && !OUTSIDE.includes(S.loc)) return 'Rain drums outside. People have come in out of it.';
+  return '';
+}
+const RAIN_TALK = {
+  minah: ['She shakes water off her sleeve. “Wah, this rain. Nobody warned me.”', 'She steps in out of the drip and laughs. “Stay here first.”'],
+  abg: ['She pushes wet hair back and grins. “Rain. Okay. Dramatic.”', 'She huddles closer. “I’m dripping. Don’t look so pleased.”'],
+  tai: ['She closes her umbrella with care. “This weather has no manners.”', 'She glances at the rain, then at you. “We can wait.”'],
+  church: ['She holds her bag over her hair. “I didn’t bring an umbrella.”', 'Rain sits on her lashes. She smiles anyway. “It passes.”'],
+  indo: ['She shakes her umbrella. “Hujan. Tunggu dulu.”', 'She stays close to the wall, out of the rain.'],
+  polite: ['She brushes rain from her sleeve. “I should have checked the sky.”', 'She smiles. “Shall we wait until it eases?”'],
+  homely: ['She tuts at the sky. “Aiyah, rain. Don’t stand in it.”', 'She pats the dry spot beside her. “Here. Drier.”'],
+  cool: ['Rain beads in her hair. She doesn’t wipe it.', 'She watches the rain and stays where she is.'],
+};
+function arrive(S, loc) { const from = S.loc; if (walkInto(S, from, loc)) return; go(S, loc); const walk = walkLine(from, loc), note = passNote(S), hour = HOUR_NOTE[loc] && HOUR_NOTE[loc][S.block], wet = rainNote(S); if (walk || note || hour || wet) S.text = [walk, hour, wet, note, ...S.text].filter(Boolean); if (storyEncounter(S, 'place') || comesOn(S) || approach(S)) return; const heard = overheard(S); if (heard) S.text.push(heard); }
 function moveTo(S, n, k) {   // the two of you go somewhere else, and she's really there until time moves on
   const c = S.convo, keen = c.near && welcomes(S, n), from = c.from || { at: c.where, loc: S.loc }; S.guest = S.out = null;
   if (k === 'home') { S.loc = 'home'; S.guest = n.id; } else if (k === 'hers') { S.loc = 'apt:' + n.apt; S.out = { id: n.id, to: k }; } else if (PLACES[k]) { S.loc = k; S.out = { id: n.id, to: k }; }
@@ -142,7 +170,7 @@ const PLACE_STAY = {
   parcels: ['A locker clicks, empty.', 'The parcel room holds its breath.', 'Someone’s box is still waiting.'],
 };
 function linger(S) {   // letting time pass: at home there's a view of the other windows, and sometimes a knock
-  const home = S.loc === 'home', stay = !home && PLACE_STAY[S.loc] ? pick(PLACE_STAY[S.loc]) : 'You let the hours go by.'; pass(S, stay); if (comesOn(S)) return; if (!home) { approach(S); if (!S.convo) { const heard = overheard(S); if (heard) S.text.push(heard); } return; }
+  const home = S.loc === 'home', stay = !home && PLACE_STAY[S.loc] ? pick(PLACE_STAY[S.loc]) : 'You let the hours go by.'; pass(S, stay); const wet = rainNote(S); if (wet) S.text.push(wet); if (comesOn(S)) return; if (!home) { approach(S); if (!S.convo) { const heard = overheard(S); if (heard) S.text.push(heard); } return; }
   const at = positions(S), k = Object.values(S.npcs).filter(n => { const p = at[n.id]; return n.g === 'f' && n.met && n.apt && p.k === 'home' && !p.asleep && p.apt === n.apt && n.noDay < S.day && n.apt !== S.home && ((n.att >= 45 && n.tr >= 25 && n.aro >= 50) || (n.us && n.aro >= 20)) && !withPartner(S, n) && !S.did['k' + n.id]; });
   if (k.length && Math.random() < (k.some(n => n.us) ? 0.55 : 0.3)) { const n = weighted(k.map(n => [n, 0.1 + forward(n) + rankOf(n) * 0.2])); if (Math.random() < 0.2 + forward(n) + rankOf(n) * 0.2) { const before = S.text; S.did['k' + n.id] = 1; S.guest = n.id; dirty(); meet(S, n, 'home'); S.convo.lines.unshift(...before, `There’s a knock. ${nm(n)} is at your door, and she didn’t come to borrow sugar.`); if ((n.us || n.aro >= 72) && Math.random() < 0.65) return startsIt(S, n, [...before, 'There’s a knock.'], isYours(n) ? `It’s ${nm(n)}. She’s in your arms before you’ve got the door open.` : `It’s ${nm(n)}, and she didn’t come to borrow sugar. She pushes the door shut behind her.`); return herAsk(S, n, 0.3); } }
   if (S.saw) { const w = S.npcs[S.saw]; S.saw = ''; if (w && w.g === 'f' && w.aro > 80 && w.noDay < S.day && wants(S, w, 'sex', true)) { meet(S, w, 'place'); S.convo.lines = [said(AFTERWATCH[w.per])]; S.convo.ask = 'sex'; return; } }
@@ -278,6 +306,7 @@ function meet(S, n, where, offer) {
   const him = introducesHim(S, n); if (him) lines.push(him);
   const tale = storyMeet(S, n, where); if (tale && !again) lines.push(tale);
   const here = where === 'place' && PLACES[S.loc] ? placeChat(S, n) : ''; if (here && !again) lines.push(here);
+  if (!again && n.g === 'f' && raining(S) && RAIN_TALK[n.per] && (where === 'place' || where === 'lift')) lines.push(pick(RAIN_TALK[n.per]));
 }
 function topicsFor(n) { const all = Object.keys(TOPICS), out = new Set([pick(P[n.per].topics)]); while (out.size < 3) out.add(pick(all)); return [...out].sort(() => rnd() - 0.5); }
 function roleText(S, n) {

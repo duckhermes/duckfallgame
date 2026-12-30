@@ -37,6 +37,7 @@ const LINKS = {   // a short walk, not a trip across the estate
   clinic: ['cafe', 'minimart'],
 };
 const linked = (a, b) => a === b || (LINKS[a] || []).includes(b);
+const raining = S => hash(S.seed, S.day, S.block, 'rain') < 0.34;   // a shower for this part of the day, the same each time you look
 const hers = n => n.g === 'f' ? 'her' : 'his', them = n => n.g === 'f' ? 'her' : 'him', they = n => n.g === 'f' ? 'she' : 'he';
 const tick = S => S.day * 6 + S.block;
 const weekday = S => (S.day - 1) % 7;

@@ -87,7 +87,8 @@ const PLACE_DRAW = {
 };
 function placeMark(loc) {
   const key = loc === 'home' || String(loc).startsWith('apt:') ? 'home' : loc, m = PLACE_MARK[key]; if (!m) return '';
-  return `<figure class="place" style="--place:${m[0]}"><svg viewBox="0 0 320 72" aria-hidden="true"><rect width="320" height="72" fill="${m[0]}"/>${PLACE_DRAW[key] || ''}</svg><figcaption>${esc(m[1])}</figcaption></figure>`;
+  const wet = raining(S), rain = wet ? '<path d="M18 6l-7 18M46 2l-7 18M74 8l-7 18M102 0l-7 18M130 6l-7 18M158 2l-7 18M186 8l-7 18M214 0l-7 18M242 6l-7 18M270 2l-7 18M298 8l-7 18" stroke="#d7ecff" stroke-opacity=".75" stroke-width="1.6"/>' : '';
+  return `<figure class="place${wet ? ' wet' : ''}" style="--place:${m[0]}"><svg viewBox="0 0 320 72" aria-hidden="true"><rect width="320" height="72" fill="${m[0]}"/>${PLACE_DRAW[key] || ''}${rain}</svg><figcaption>${esc(m[1] + (wet ? ' Rain is coming down.' : ''))}</figcaption></figure>`;
 }
 function person1(n, a = 'talk') { const p = n.met || S.set.cheats; return `<li><div>${nameBtn(n.id, true)}<span>${p ? esc(P[n.per].name) : 'You haven’t met'}${n.apt ? ', ' + n.apt : ''}</span></div>${btn(a, 'Talk', n.id)}</li>`; }
 function vHere() {
