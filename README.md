@@ -35,8 +35,8 @@ Run the checks with `node test/run.js`. They cover the generator in every countr
 
 - Every character is 18 or older. The generator, cheats, sliders and imports can't go below that. Under-18s are only a line in a parent's profile and never join the cast, however much time passes.
 - Grown-up sons and daughters who live at home are ordinary adult residents. Relatives are never paired with each other (`isKin()` in `js/gen.js`).
-- Intimate scenes play only when `wants()` in `js/sim.js` says yes. Arousal never replaces attraction and trust, though an exhibitionist's openness can. The “Nobody gets angry” cheat makes a no to your hands cost nothing, but she still says it. Cheats don't skip the check, and a no lasts until the next day.
-- Touching follows the same rule. Your hands land only if `wants(…, 'touch')` says she's in the mood: high libido, high arousal, and enough attraction and trust. Exhibitionists need less of each, and the most open ones say yes to anybody (see “Groping”).
+- Intimate scenes play only when `wants()` in `js/sim.js` says yes. Arousal never replaces attraction and trust for a kiss or for sex, though an exhibitionist's openness can. The “Nobody gets angry” cheat makes a no to your hands cost nothing, but she still says it. Cheats don't skip the check, and a no lasts until the next day.
+- Touching follows the same rule, with one exception. Your hands land if `wants(…, 'touch')` says she's in the mood: high libido, high arousal, and enough attraction and trust. Exhibitionists need less of each, and the most open ones say yes to anybody (see “Groping”). A masochist who likes to be led (`dom` 35 or less) and is worked up (`aro` 65 or more) can be touched even when she isn't attracted. That exception is for touch only. A no still lasts until the next day.
 - Private body details show only after intimacy, or after she has chosen to show you and you looked. Cheat mode doesn't reveal them.
 - She sets the limits during sex too. Her answer about a condom stands, and anything she rules out is locked.
 - Rent is never traded for sex.
