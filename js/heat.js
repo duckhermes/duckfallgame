@@ -184,6 +184,7 @@ const PLEA = {   // what she asks for: spoken, then wordless
   spank: ['“Spank me,” she says. “Go on. Properly.”', 'She pushes her ass into your hand and looks round at you, waiting.'],
   finger: ['“I want your fingers in me.”', 'She parts her legs and tugs your wrist downwards.'], oral: ['“Go down on me. I’ve been thinking about it all day.”', 'She puts a hand on the top of your head, and presses, gently, downwards.'], vaginal: ['“Fuck me,” she says. “Now. I can’t wait any more.”', 'She lines herself up against you and holds still, shaking, waiting for you.'],
   condom: ['“Have you got a condom? Or are we talking about it?” She’s breathless. “Talk quickly.”', 'She looks at your cock, then raises her eyebrows. It’s a question about what you’re using.'], top: ['“Move me. However you want me.”', 'She goes loose in your hands, waiting to be put somewhere.'], bottom: ['“My turn on top of things. Move.”', 'She pushes at your shoulder, impatient to rearrange you.'],
+  hair: ['“Hold my head,” she says, and opens her mouth for you.', 'She presses her head into your hand, and waits.'], light: ['“Your hand,” she murmurs. “On my head.”', 'She leans her head into your palm.'],
 };
 
 // ---------- her enjoyment, richer the better you are ----------
