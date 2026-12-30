@@ -177,6 +177,7 @@ function meet(S, n, where, offer) {
   else if (isPrivate(S, n) && wants(S, n, 'sex', true) && (offer || (n.aro > 65 && Math.random() < 0.5))) { S.convo.offer = true; const keen = KEEN_OFFER[n.per]; lines.push(said(!speaks(n) ? keen.quiet : n.times ? keen.again : keen.first)); }
   else if (!first) mayShow(S, n, 0.25);
   const him = introducesHim(S, n); if (him) lines.push(him);
+  const tale = storyMeet(S, n); if (tale && !again) lines.push(tale);
 }
 function topicsFor(n) { const all = Object.keys(TOPICS), out = new Set([pick(P[n.per].topics)]); while (out.size < 3) out.add(pick(all)); return [...out].sort(() => rnd() - 0.5); }
 function roleText(S, n) {

@@ -238,7 +238,7 @@ function newGame(setup, seed) {
 
   const S = { v: 1, seed, setup, day: 1, block: 1, money: 0, owed: 0, npcs: ctx.npcs, apts, home: mine.no, player: { g: 'm', vibe: setup.player.manner, ...setup.player, age: Math.max(ADULT, setup.player.age), skills: rollSexSkills(55), dom: setup.player.dom ?? 50, sex: setup.player.sex ?? 20 },
     loc: 'home', guest: null, msgs: [], news: [], text: [], talked: {}, did: {}, set: { numbers: false, cheats: false }, convo: null, scene: null };
-  S.money = rentDue(S); settlePast(S);
+  S.money = rentDue(S); settlePast(S); placeMains(S);
   return S;
 }
 const roundMoney = (v, base) => { const st = base >= 100000 ? 5000 : base >= 10000 ? 500 : base >= 1000 ? 50 : 5; return Math.round(v / st) * st; };
