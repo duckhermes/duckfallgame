@@ -204,6 +204,21 @@ function lift(S) {
 }
 
 // ---------- conversation ----------
+const PLACE_CHAT = {
+  stairs: { minah: ['She lowers her voice, which for her is still loud. “Stairwell gossip hits different.”', 'She sits on the step like she owns the landing.'], abg: ['She giggles. “Stairwell. Very secret. Not secret.”', 'She peeks down the stairs, then back at you.'], tai: ['She keeps one hand on the rail. “I don’t usually take the stairs.”', 'She looks down the stairwell, then at you.'], church: ['She keeps her voice small. “Someone could be coming down.”', 'She stands close to the wall and waits.'], indo: ['She holds the rail. “Tangga ini sepi.”', 'She glances down, then smiles at you.'], polite: ['She lowers her voice. “The stairwell hears everything.”', 'She smiles. “I took the stairs for the quiet.”'], homely: ['She fans herself. “Aiyah, these stairs.”', 'She sits and pats the step. “Rest first.”'], cool: ['She listens to the stairwell before she looks at you.', 'She stays on the landing.'] },
+  corridor: { minah: ['She glances at the doors. “Your floor also can gossip.”', 'She grins. “Don’t let them hear us.”'], abg: ['She whispers, then forgets to whisper. “Corridor. Dangerous.”', 'She checks both ends of the corridor.'], tai: ['She keeps her voice level. “Your neighbours have ears.”', 'She stands as if the corridor were a lobby.'], church: ['She looks at the closed doors. “I hope nobody looks out.”', 'She keeps her hands folded.'], indo: ['She whispers. “Jangan keras-keras.”', 'She stays close to the wall.'], polite: ['She smiles politely at a shut door. “Good evening, if anyone is listening.”', 'She keeps her voice down.'], homely: ['She lowers her voice, then laughs anyway.', 'She looks at the shoe racks. “People leave everything outside.”'], cool: ['She looks down the corridor and says nothing yet.', 'She waits until the corridor is quiet.'] },
+  playground: { minah: ['She laughs at the empty swings. “Wah, nostalgia.”', 'She kicks the sand and grins.'], abg: ['She sits on a swing. “Push. Don’t tell anyone.”', 'She laughs. “Playground. Cute.”'], tai: ['She looks at the sand and stays on the path.', '“I came for the air,” she says.'], church: ['She watches the empty swings. “It’s gentle here, once the children leave.”', 'She sits on the bench.'], indo: ['She smiles at the swings. “Sepi. Saya suka.”', 'She sits on the bench.'], polite: ['She laughs softly. “I haven’t been on a swing in years.”', 'She takes the bench.'], homely: ['She looks at the slide. “I used to stand here for hours.”', 'She pats the bench beside her.'], cool: ['She watches the swings move.', 'She sits on the bench and says little.'] },
+  supper: { minah: ['She is already looking at the menu. “Eat first. Talk later.”', 'She waves at the cook.'], abg: ['She grins. “Supper. Best decision.”', 'She pulls the stool closer.'], tai: ['She looks at the stall, then sits. “Just this once.”', 'She orders without raising her voice.'], church: ['She looks at the late crowd. “I don’t usually stay out this late.”', 'She sits carefully.'], indo: ['She smiles at the wok. “Baunya enak.”', 'She sits close to the stall.'], polite: ['She smiles. “I haven’t done a late supper in ages.”', 'She sits and sets her bag down neatly.'], homely: ['She greets the cook. “The usual, and something for him.”', 'She pulls a stool out for you.'], cool: ['She takes the end stool.', 'She watches the wok and waits.'] },
+  clinic: { minah: ['She turns the ticket in her fingers. “Don’t look so serious.”', 'She keeps her voice down in the waiting room.'], abg: ['She giggles, too bright. “Clinic. So adult.”', 'She sits and bumps your knee.'], tai: ['She sits straight. “I prefer not to discuss it here.”', 'She keeps the ticket folded.'], church: ['She holds the ticket and touches her cross.', 'She whispers. “Thank you for waiting.”'], indo: ['She holds the ticket carefully. “Temani aku sebentar.”', 'She sits quietly.'], polite: ['She smiles, a little tight. “Hospitals make me formal.”', 'She keeps her bag on her lap.'], homely: ['She pats the chair beside her. “Sit. Waiting is easier with company.”', 'She keeps her voice soft.'], cool: ['She holds the ticket and waits.', 'She looks at you, not the posters.'] },
+};
+function placeChat(S, n) {
+  if (S.loc === 'clinic' && n.g === 'f' && n.preg && (n.preg.known || (n.tale && n.tale.told) || S.set.cheats)) return `${n.first} keeps one hand low on her stomach. “The clinic,” she says quietly. “I’d rather you heard it from me than from the waiting room.”`;
+  const bank = PLACE_CHAT[S.loc] && PLACE_CHAT[S.loc][n.per];
+  if (bank) return pick(bank);
+  const other = whoAt(S, S.loc).find(o => o.id !== n.id && o.met);
+  if (other && Math.random() < 0.45) return `${nm(other)} is here too, and pretends not to be listening.`;
+  return PLACE_STAY[S.loc] ? pick(PLACE_STAY[S.loc]) : '';
+}
 function meet(S, n, where, offer) {
   if (n.angry > S.day) { S.convo = { id: n.id, where, beats: 0, lines: [`${nm(n)} looks at you, and then past you. “We’ve got nothing to say to each other,” ${they(n)} says.`], topics: topicsFor(n), offer: false }; S.talked[n.id] = tick(S); return; }
   const p = P[n.per], first = !n.met, lines = []; n.met = true;
@@ -217,6 +232,7 @@ function meet(S, n, where, offer) {
   else if (!first) mayShow(S, n, 0.25);
   const him = introducesHim(S, n); if (him) lines.push(him);
   const tale = storyMeet(S, n, where); if (tale && !again) lines.push(tale);
+  const here = where === 'place' && PLACES[S.loc] ? placeChat(S, n) : ''; if (here && !again) lines.push(here);
 }
 function topicsFor(n) { const all = Object.keys(TOPICS), out = new Set([pick(P[n.per].topics)]); while (out.size < 3) out.add(pick(all)); return [...out].sort(() => rnd() - 0.5); }
 function roleText(S, n) {
