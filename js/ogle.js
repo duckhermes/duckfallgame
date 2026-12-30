@@ -3,19 +3,19 @@
 
 const OGLE = {
   minah: {
-    chest: ['She catches you and laughs, loud. “Eh, my eyes up here. Or not, can also.”', 'She pushes her chest out and grins, daring you to keep looking.'],
-    ass: ['She looks back. “You looking at my ass ah?” She sounds pleased.', 'She shifts her hips and laughs under her breath.'],
-    legs: ['She sticks one leg out. “What, you checking?”', 'She laughs and leaves her legs exactly where you can see them.'],
-    bareChest: ['She laughs and doesn’t cover herself. “See already, what.”', '“Like or not?” she says, bare, and waits.'],
-    bareAss: ['She looks back, bare, and wiggles once. “Well?”', 'She doesn’t turn away. She wants you looking.'],
-    bareLegs: ['She opens her knees and grins.', 'She slides one bare foot up her calf and watches your face.'] },
+    chest: ['She catches you and laughs, loud. “Eh, my eyes up here. Or not, can also.”', 'She pushes her chest out and grins, daring you to keep looking.', '“Stare lah. I dressed for it.”'],
+    ass: ['She looks back. “You looking at my ass ah?” She sounds pleased.', 'She shifts her hips and laughs under her breath.', '“Enjoy. I know you looking.”'],
+    legs: ['She sticks one leg out. “What, you checking?”', 'She laughs and leaves her legs exactly where you can see them.', '“Like the view or not?”'],
+    bareChest: ['She laughs and doesn’t cover herself. “See already, what.”', '“Like or not?” she says, bare, and waits.', 'She laughs and lets you look.'],
+    bareAss: ['She looks back, bare, and wiggles once. “Well?”', 'She doesn’t turn away. She wants you looking.', '“Still looking? Good.”'],
+    bareLegs: ['She opens her knees and grins.', 'She slides one bare foot up her calf and watches your face.', 'She laughs and leaves her legs open.'] },
   abg: {
-    chest: ['She notices and adjusts her top, then leaves it lower than before.', '“Oh my god, you’re staring,” she says, and doesn’t mind.'],
-    ass: ['She looks back over her shoulder and giggles.', 'She pops one hip and waits for you to say something.'],
-    legs: ['She crosses her legs and makes sure you see.', 'She swings one slipper and watches your eyes.'],
-    bareChest: ['She covers herself for a second, then drops her hands, giggling.', '“Don’t tell anyone,” she whispers, bare, and lets you look.'],
-    bareAss: ['She looks back, bare, and squeaks, then stays there.', 'She peeks over her shoulder and doesn’t cover up.'],
-    bareLegs: ['She stretches her bare legs and giggles.', 'She lets her knees fall open and bites her lip.'] },
+    chest: ['She notices and adjusts her top, then leaves it lower than before.', '“Oh my god, you’re staring,” she says, and doesn’t mind.', 'She giggles and doesn’t pull the top back up.'],
+    ass: ['She looks back over her shoulder and giggles.', 'She pops one hip and waits for you to say something.', '“You like?” she asks, and doesn’t turn away.'],
+    legs: ['She crosses her legs and makes sure you see.', 'She swings one slipper and watches your eyes.', 'She uncrosses them slowly and giggles.'],
+    bareChest: ['She covers herself for a second, then drops her hands, giggling.', '“Don’t tell anyone,” she whispers, bare, and lets you look.', 'She giggles and stays bare.'],
+    bareAss: ['She looks back, bare, and squeaks, then stays there.', 'She peeks over her shoulder and doesn’t cover up.', 'She giggles and lets you look.'],
+    bareLegs: ['She stretches her bare legs and giggles.', 'She lets her knees fall open and bites her lip.', 'She watches your face and doesn’t close them.'] },
   tai: {
     chest: ['She notices and lets you look, unhurried.', 'She doesn’t adjust a thing. She waits to see if you look again.'],
     ass: ['She glances back once, cool, and leaves the view as it is.', 'She shifts her weight and says nothing.'],

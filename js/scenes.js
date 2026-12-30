@@ -10,8 +10,8 @@ const SLOTS = {
 };
 // The first kiss, as each woman would do it. Your own scenes for the slot still come first.
 const FIRST_KISS = {
-  minah: '{name} laughs, grabs your shirt, and kisses you like a dare.\n---\n“Okay,” she says. “Okay, you can do that again.”',
-  abg: '{name} giggles, then kisses you before you can say anything.\n---\n“Wah,” she says. “Okay. Again.”',
+  minah: ['{name} laughs, grabs your shirt, and kisses you like a dare.\n---\n“Okay,” she says. “Okay, you can do that again.”', '{name} bumps your shoulder, then kisses you before you can answer.\n---\n“Wei,” she says, grinning. “Don’t stand there. Kiss back.”', '{name} laughs once, loud, and pulls you in by the collar.\n---\nShe pulls back, still laughing. “Again. I liked that.”'],
+  abg: ['{name} giggles, then kisses you before you can say anything.\n---\n“Wah,” she says. “Okay. Again.”', '{name} leans in, lip gloss and all, and kisses you mid-sentence.\n---\nShe giggles. “Don’t look so shocked. Again can?”', '{name} grabs your face with both hands and kisses you like she meant to.\n---\n“Okay,” she says, flushed. “Not bad. One more.”'],
   tai: '{name} kisses you once, carefully, and then again, less carefully.\n---\n“Mm,” she says. “That will do.”',
   church: '{name} hesitates, then kisses you softly, eyes shut.\n---\nShe pulls back, flushed. “I shouldn’t have done that.” She doesn’t step away.',
   indo: '{name} kisses you shyly, then holds on.\n---\n“Lagi,” she whispers. Again.',
@@ -24,7 +24,7 @@ const TAGS = ['name', 'you', 'partner', 'hair', 'eyes', 'body', 'place', 'time']
 // lib = your scenes: [{id, slot, who, text}]. who = 'any', 'p:<personality>' or 'n:<seed>:<character id>'.
 function chooseScene(lib, S, n, slot) {
   for (const who of [`n:${S.seed}:${n.id}`, 'p:' + n.per, 'any']) { const o = lib.filter(s => s.slot === slot && s.who === who && s.text.trim()); if (o.length) return o[Math.floor(Math.random() * o.length)].text; }
-  return slot === 'kiss' && FIRST_KISS[n.per] || SLOTS[slot].text;
+  return slot === 'kiss' && FIRST_KISS[n.per] ? said(FIRST_KISS[n.per]) : SLOTS[slot].text;
 }
 function fillScene(text, S, n) {
   const p = n.rel && S.npcs[n.rel.id];

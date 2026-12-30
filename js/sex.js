@@ -84,8 +84,8 @@ const RX = {
   blow: [['and she takes it slowly, looking up at you'], ['and she finds a rhythm, cheeks hollow'], ['and she moans around you, taking you deeper']],
 };
 const FEEL = {
-  minah: [['and the laugh breaks, then comes back louder'], ['and whatever joke she had is gone'], ['and the laugh and the moan come out together']],
-  abg: [['and the giggle breaks off into a breath'], ['and the joke she was about to make is gone'], ['and she laughs and moans in the same breath']],
+  minah: [['and the laugh breaks, then comes back louder', 'and she laughs, a bit breathless', 'and her grin slips for a second'], ['and whatever joke she had is gone', 'and she stops joking mid-word', 'and the laugh turns into a moan'], ['and the laugh and the moan come out together', 'and she swears, then laughs, then moans', 'and she can’t keep the noise down']],
+  abg: [['and the giggle breaks off into a breath', 'and she giggles, then goes quiet', 'and her smile wobbles'], ['and the joke she was about to make is gone', 'and she forgets the joke', 'and a small moan gets out'], ['and she laughs and moans in the same breath', 'and she giggles, then moans properly', 'and she stops trying to be quiet']],
   tai: [['and she nods, lips parting She doesn’t look away'], ['and she moves you half an inch, to where it’s better She doesn’t look away'], ['and her composure goes, all at once She doesn’t look away']],
   church: [['and she blushes to her ears Her fingers find the cross at her throat'], ['and she makes a small sound and hides it Her fingers find the cross at her throat'], ['and she trembles all over, not hiding any of it Her fingers find the cross at her throat']],
   indo: [['and her ears go red'], ['and a small sound slips out, and she bites it back'], ['and she shakes, and stops trying to hide it']],
@@ -146,11 +146,11 @@ function fightMoves(S) {
 }
 function fightTurn(S, n, x, t) {
   const f = x.fight, v = sayAs(FORCE, n), heatUp = (h, p) => { x.partnerAro = Math.min(100, x.partnerAro + h); x.playerAro = Math.min(99, x.playerAro + p); };
-  const herWay = say => { const [k, s] = f.to; x.fight = null; x.lead = 'her'; x.leadFor = 6; setPos(S, k, s); if (!POS[k].hands && !POS[k].no.split(' ').includes('hold')) { x.held = 'rh'; x.holder = 'lh'; x.act.rh = 'hold'; if (x.act.lh === 'hold') x.act.lh = 'none'; } heatUp(8, 4); return [say, `${posNow(x)}${x.held ? ' She has your right hand pinned.' : ''}`, v.won]; };
+  const herWay = say => { const [k, s] = f.to; x.fight = null; x.lead = 'her'; x.leadFor = 6; setPos(S, k, s); if (!POS[k].hands && !POS[k].no.split(' ').includes('hold')) { x.held = 'rh'; x.holder = 'lh'; x.act.rh = 'hold'; if (x.act.lh === 'hold') x.act.lh = 'none'; } heatUp(8, 4); return [say, `${posNow(x)}${x.held ? ' She has your right hand pinned.' : ''}`, said(v.won)]; };
   if (t === 'yield') return herWay('You stop pushing, and let her take you where she wants you.');
   const win = Math.random() < fightOdds(S, n, t); f.last = t; f[win ? 'you' : 'her']++; heatUp(win ? 7 : 5, 4); const line = pick(TACTICS[t][win ? 2 : 3]);
   if (f.her >= 2) return herWay(`${line} That settles it.`);
-  if (f.you >= 2) { x.fight = null; x.claim = true; x.lead = 'you'; x.leadFor = 6; x.held = x.holder = ''; settle(S); for (const h of ['lh', 'rh']) if (x.act[h] === 'hold') x.act[h] = 'none'; S.player.dom = Math.min(100, (S.player.dom ?? 50) + 1.5); return [line, v.lost]; }
+  if (f.you >= 2) { x.fight = null; x.claim = true; x.lead = 'you'; x.leadFor = 6; x.held = x.holder = ''; settle(S); for (const h of ['lh', 'rh']) if (x.act[h] === 'hold') x.act[h] = 'none'; S.player.dom = Math.min(100, (S.player.dom ?? 50) + 1.5); return [line, said(v.lost)]; }
   return [line, win ? pick(['She’s breathing hard, and she’s not finished.', 'She grins, and comes at you again.']) : pick(['She has the better of you, for now.', 'She presses her advantage, and presses the rest of herself with it.'])];
 }
 function claimTurn(S, n, x, arg) {
@@ -339,9 +339,9 @@ function sexReact(n, x) {   // something to end on that fits what's happening: s
 // ---------- a turn ----------
 function condomTalk(S, n, x, arg) {
   if (arg === 'new') { x.condom = true; return `You tear open another and roll it on while she watches. ${speaks(n) ? '“Good,” she says. “Now, where were we?”' : 'She checks it with her own hand, slowly, and then she nods.'}`; }
-  if (arg === 'wear') { x.condom = true; if (x.barred) { x.no = x.no.filter(a => a !== 'vaginal'); x.barred = false; } return `You find a condom after all, and roll it on. ${sayAs(WORN, n)}`; }
+  if (arg === 'wear') { x.condom = true; if (x.barred) { x.no = x.no.filter(a => a !== 'vaginal'); x.barred = false; } return `You find a condom after all, and roll it on. ${said(sayAs(WORN, n))}`; }
   if (arg === 'sneak') { x.condom = false; x.hidden = true; return isIn(x) ? 'You draw all the way back, and slip the condom off where she can’t see. When you push into her again there’s nothing between you. You don’t tell her.' : 'You look away for a second, and roll the condom off where she can’t see. You don’t tell her.'; }
-  if (arg === 'ask') { x.condom = !!n.wary || n.lib < 70 && n.per !== 'minah' && n.per !== 'abg' && Math.random() > 0.35; x.covered = !x.condom; return x.condom ? pick(['“Put one on,” she says. “I’m not risking it.”', 'She looks at you. “Condom. Non-negotiable.” She tears the packet open herself.']) : (NOCONDOM[n.per] || 'She shakes her head. “No need. I want to feel you.”'); }
+  if (arg === 'ask') { x.condom = !!n.wary || n.lib < 70 && n.per !== 'minah' && n.per !== 'abg' && Math.random() > 0.35; x.covered = !x.condom; return x.condom ? pick(['“Put one on,” she says. “I’m not risking it.”', 'She looks at you. “Condom. Non-negotiable.” She tears the packet open herself.']) : said(NOCONDOM[n.per] || 'She shakes her head. “No need. I want to feel you.”'); }
   x.condom = false; if (n.per === 'church' || n.per === 'tai' || (n.lib < 50 && Math.random() > 0.4)) { x.no.push('vaginal'); x.barred = true; return 'You tell her you’d rather not use one. “Then not in my pussy,” she says. “Anything else, ask me.”'; }
   return 'You tell her you’d rather not use one. She thinks about it, then nods. “Okay. Just this once.”';
 }
@@ -389,13 +389,13 @@ function sexTurn(S, kind = 'go', arg = '') {
   if (kind === 'hold') { x.playerAro = Math.max(45, x.playerAro - 10 - S.player.skills.control * 0.12); you.push('You slow right down and hold back, breathing hard.'); if (!x.used.includes('control')) x.used.push('control'); }
   if (kind === 'resist') {
     x.edge = false; x.calm = RESPITE; x.playerAro = 68; if (!x.used.includes('control')) x.used.push('control');
-    x.text = [pick(RESIST), x.act.cock === 'blow' ? 'She lets you slip from her mouth and waits, lips wet, until you’re ready.' : sayAs(RESISTED, n)]; return true;
+    x.text = [pick(RESIST), x.act.cock === 'blow' ? 'She lets you slip from her mouth and waits, lips wet, until you’re ready.' : said(sayAs(RESISTED, n))]; return true;
   }
   if (kind === 'cum') { x.playerAro = 100; x.edge = false; where = arg; }
   if (kind === 'go') {
     for (const h of ['lh', 'rh']) if (x.act[h] === 'free') { if (leads(S, n)) { x.held = x.holder = ''; x.act[h] = 'none'; you.push(`You work your ${SIDE[h]} hand free.`); } else { x.act[h] = 'hold'; you.push(`You try to slip your ${SIDE[h]} hand free. She tightens her grip and smiles.`); } }
     const t = herReach(S, n, x); if (t) { you.push(t); fresh = !!x.held; }
-    for (const h of ['lh', 'rh']) if (x.act[h] === 'spank' && n.maso < 35) { if (!x.no.includes('spank')) { x.no.push('spank'); n.noSpank = true; you.push(`Your ${SIDE[h]} hand comes down on her ass. ${sayAs(SMACK, n).no}`); } x.act[h] = 'none'; }
+    for (const h of ['lh', 'rh']) if (x.act[h] === 'spank' && n.maso < 35) { if (!x.no.includes('spank')) { x.no.push('spank'); n.noSpank = true; you.push(`Your ${SIDE[h]} hand comes down on her ass. ${said(sayAs(SMACK, n).no)}`); } x.act[h] = 'none'; }
     if (['lh', 'rh'].some(h => x.act[h] === 'light') && repressed(n) && x.partnerAro >= YIELDS && !pliable(S, n)) { n.soft = tick(S); n.knowMaso = true; x.lead = 'you'; x.leadFor = 6; g.n += 6; soften = pick(SOFTEN.filter(t => !(t.includes('“') && (x.act.mouth === 'kiss' || x.act.cock === 'blow')))); }
     if (x.act.cock === 'anal' && !x.okAnal) { if (n.skills.anal >= 40 || x.partnerAro >= 70) x.okAnal = true; else { x.no.push('anal'); x.act.cock = 'grind'; you.push('You nudge against her ass, and she stops you with a hand on your hip. “Not there,” she says. You leave it.'); } }
   }
@@ -418,7 +418,7 @@ function finish(S, n, x, where) {   // [what you do, then how she takes it]
   const own = where === 'inside' ? x.condom ? `You bury your ${c} in her ${hole} and come hard, the condom still on.` : `You bury your ${c} in her ${hole} and come deep inside her.` : where === 'mouth' ? 'You come in her mouth, one hand braced beside her.' : !cockOut(x) ? `You come in your ${x.you.bottom.s}, pressed up against her.`
     : `${isIn(x) ? 'You pull out and come' : 'You come'} across her ${pos.up ? b.lvl ? b.item.s : `${bustWord(n)} breasts` : pos.face ? b.lvl ? b.item.s : 'stomach and breasts' : g.lvl ? g.item.s : g.skirt ? 'thighs' : 'back and ass'}.`;
   let together = ''; if (where === 'inside' && hot >= 85) { x.partnerAro = 100; together = `It tips her over with you. ${climax(S, n, x)}`; }
-  const asks = !x.told && (w === 'torn' || w === 'no') && where !== 'on' ? where === 'mouth' ? sayAs(FINISH, n).mouth[1] : w === 'no' ? sayAs(FINISH, n).out : said(FINALE[n.per].torn) : '';   // you didn't wait for the edge, so she says it now
+  const asks = !x.told && (w === 'torn' || w === 'no') && where !== 'on' ? where === 'mouth' ? said(sayAs(FINISH, n).mouth[1]) : w === 'no' ? said(sayAs(FINISH, n).out) : said(FINALE[n.per].torn) : '';   // you didn't wait for the edge, so she says it now
   x.done = true; x.touched = true; x.orgasms.player++; if (where === 'inside' && !x.condom) x.cream = (x.cream || 0) + 1; const after = takesIt(S, n, x, where, w, hot, !!together); return [asks, own, together, ...after, ...startGlow(S, n, x, where)].filter(Boolean);
 }
 
@@ -435,6 +435,6 @@ function endSex(S) {
   if (x.cross) { up(n, 'tr', x.betrayed ? -40 : -14); up(n, 'att', x.betrayed ? -25 : -6); turnedDown(S, n); if (x.betrayed) n.noDay = S.day + 3; }
   if (x.orgasms.partner && !x.cross) charm(S, n, 3); const was = S.player.sex ?? 20, now = Math.min(100, was + Math.max(1, Math.round((3 + x.orgasms.partner * 2) * (1 - was / 130)))); S.player.sex = now;
   S.scene = { id: n.id, pages: x.betrayed ? [`${n.first} gets dressed with her back to you, and she doesn’t hurry, and she doesn’t speak. She won’t want to see you for some days. She’ll remember it for longer than that.`] : x.cross ? [`She’s dressed before you are. ${speaks(n) ? `“I’m not talking about it today,” says ${n.first}. “Ask me how I am tomorrow. Mean it.”` : `${n.first} stops on her way past, looks at you, and thinks better of whatever it was.`} Then she’s gone.`] : x.cuddled ? [x.cuddleText || `You stay like that for a long time, with ${n.first} asleep against you, and don’t think about anything at all.`] : x.spot ? [`${n.first} puts her clothes straight, checks yours, and does up your top button. Then she kisses you once more and slips out first, so nobody sees you leave together.`] : fillScene(chooseScene(LIB, S, n, 'after'), S, n), i: 0, then: 'sex', wet: !x.cross && !x.spot && x.squirts && x.surf === 'bed', note: now > was ? `Your sex skill is now ${now}.` : '' };
-  if (x.awol && p && p.id === x.awol && secretly(n) && !x.betrayed) { S.scene.pages.push(`${x.cream ? 'She goes back with your come still inside her. ' : ''}${sayAs(BACK_TO_HIM, n).replace(/\{he\}/g, p.first)}`); up(p, 'sus', 8 * P[p.per].sus); } S.convo.awol = '';
+  if (x.awol && p && p.id === x.awol && secretly(n) && !x.betrayed) { S.scene.pages.push(`${x.cream ? 'She goes back with your come still inside her. ' : ''}${said(sayAs(BACK_TO_HIM, n)).replace(/\{he\}/g, p.first)}`); up(p, 'sus', 8 * P[p.per].sus); } S.convo.awol = '';
   if (S.scene.wet) S.scene.pages.unshift(pick([`The sheets are a lost cause. You and ${n.first} pull them off together, laughing, and lie down on the bare mattress.`, `${n.first} finds the one dry corner of the bed and makes room in it for two.`]));
 }
