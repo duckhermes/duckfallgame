@@ -46,7 +46,7 @@ function approach(S) {   // someone who's been thinking about you comes over
   const hot = l.filter(maxed); if (hot.length && Math.random() < 0.75) { const n = pick(hot), before = S.text; meet(S, n, 'place'); if (takeHer(S, n, [...before, `${nm(n)} sees you, and comes straight over.`])) return; }
   const n = weighted(l.map(n => [n, 0.1 + forward(n)])); if (Math.random() > 0.12 + forward(n)) return; const before = S.text; meet(S, n, 'place'); S.convo.lines.unshift(...before, `${nm(n)} sees you, and comes straight over.`); herAsk(S, n, 0.25);
 }
-function arrive(S, loc) { go(S, loc); comesOn(S) || approach(S); }
+function arrive(S, loc) { go(S, loc); storyEncounter(S, 'place') || comesOn(S) || approach(S); }
 function moveTo(S, n, k) {   // the two of you go somewhere else, and she's really there until time moves on
   const c = S.convo, keen = c.near && welcomes(S, n), from = c.from || { at: c.where, loc: S.loc }; S.guest = S.out = null;
   if (k === 'home') { S.loc = 'home'; S.guest = n.id; } else if (k === 'hers') { S.loc = 'apt:' + n.apt; S.out = { id: n.id, to: k }; } else if (PLACES[k]) { S.loc = k; S.out = { id: n.id, to: k }; }
@@ -158,7 +158,8 @@ function work(S) {
   else tell(S, `${line} You earn ${cash(S.setup, pay)}.`, extra, ...o);
 }
 function lift(S) {
-  S.did.lift = tick(S); const p = positions(S), o = Object.values(S.npcs).filter(n => n.apt && !p[n.id].asleep && (p[n.id].k !== 'away' || Math.random() < 0.3));
+  S.did.lift = tick(S); if (storyEncounter(S, 'lift')) { S.convo.lines.unshift('The lift stops between floors, as it likes to, and then thinks better of it.'); return; }
+  const p = positions(S), o = Object.values(S.npcs).filter(n => n.apt && !p[n.id].asleep && (p[n.id].k !== 'away' || Math.random() < 0.3));
   if (!o.length || Math.random() < 0.15) { S.convo = null; tell(S, 'The lift arrives empty, sighs, and takes you up and down for nothing.'); return; }
   const w = weighted(o.map(n => [n, n.g === 'f' ? 2 : 1])), k = keenOn(S, w), bold = k > 0 && dares(S, w, 'lift') && Math.random() < k + 0.1, first = !w.met; meet(S, w, 'lift'); if (bold) return startsIt(S, w, ['The lift stops between floors, as it likes to, and then thinks better of it.', ...(first ? S.convo.lines.slice(0, 1) : [])], first ? 'The doors close, and she turns round. You’ve never spoken to her in your life.' : isYours(w) ? `It’s ${nm(w)}, and the doors are hardly shut before she’s next to you.` : `The doors close, and ${nm(w)} turns round.`);
   S.convo.lines.unshift('The lift stops between floors, as it likes to, and then thinks better of it.');
@@ -177,7 +178,7 @@ function meet(S, n, where, offer) {
   else if (isPrivate(S, n) && wants(S, n, 'sex', true) && (offer || (n.aro > 65 && Math.random() < 0.5))) { S.convo.offer = true; const keen = KEEN_OFFER[n.per]; lines.push(said(!speaks(n) ? keen.quiet : n.times ? keen.again : keen.first)); }
   else if (!first) mayShow(S, n, 0.25);
   const him = introducesHim(S, n); if (him) lines.push(him);
-  const tale = storyMeet(S, n); if (tale && !again) lines.push(tale);
+  const tale = storyMeet(S, n, where); if (tale && !again) lines.push(tale);
 }
 function topicsFor(n) { const all = Object.keys(TOPICS), out = new Set([pick(P[n.per].topics)]); while (out.size < 3) out.add(pick(all)); return [...out].sort(() => rnd() - 0.5); }
 function roleText(S, n) {
@@ -480,6 +481,7 @@ function doAct(S, a, arg) {
   if (L.length) { c.lines = L; if (c.beats <= 0) c.lines.push(`${nm(n)} looks at the time. “I should get on.”`); return; }
   if (a === 'no' && c.offer) { c.offer = false; up(n, 'tr', 3); say('“Not tonight,” you tell her. She nods, and kisses your cheek. “Fair enough. Sit with me a bit anyway.”'); c.lines = L; return; }
   if (c.beats <= 0) return;
+  if (a === 'tale') { taleAnswer(S, n, arg); return; }
   if (a === 'topic') {
     used(); const liked = p.topics.includes(arg); say(TOPICS[arg][1 + int(0, 1)]); const quiet = f && CLOSE[n.per].chat, t = other(quiet && !speaks(n) ? quiet : p.talk, n.lastTalk); n.lastTalk = t; say(t);
     up(n, 'tr', liked ? 5 : 3); if (f) charm(S, n, liked ? 3 : 1.5); say(liked ? `${cap(they(n))} could talk about ${TOPICS[arg][0]} all day.` : '');
