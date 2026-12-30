@@ -153,7 +153,7 @@ function spriteDesc(n, w = PLAIN) {
   return `A ${top}${b ? ` and ${/[^s]s$/.test(b.s) ? '' : 'a '}${PASTELS[secondColor(n)]} ${b.s}` : ''}, with ${[cut, n.hair || 'dark'].filter(Boolean).join(' ')} hair.`;
 }
 function undressedDesc(n, w) {   // what she still has on, during sex
-  const list = [w.top.on && `a ${PASTELS[clothColor(n)]} ${w.top.s}`, !w.top.on && w.bra && w.bra.on && w.bra.n, w.bottom && w.bottom.on && `${/[^s]s$/.test(w.bottom.s) ? '' : 'a '}${PASTELS[secondColor(n)]} ${w.bottom.s}`, !(w.bottom && w.bottom.on) && !(w.top.on && w.top.dress) && w.under && w.under.on && w.under.n + (w.under.aside ? ', pulled aside' : '')].filter(Boolean);
+  const skirtOn = w.top.on && w.top.dress || w.bottom && w.bottom.on && w.bottom.skirt, list = [w.top.on && `a ${PASTELS[clothColor(n)]} ${w.top.s}`, !w.top.on && w.bra && w.bra.on && w.bra.n, w.bottom && w.bottom.on && `${/[^s]s$/.test(w.bottom.s) ? '' : 'a '}${PASTELS[secondColor(n)]} ${w.bottom.s}`, w.under && w.under.on && (skirtOn || !(w.bottom && w.bottom.on)) && w.under.n + (w.under.aside ? ', pulled aside' : '')].filter(Boolean);
   return list.length ? `${w.top.on && (w.top.dress || w.bottom.on) ? 'Still in' : 'Down to'} ${andList(list)}.` : 'Everything’s off.';
 }
 let _sprite = ['', ''];   // the last one drawn, since the screen redraws on every tap

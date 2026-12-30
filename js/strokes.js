@@ -56,12 +56,12 @@ const BACKDOOR = { big: ['“Slowly,” she says, “there’s a lot of you,” 
 // When she feels how big you are: pressing against her, or when the clothes come off. long, thick, both.
 const SEEN = {
   minah: { long: ['“So long,” she breathes, looking at your cock, and looks again.', 'She feels the length of your cock and laughs, startled. “Wow.”', '“You hid this cock all this time?”'], thick: ['“So thick,” she says, eyes on your cock.', 'She wraps her hand round you and can’t close it. “Gila.”', '“That cock is thick.”'], both: ['“Alamak. Long AND thick?” She stares.', 'She laughs, nervous. “How am I fitting that cock?”', '“Okay. Okay. I see it. Wow.”'] },
-  abg: { long: ['“Oh my god, so long,” she whispers.', 'She looks down and her eyes go wide. “Wah.”', '“You never told me your cock was like this.”'], thick: ['“So thick,” she says, staring at your cock.', 'She tries to close her hand and giggles. “Cannot.”', '“Damn, your cock is thick.”'], both: ['“Oh my god. Both?”', 'She stares at your cock. “How.”', '“I’ve never seen a cock like this.”'] },
+  abg: { long: ['“Oh my god, so long,” she whispers.', 'She looks down and her eyes go wide. “Wah.”', '“You never told me your cock was like this.”'], thick: ['“So thick,” she says, staring at your cock.', 'She tries to close her hand and giggles. “I can’t close my hand.”', '“Damn, your cock is thick.”'], both: ['“Oh my god. Both?”', 'She stares at your cock. “How.”', '“I’ve never seen a cock like this.”'] },
   tai: { long: ['“Well,” she says. “That’s a lot of length.”', 'She looks, unhurried, and raises an eyebrow.', '“I see. Noted.”'], thick: ['“Thick,” she says. “Good.”', 'Her hand doesn’t quite close. She notices.', '“Mm.”'], both: ['“Both,” she says. “Noted.”', 'She looks for a long moment. “All right.”', '“That’s generous.”'] },
   church: { long: ['“Oh,” she whispers, and looks away, then back.', 'She flushes. “I didn’t expect…”', 'Her breath catches.'], thick: ['“It’s so…” She doesn’t finish.', 'She covers her mouth.', '“Oh. Oh my.”'], both: ['“Lord,” she whispers.', 'She stares, and forgets to look away.', '“I shouldn’t look.” She looks.'] },
   indo: { long: ['“Panjang sekali,” she whispers.', 'She looks, then laughs under her breath. “Aduh.”', '“Kamu sembunyikan ini?”'], thick: ['“Besar,” she says. “Tebal.”', 'Her hand won’t close around you.', '“Aduh.”'], both: ['“Panjang dan tebal?”', 'She stares. “Ya ampun.”', '“Bagaimana ini muat?”'] },
   polite: { long: ['“Oh,” she says. “That’s rather long.”', 'She looks, and colours.', '“I see. Goodness.”'], thick: ['“And thick,” she says quietly.', 'Her hand doesn’t close around you.', '“Goodness.”'], both: ['“Both,” she says. “Well.”', 'She looks for a moment longer than she means to.', '“That’s quite something.”'] },
-  homely: { long: ['“Aiyah, so long,” she says.', 'She looks and laughs, flustered.', '“You hid this cock?”'], thick: ['“Thick one,” she says.', 'She tries to close her hand and laughs. “Aiyah.”', '“Wah.”'], both: ['“Long and thick? Aiyah. Look at that cock.”', 'She stares. “How to fit, dear?”', '“Okay. I see already.”'] },
+  homely: { long: ['“Aiyah, so long,” she says.', 'She looks and laughs, flustered.', '“You hid this cock?”'], thick: ['“It’s a thick one,” she says.', 'She tries to close her hand and laughs. “Aiyah.”', '“Wah.”'], both: ['“Long and thick? Aiyah. Look at that cock.”', 'She stares. “How is that going to fit, dear?”', '“Okay. I see it now.”'] },
   cool: { long: ['She looks. “Long.”', 'Her eyes stay on you a moment.', '“Hm.”'], thick: ['“Thick,” she says.', 'Her fingers don’t meet around you.', 'She looks again.'], both: ['“Both.”', 'She looks, and says nothing.', '“All right.”'] },
 };
 const sizeKind = S => { const p = S.player, L = p.length >= 17, T = p.girth >= 13.5; return L && T ? 'both' : L ? 'long' : T ? 'thick' : ''; };
@@ -73,13 +73,51 @@ function entered(S, n, x, act) {   // what she says as you push in; she breaks o
   const k = ['long', 'thick', 'modest'].find(k => n.likes.includes(k) && PREFS[k].f(p, n)); if (k) { if (!n.known.includes(k)) n.known.push(k); x.partnerAro = Math.min(100, x.partnerAro + 6); }
   return `${x.act.mouth === 'kiss' ? 'She breaks the kiss. ' : ''}${one}${k ? ` It’s just what she likes: ${PREFS[k].label}.` : ''}`;
 }
+const POSE_STROKE = {   // motion that belongs to the pose, so a seated or sideways position does not borrow cowgirl
+  lotus: ['{She} stays wrapped round you and rocks, your {c} kept deep in her {hole}', 'You hold her hips and grind up into her {hole}, neither of you lifting away'],
+  scissor: ['You thrust into her {hole} along the angle of her locked legs, your {c} sliding deep', '{She} grinds on your {c}, legs still scissored through yours'],
+  squatwall: ['{She} stays bent forward and rocks back onto your {c}, taking it into her {hole}', 'You hold her hips and thrust up into her {hole} while the wall takes your weight'],
+  lapback: ['{She} faces away in your lap and rolls back onto your {c}, taking it into her {hole}', 'You hold her waist and thrust up into her {hole} while she sits back on you'],
+  lap: ['{She} rises in your lap and sinks again, your {c} filling her {hole}', 'You hold her close and thrust up into her {hole} while she faces you'],
+  sides: ['You stay on your sides and thrust into her {hole}, your {c} moving in short, close strokes', '{She} rolls her hips on your {c}, face to face with you'],
+  spoon: ['You stay behind her and thrust into her {hole}, your {c} moving while her back stays on your chest', '{She} pushes back onto your {c}, still held against you'],
+  edge: ['You stay standing and thrust into her {hole} while she sits on the edge, your {c} going deep', '{She} pulls you in with her heels and takes your {c} where she sits'],
+  lifted: ['You lift her and let her down onto your {c}, filling her {hole} while her feet stay off the floor', '{She} clings on and takes your {c} as you lift her'],
+  carry: ['You hold her up facing the wall and thrust into her {hole}, your {c} moving while her feet stay off the floor', '{She} pushes back onto your {c}, held up against you'],
+  prone: ['You stay stretched along her back and thrust into her {hole}, your {c} moving in close strokes', '{She} lifts her hips a fraction and takes your {c}'],
+  kneelwall: ['You stay behind her while she kneels at the wall and thrust into her {hole}', '{She} pushes back onto your {c}, palms on the wall'],
+  squat: ['{She} stays on her feet over you and drops onto your {c}, taking it into her {hole}', 'You thrust up into her {hole} as she squats and rises'],
+  cowgirl: ['{She} sits astride you and sinks onto your {c}, taking it into her {hole}', 'You hold her hips while she rides you, your {c} moving in her {hole}'],
+  rcow: ['{She} faces your feet and rides your {c}, taking it into her {hole} with her back to you', 'You hold her hips from behind while she sinks onto your {c}'],
+  lapside: ['{She} stays sideways across your lap and takes your {c} into her {hole}', 'You rock up into her {hole} while she sits across your thighs'],
+  leanride: ['{She} leans back on her hands and takes your {c} into her {hole}', 'You thrust up into her {hole} while she rides you, braced on her hands'],
+  chairback: ['You stay behind her while she sits facing away and thrust into her {hole}', '{She} rolls her hips back onto your {c} where she sits'],
+  bent: ['You hold her hips and thrust into her {hole} while she stays bent over', '{She} pushes back onto your {c}, still bent forward'],
+  wheel: ['You hold her thighs up and thrust into her {hole}, your {c} moving while her hands stay down', '{She} tries to push back, and your hands set how deep your {c} goes'],
+  nelson: ['You hold her folded legs open and thrust into her {hole}', '{She} can’t close her legs, and takes your {c} where you hold her'],
+  piled: ['You fold over her tipped hips and thrust down into her {hole}', '{She} takes your {c} from above, hips tipped up'],
+  butterfly: ['You stay between her open knees and thrust into her {hole}, her feet together', '{She} rocks in that open angle and takes your {c}'],
+  wallface: ['You stay pressed to her back and thrust into her {hole} while her palms stay on the wall', '{She} pushes her hips back onto your {c}, facing the wall'],
+  kneelride: ['{She} stays kneeling astride you and sinks onto your {c}, taking it into her {hole}', 'You thrust up into her {hole} while she kneels over you'],
+  mission: ['You stay between her legs and thrust into her {hole}', '{She} wraps her legs round you and takes your {c}'],
+  doggy: ['You stay behind her on her hands and knees and thrust into her {hole}', '{She} pushes her hips back onto your {c}'],
+  standing: ['You stay face to face and thrust into her {hole} while she stands against you', '{She} hooks a leg round you and takes your {c}'],
+  behind: ['You stay behind her and thrust into her {hole} while she braces', '{She} pushes back onto your {c}, her back to you'],
+  press: ['You keep your weight on her and thrust into her {hole}, her knees folded up', '{She} takes your {c} deep, folded open under you'],
+  ankles: ['You thrust into her {hole} with her ankles on your shoulders', '{She} holds your arms and takes your {c} at that angle'],
+  low: ['You stay behind her, her hips high, and thrust into her {hole}', '{She} pushes back onto your {c}, chest down'],
+  pinned: ['You keep her wrists pinned and thrust into her {hole}', '{She} hooks a knee round you and takes your {c}'],
+  leg: ['You thrust up into her {hole} while her leg stays hooked over your hip', '{She} balances and takes your {c}'],
+};
 function strokeText(S, n, x, act, first) {
-  const ride = POS[x.pos].role === 'bottom', who = first ? `${nm(n)}’s` : 'her';
-  return pick(STROKE[x.beat][ride ? 'ride' : 'top']).replace('{c}', cockWord(S)).replace('{hole}', act === 'anal' ? 'ass' : `${wetWord(x)} pussy`).replace('{who}', who).replace('{She}', first ? nm(n) : 'She');
+  const ride = POS[x.pos].role === 'bottom', who = first ? `${nm(n)}’s` : 'her', bank = POSE_STROKE[x.pos] || STROKE[x.beat][ride ? 'ride' : 'top'];
+  return pick(bank).replace('{c}', cockWord(S)).replace('{hole}', act === 'anal' ? 'ass' : `${wetWord(x)} pussy`).replace('{who}', who).replace('{She}', first ? nm(n) : 'She');
 }
 function strokeReact(S, n, x) {
   const hush = x.act.mouth === 'kiss' || x.spoke, b = x.beat, bank = n.main && typeof MAIN_THRUST !== 'undefined' && MAIN_THRUST[n.main] ? MAIN_THRUST[n.main] : THRUST[n.per], owns = [].concat(bank[Object.keys(PACES).indexOf(b)]), own = pick(owns), l = [...owns, ...sayAs(MANNER_THRUST, n)[b]].filter(t => !(x.en || []).includes(t) && !(hush && t.includes('“'))); let t = '';
   if (l.length) { t = l.includes(own) && Math.random() < 0.6 ? own : pick(l); x.en = [t, ...(x.en || [])].slice(0, 48); }
+  const poseLine = typeof POSE_SAY !== 'undefined' && POSE_SAY[x.pos] && POSE_SAY[x.pos][n.per] && Math.random() < 0.4 ? pick(POSE_SAY[x.pos][n.per].filter(line => !(x.en || []).includes(line) && !(hush && line.includes('“')) && (POS[x.pos].face || !/see you|Look at me|facing you/.test(line)))) : '';
+  if (poseLine) { t += `${t ? ' ' : ''}${poseLine}`; x.en = [poseLine, ...(x.en || [])].slice(0, 48); }
   if (FAVE[n.per] === b && !n.knowStroke) { n.knowStroke = true; t += `${t ? ' ' : ''}You’ve found the way she likes it best.`; }
   if (/rough/.test(b) && NOISE[x.surf] && !(x.en || []).includes(NOISE[x.surf]) && Math.random() < 0.35) { x.en = [NOISE[x.surf], ...(x.en || [])].slice(0, 48); t += `${t ? ' ' : ''}${NOISE[x.surf]}`; } return t;
 }
@@ -137,7 +175,7 @@ const GUSH = {
   church: { first: '“Oh,” she whispers. “Did I…?”', then: ['She’s past words, eyes shut.', 'She keeps hold of you.', '“Please.”'] },
   indo: { first: '“Aduh, itu aku?”', then: ['She can’t speak.', 'She draws you back against her.', '“Sekali lagi.”'] },
   polite: { first: '“Oh. Was that me?”', then: ['She’s past words for a moment.', 'She draws you back in, smiling.', '“Again, now.”'] },
-  homely: { first: '“Aiyah, was that me?”', then: ['She’s past words, and laughing.', 'She tugs you back, smiling.', '“Do again.”'] },
+  homely: { first: '“Aiyah, was that me?”', then: ['She’s past words, and laughing.', 'She tugs you back, smiling.', '“Stay close.”'] },
   cool: { first: '“That was me.”', then: ['She’s past words, holding on.', 'She draws you back without a word.', '“Do it.”'] },
 };
 const squirts = n => n.squirt >= SQUIRTER;
