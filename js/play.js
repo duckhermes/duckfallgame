@@ -134,7 +134,7 @@ const RAIN_TALK = {
 };
 function arrive(S, loc) { const from = S.loc; if (walkInto(S, from, loc)) return; go(S, loc); const walk = walkLine(from, loc), note = passNote(S), hour = HOUR_NOTE[loc] && HOUR_NOTE[loc][S.block], wet = rainNote(S); if (walk || note || hour || wet) S.text = [walk, hour, wet, note, ...S.text].filter(Boolean); if (storyEncounter(S, 'place') || comesOn(S) || approach(S)) return; const heard = overheard(S); if (heard) S.text.push(heard); }
 function moveTo(S, n, k) {   // the two of you go somewhere else, and she's really there until time moves on
-  const c = S.convo, keen = c.near && welcomes(S, n), from = c.from || { at: c.where, loc: S.loc }; S.guest = S.out = null;
+  const c = S.convo, keen = c.near && welcomes(S, n), from = c.from || { at: c.where, loc: S.loc }; S.guest = S.guest2 = S.out = null;
   if (k === 'home') { S.loc = 'home'; S.guest = n.id; } else if (k === 'hers') { S.loc = 'apt:' + n.apt; S.out = { id: n.id, to: k }; } else if (PLACES[k]) { S.loc = k; S.out = { id: n.id, to: k }; }
   dirty(); Object.assign(c, { from, where: k === 'hers' ? 'apt' : PLACES[k] ? 'place' : k, more: false, near: false, play: 0, you: Math.round((c.you || 0) * 0.7), warm: c.warm, cover: 0, calm: 0, pinned: '', last: '', shy: 0, shyAt: '', watched: '', beats: Math.max(c.beats, 4) }); c.near = keen && (isPrivate(S, n) || !!nook(S, n)); return c.near;
 }
@@ -241,7 +241,7 @@ function whereAmI(S) {   // [where you are, who else is about]
   if (S.loc.startsWith('apt:')) { const o = n ? whoHome(S, +S.loc.slice(4)).filter(x => x.id !== n.id).length : 0; return [n && n.apt === +S.loc.slice(4) ? `${n.first}’s place` : `Apartment ${S.loc.slice(4)}`, n ? o ? `${o === 1 ? 'Somebody else is' : `${o} others are`} home` : two : '']; }
   const o = whoAt(S, S.loc).filter(x => !n || x.id !== n.id).length; return [place(S.loc), o ? n ? `${o} ${o === 1 ? 'other' : 'others'} here` : `${o} ${o === 1 ? 'person' : 'people'} here` : n ? two : 'Nobody here'];
 }
-function go(S, loc) { S.convo = S.out = null; if (loc !== 'home') S.guest = null; S.loc = loc; dirty(); tell(S); }
+function go(S, loc) { S.convo = S.out = null; if (loc !== 'home') S.guest = S.guest2 = null; S.loc = loc; dirty(); tell(S); }
 function pass(S, text) { S.convo = null; const o = advance(S); if (S.loc.startsWith('apt:')) S.loc = 'home'; if (PLACES[S.loc] && !PLACES[S.loc].open.includes(S.block)) { o.push(`The ${PLACES[S.loc].name.toLowerCase()} is closing, so you head home.`); S.loc = 'home'; } tell(S, text, ...o); }
 function sleep(S) { S.convo = null; S.loc = 'home'; const n = S.block === 0 ? 1 : 6 - S.block; const o = advance(S, n); tell(S, n === 1 && S.block === 1 ? 'You roll over and sleep in.' : 'You sleep. The building hums, creaks and keeps its secrets.', ...o); }
 function workout(S) { const p = S.player, m = p.muscle, eyes = whoAt(S, 'gym').filter(n => n.g === 'f' && n.voy >= KINKY && n.lib >= 40); p.muscle = clamp(p.muscle + 1.5, 0, 100); p.build = clamp(p.build + (p.build > 45 ? -0.8 : 0.2), 0, 100); pass(S, m < 60 && p.muscle >= 60 ? 'You catch yourself in the mirror and look twice. It’s starting to show.' : 'You work until your arms argue back. Tomorrow they’ll win.'); if (eyes.length && Math.random() < 0.5) { const n = pick(eyes); n.knowVoy = true; heat(S, n, 8); charm(S, n, 2); S.text.push(`In the mirror you catch ${nm(n)} watching you. She doesn’t pretend otherwise.`); } }
@@ -655,6 +655,8 @@ function doAct(S, a, arg) {
   if (a === 'dear' && f && dearOnes(S, n).some(o => o.k === arg && !o.lock) && n.noDay < S.day) { if (arg === 'date') { const home = c.where === 'home'; pass(S, dearTurn(S, n, arg)[0]); if (home) S.loc = 'home'; return; } used(); say(...dearTurn(S, n, arg)); }
   if (a === 'steady' && f && c.near && steadies(S, n).includes(arg)) say(...steady(S, n, arg));
   if (a === 'back' && c.near) { c.you = Math.max(0, (c.you || 0) - 20); c.near = false; c.play = 0; c.shy = Math.max(0, (c.shy || 0) - 20); say('You ease back. She fixes her hair, still watching you.'); }
+  if (a === 'three' && f) { used(); say(...askThree(S, n)); if (S.sex) return; }
+  if (a === 'threeinvite' && f) { used(); say(...inviteOther(S, n)); }
   if (a === 'here' && f && n.kissed && spot) {   // anywhere at all, if she's bold enough for it; otherwise she says where she would
     used(); if (!wants(S, n, 'sex')) { turnedDown(S, n); say(said(p.no)); }
     else if (startSex(S, n, { fromKiss: true })) return; else { const k = elsewhere(S, n); c.ask = k; c.lines = [placeLine(S, n, ['home', 'hers'].includes(k) ? 'home' : 'alt'), askLine(n, k)]; return; }
@@ -730,11 +732,11 @@ function invite(S, n) {
   if (p.k === 'away' && Math.random() < (n.apt ? 1 : 0.4)) return tell(S, `“Can’t, I’m out,” writes ${nm(n)}. “Another time?”`);
   if (withPartner(S, n) && !isOpen(n)) return tell(S, `“Not now, we’re both in,” writes ${nm(n)}.`);
   if (n.noDay >= S.day || Math.random() > 0.25 + n.tr / 100 + (n.g === 'f' ? n.att / 150 : 0)) return tell(S, `“Not today,” writes ${nm(n)}. “Ask me again, though.”`);
-  S.guest = n.id; dirty(); meet(S, n, 'home'); S.convo.lines.unshift(`A knock. ${nm(n)} is at your door.`);
+  S.guest = n.id; S.guest2 = null; dirty(); meet(S, n, 'home'); S.convo.lines.unshift(`A knock. ${nm(n)} is at your door.`);
 }
 function accept(S, i) {
   const m = S.msgs[i], n = S.npcs[m.from], p = positions(S)[n.id]; const kind = m.invite; m.invite = null;
   if (m.t !== tick(S) || p.k !== 'home' || p.asleep || p.apt !== n.apt || !n.apt) { S.loc = 'home'; S.convo = null; return tell(S, `You’re too late. ${nm(n)} isn’t free any more, but ${they(n)}’ll have liked that you tried.`); }
-  S.guest = null; S.loc = 'apt:' + n.apt; dirty(); meet(S, n, 'apt', kind === 'sex');
+  S.guest = S.guest2 = null; S.loc = 'apt:' + n.apt; dirty(); meet(S, n, 'apt', kind === 'sex');
 }
 let LIB = [];

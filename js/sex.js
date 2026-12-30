@@ -169,7 +169,7 @@ function elsewhere(S, n) {   // where she'd rather go: somewhere tucked away tha
   const at = S.convo.where, l = at === 'place' ? ['lift', ...(TOILETS.includes(S.loc) ? ['toilet', 'toilet'] : [])] : [], o = [...l, ...(at === 'place' || at === 'lift' ? emptyNooks(S) : [])].filter(k => willing(S, n, k)); return o.length ? pick(o) : herPlaceFree(S, n) && Math.random() < 0.5 ? 'hers' : 'home';
 }
 function startSex(S, n, opts = {}) {
-  if (!n || !wants(S, n, 'sex')) return false; const priv = isPrivate(S, n), spot = priv ? '' : spotOf(S); if (!priv && !willing(S, n)) return false;
+  if (!n || !wants(S, n, 'sex')) return false; const priv = opts.shared || isPrivate(S, n), spot = priv ? '' : spotOf(S); if (!priv && !willing(S, n)) return false;
   if (!n.skills) n.skills = rollSexSkills(n.lib); if (!S.player.skills) S.player.skills = rollSexSkills(55);   // saves from before skills
   const place = priv ? 'room' : spot, [pos, surf] = openPose(place);
   S.sex = { id: n.id, turn: 0, playerAro: opts.fromKiss ? 25 : 10, partnerAro: opts.fromKiss ? 20 + n.aro * 0.3 : 15, place, spot, pos, surf,

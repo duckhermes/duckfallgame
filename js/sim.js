@@ -62,7 +62,7 @@ function baseSpot(S, n) {
   return HOME;
 }
 function positions(S) {
-  const key = [S.seed, tick(S), S.guest, S.out && S.out.id, S.out && S.out.to].join(); if (_pos && key === _key) return _pos;
+  const key = [S.seed, tick(S), S.guest, S.guest2, S.out && S.out.id, S.out && S.out.to].join(); if (_pos && key === _key) return _pos;
   const all = Object.values(S.npcs), pos = {}, away = id => !pos[id] || pos[id].k !== 'home';
   for (const n of all) if (n.apt) pos[n.id] = baseSpot(S, n);
   const visiting = (n, host, p) => { const at = pos[host.id]; return at && at.k === 'home' && !at.asleep && hash(S.seed, n.id, tick(S), 'v') < p; };
@@ -83,6 +83,7 @@ function positions(S) {
   for (const n of all) if (n.g === 'f' && n.rel && pos[n.id].k === 'place') { const m = S.npcs[n.rel.id], at = pos[m.id]; if (((at.k === 'home' && !at.asleep) || at.k === 'place' || (!m.apt && m.role === 'partner')) && hash(S.seed, n.id, tick(S), 'date') < 0.45) pos[m.id] = { ...pos[n.id] }; }   // couples go out together
   if (S.out) pos[S.out.id] = S.out.to === 'hers' ? { k: 'home', apt: S.npcs[S.out.id].apt } : { k: 'place', id: S.out.to };   // somewhere you've gone together
   if (S.guest) pos[S.guest] = { k: 'home', apt: S.home, visit: 'you' };
+  if (S.guest2) pos[S.guest2] = { k: 'home', apt: S.home, visit: 'you' };
   for (const place of Object.keys(PLACES)) {   // a small room holds one person
     const cap = PLACES[place].cap; if (!cap) continue;
     const here = all.filter(n => pos[n.id] && pos[n.id].k === 'place' && pos[n.id].id === place).sort((a, b) => (S.out && S.out.id === b.id) - (S.out && S.out.id === a.id) || hash(S.seed, a.id, tick(S), place) - hash(S.seed, b.id, tick(S), place));
@@ -176,7 +177,7 @@ function discover(S, p, n) {   // p finds out that n, their partner, has someone
 function advance(S, blocks = 1) {
   const out = [];
   for (; blocks > 0; blocks--) {
-    S.guest = S.out = null; S.block++; if (S.block > 5) { S.block = 0; S.day++; newDay(S, out); } dirty();
+    S.guest = S.guest2 = S.out = null; S.block++; if (S.block > 5) { S.block = 0; S.day++; newDay(S, out); } dirty();
     const pos = positions(S), all = Object.values(S.npcs);
     for (const n of all) up(n, 'aro', 0.4 + n.lib / 40); mingle(S, pos);
     for (const n of all) if (n.g === 'f') {
