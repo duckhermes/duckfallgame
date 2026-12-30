@@ -1,5 +1,5 @@
 // Character and building generator.
-const ADULT = 18;            // hard floor for every character, cheats included
+const ADULT = 21;            // hard floor for every character, cheats included
 const BLOCKS = ['Early morning', 'Morning', 'Afternoon', 'Evening', 'Night', 'Late night'];
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -167,7 +167,7 @@ const link = (a, b, kind, open) => { a.rel = { id: b.id, kind, open: !!open }; b
 const KIDS = ['one child of nursery age', 'one child of primary-school age', 'two children of primary-school age', 'two children of schooling age', 'three children of schooling age', 'one grown-up child who lives abroad'];
 
 // ---------- family ----------
-// Grown-up children who live at home are ordinary residents, 18 or older when the game starts. Under-18s are only the KIDS line above and never join the cast.
+// Grown-up children who live at home are ordinary residents, 21 or older when the game starts. Under-21s are only the KIDS line above and never join the cast.
 const GAP = 20;   // smallest age gap between parent and child when generated
 const kinOf = n => n.kin || [];
 const isKin = (a, b) => kinOf(a).some(k => k.id === b.id) || kinOf(b).some(k => k.id === a.id);

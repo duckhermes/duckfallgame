@@ -159,6 +159,16 @@ const WORN = {
   polite: '“There,” she says, running a finger along it to check. “Was that so hard? Don’t answer that.”',
   homely: 'She watches you do it, and you see her shoulders come down. “Thank you,” she says. “Come here.” She laughs, warm and a bit shy',
   cool: 'She checks it with two fingers, slowly, and nods, and opens to you.', charming: '“There,” she says, running a finger along it to check. “Was that so hard? Don’t answer that.”', funny: '“Mm, good,” she says, watching you roll it on. “Now get back in here.”', gentle: 'She watches you do it, and you see her shoulders come down. “Thank you,” she says. “Come here.”', confident: '“Good,” she says. “That’s all I asked.” She pulls you back to her.', mysterious: 'She checks it with two fingers, slowly, and nods, and opens to you.' };
+const NOCONDOM = {
+  minah: '“No condom lah,” she says. “I want to feel you. Come.”',
+  abg: '“No,” she says, shaking her head. “I want to feel you. Please.”',
+  tai: '“No,” she says. “I want to feel you. Nothing between us.”',
+  church: 'She hesitates, then shakes her head. “No,” she whispers. “I want to feel you.”',
+  indo: '“No,” she says softly. “I want to feel you. Just you.”',
+  polite: '“I’d rather not,” she says. “I want to feel you. If that’s all right.”',
+  homely: '“No, dear,” she says. “I want to feel you. It’s been so long.”',
+  cool: 'She shakes her head. “No,” she says. “I want to feel you.”',
+};
 const kissFirst = x => x.act.mouth === 'kiss' ? 'She breaks the kiss. ' : '';
 // x.hidden: it's off and she doesn't know. Every turn you're inside her she may feel it, sooner if she knows what to look for (a nurse, or somebody you've done it to before) and later if she's lost in it.
 const feelsIt = (n, x) => clamp(0.34 - x.partnerAro / 450 + (n.per === 'cool' ? 0.15 : 0) + (n.wary ? 0.3 : 0), 0.08, 0.8);
