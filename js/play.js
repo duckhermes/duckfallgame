@@ -558,10 +558,34 @@ function together(S, n, slot) {
   const secret = n.rel && !isOpen(n), key = slot || (secret ? 'affair' : n.times ? 'again' : 'first'); n.kissed = true;
   S.scene = { id: n.id, pages: fillScene(chooseScene(LIB, S, n, key), S, n), i: 0, then: 'start' };
 }
+const STAYING = {
+  minah: ['She doesn’t reach for her shoes. “Stay a bit. I’m not done being here.”', 'She flops back on the bed, laughing. “Five more minutes. Or more.”', 'She stays, still flushed. “You going somewhere? I’m not.”'],
+  abg: ['She doesn’t get up. “Stay. I don’t want to go yet.”', 'She pulls the sheet up and stays. “Later can.”', 'She’s still here. “Don’t chase me out.”'],
+  tai: ['She stays where she is. “I’m not leaving yet.”', 'She doesn’t reach for her clothes straight away. “A little longer.”', 'She remains, unhurried. “Not yet.”'],
+  church: ['She stays, quiet, and doesn’t reach for the door. “A little longer?”', 'She sits back down, still flushed. “I don’t want to go yet.”', 'She lingers, hands folded. “Not yet.”'],
+  indo: ['She stays, and doesn’t reach for the door. “Sebentar lagi.”', 'She sits back down, still flushed. “Jangan pergi dulu.”', 'She lingers. “Aku mau di sini.”'],
+  polite: ['She stays, and smiles. “I don’t have to rush off.”', 'She doesn’t reach for her bag yet. “A little longer.”', 'She lingers. “Not just yet.”'],
+  homely: ['She stays, and pats the bed. “I’m not ready to go, dear.”', 'She doesn’t reach for her shoes. “Stay a bit.”', 'She lingers, flushed and smiling. “Later.”'],
+  cool: ['She stays. She doesn’t reach for the door.', 'She remains where she is, in no hurry.', 'She lingers, and doesn’t explain.'],
+};
+function lingerAfter(S, n, s, learned) {
+  const home = s.where === 'home'; S.convo = null; S.loc = home ? 'home' : s.where;
+  if (home && n.apt !== S.home) S.guest = n.id; else if (!home) S.out = { id: n.id, to: 'hers' };
+  if (s.came) n.aro = Math.max(n.aro, 74); dirty();
+  meet(S, n, home ? 'home' : 'apt');
+  const line = said(STAYING[n.per] || STAYING.cool), wear = S.convo.lines.find(t => /^She’s wearing/.test(t));
+  S.convo.beats = 6; S.convo.lines = [wear, line, learned && `You learned something: ${learned.like ? 'she likes' : 'she’s not keen on'} ${PREFS[learned.k].label}.`, s.note].filter(Boolean);
+  if (wants(S, n, 'sex', true) && (n.us || n.aro >= 72) && Math.random() < 0.45) startsIt(S, n, S.convo.lines, `She’s still here, and she wants you again.`);
+}
 function nextPage(S) {
   const s = S.scene; if (++s.i < s.pages.length) return; S.scene = null; const n = S.npcs[s.id];
   if (s.then === 'start') { startSex(S, n, { fromKiss: true }); return; }
-  if (s.then === 'sex') { afterSex(S, n); const k = learnPref(n); S.convo = null; S.loc = 'home'; const o = advance(S); tell(S, `Time has gone somewhere. ${nm(n)} is on your mind.`, k && `You learned something: ${k.like ? 'she likes' : 'she’s not keen on'} ${PREFS[k.k].label}.`, s.note, ...o); }
+  if (s.then === 'sex') {
+    afterSex(S, n); const k = learnPref(n);
+    const alone = s.where === 'home' ? !livesHere(S, n).length : s.where && String(s.where).startsWith('apt:') && !familyIn(S, n) && !withPartner(S, n);
+    if (s.stay && s.came && alone && Math.random() < 0.62) return lingerAfter(S, n, s, k);
+    S.convo = null; S.loc = 'home'; const o = advance(S); tell(S, `Time has gone somewhere. ${nm(n)} is on your mind.`, k && `You learned something: ${k.like ? 'she likes' : 'she’s not keen on'} ${PREFS[k.k].label}.`, s.note, ...o);
+  }
 }
 
 // ---------- phone ----------
