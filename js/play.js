@@ -120,7 +120,7 @@ function meet(S, n, where, offer) {
   S.convo = { id: n.id, where, beats: again ? 0 : 6, lines, topics: topicsFor(n), offer: false }; S.talked[n.id] = tick(S);
   if (n.g === 'f') { const t = outfitText(S, n); if (t !== was) lines.splice(first ? 1 : 0, 0, t); n.lastWear = t; }
   if (again) lines.push(`You’ve only just talked. ${cap(they(n))} has things to do. Try again later.`);
-  else if (isPrivate(S, n) && wants(S, n, 'sex', true) && (offer || (n.aro > 65 && Math.random() < 0.5))) { S.convo.offer = true; lines.push(!speaks(n) ? 'She steps in close, takes your hand, and tilts her head towards the bedroom. She waits, eyebrows raised, for your answer.' : n.times ? `She steps in close. “I want you,” she says. “Now, if you do too.”` : `She stops talking mid-sentence. “I want you to stay,” she says. “You know how I mean it. Do you want to?”`); }
+  else if (isPrivate(S, n) && wants(S, n, 'sex', true) && (offer || (n.aro > 65 && Math.random() < 0.5))) { S.convo.offer = true; const keen = KEEN_OFFER[n.per]; lines.push(!speaks(n) ? keen.quiet : n.times ? keen.again : keen.first); }
   else if (!first) mayShow(S, n, 0.25);
   const him = introducesHim(S, n); if (him) lines.push(him);
 }
@@ -326,7 +326,7 @@ function doAct(S, a, arg) {
   }
   if (a === 'kiss' && f) {
     touching(); if (!wants(S, n, 'kiss')) { turnedDown(S, n); say(p.no, 'You step back and leave it there.'); if (n.att < 20) up(n, 'tr', -3); }
-    else { const going = c.near && c.play; heat(S, n, 10 * (going ? flow(S, n, 'kiss') : 1)); charm(S, n, 5); if (n.rel && !isOpen(n)) up(n, 'loy', -3); risk(S, n, priv ? 1 : 5); c.more = !c.play && (priv || !!quiet); if (!n.kissed) { n.kissed = true; c.lines = [speaks(n) ? `“Well,” says ${nm(n)}, a little out of breath.` : react(n, 'kiss')]; S.scene = { id: n.id, pages: [...(turned ? [turned] : []), ...fillScene(chooseScene(LIB, S, n, 'kiss'), S, n)], i: 0, then: 'kiss' }; return; } say(turned || (going ? fresh(c, ['You kiss her, with your hands still on her.', 'You find her mouth again.', 'You kiss her hard, and swallow the sound she makes.']) : ''), react(n, 'kiss')); if (going) say(...landed(S, n, 'kiss')); }
+    else { const going = c.near && c.play; heat(S, n, 10 * (going ? flow(S, n, 'kiss') : 1)); charm(S, n, 5); if (n.rel && !isOpen(n)) up(n, 'loy', -3); risk(S, n, priv ? 1 : 5); c.more = !c.play && (priv || !!quiet); if (!n.kissed) { n.kissed = true; c.lines = [speaks(n) ? (CLOSE[n.per] && CLOSE[n.per].kiss ? pick(CLOSE[n.per].kiss) : `“Well,” says ${nm(n)}, a little out of breath.`) : react(n, 'kiss')]; S.scene = { id: n.id, pages: [...(turned ? [turned] : []), ...fillScene(chooseScene(LIB, S, n, 'kiss'), S, n)], i: 0, then: 'kiss' }; return; } say(turned || (going ? fresh(c, ['You kiss her, with your hands still on her.', 'You find her mouth again.', 'You kiss her hard, and swallow the sound she makes.']) : ''), react(n, 'kiss')); if (going) say(...landed(S, n, 'kiss')); }
   }
   if (a === 'lead' && f && invites(S, n).some(o => o.k === arg && !o.lock)) {
     used(); if (!joins(S, n, arg)) say(withPartner(S, n) ? `She glances at ${nm(partnerOf(S, n))}. “Not a good moment,” she murmurs.` : arg === 'toilet' ? 'She looks at the door, then at you. “In there? Not today,” she says.' : '“Not today,” she says, and it sounds like it might be true another day.');

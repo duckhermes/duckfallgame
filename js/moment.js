@@ -143,6 +143,28 @@ const SNEAK = {
   latebloomer: ['“No! I said with one. I said!” She’s on her feet, furious and very upright. “I’m new to this, I’m not stupid. Go away.”', '“You took it off! Without asking!” she gasps. She’s outraged. She’s also not stopping. “I’ll be furious in a minute, I promise I will.”', 'She takes out a slip of paper, writes on it, and tears it up. “That one’s not going in the jar,” she says.', '“You took it off!” she says. “Is that what it feels like?” She’s astonished. “Nobody TOLD me! More! Do that more!”', '“You did it without?” she says, looking down, enormously interested. “All this time I’ve been missing THAT?” She’s already reaching for a slip of paper.'],
 };
 const WORN = { charming: '“There,” she says, running a finger along it to check. “Was that so hard? Don’t answer that.”', funny: '“Mm, good,” she says, watching you roll it on. “Now get back in here.”', gentle: 'She watches you do it, and you see her shoulders come down. “Thank you,” she says. “Come here.”', confident: '“Good,” she says. “That’s all I asked.” She pulls you back to her.', mysterious: 'She checks it with two fingers, slowly, and nods, and opens to you.' };
+const NOCONDOM = {   // she doesn’t want a condom, by personality
+  overachiever: 'She shakes her head once. “No condom. I’ve decided, and I want to feel you.”',
+  party: '“Skip it,” she says, already pulling you in. “I want you bare. Come here.”',
+  artist: 'She looks at the packet, then at you, and puts it aside. “I want to feel you. Just you.”',
+  influencer: '“Not tonight,” she says, and closes your fingers over the packet. “I want you bare.”',
+  newcomer: '“No,” she says carefully. “I want to feel you. Is that all right?”',
+  newlywed: 'She glances at the door, then at you. “No condom,” she whispers. “I want to feel you.”',
+  shark: '“No,” she says. “I don’t want anything between us. Come here.”',
+  freespirit: '“Leave it,” she says, smiling. “I want to feel you. All of you.”',
+  gossip: '“Oh, don’t,” she says. “I want to feel you. I won’t tell a soul. Well. Maybe one.”',
+  nurse: '“I know what I’m doing,” she says. “No condom. I want to feel you.”',
+  neglected: '“Please,” she says. “No condom. I want to feel you. It’s been so long.”',
+  divorcee: '“Nineteen years of being careful,” she says. “Not tonight. I want to feel you.”',
+  queenbee: '“No condom,” she says, as if it were a building rule. “I want to feel you.”',
+  devout: 'She hesitates, then shakes her head. “No,” she says quietly. “I want to feel you.”',
+  fitness: '“No,” she says. “I want to feel you. Don’t slow down for a packet.”',
+  widow: '“Darling, no,” she says. “I want to feel you. I’ve waited long enough.”',
+  performer: '“No costume,” she says. “I want to feel you. The real thing.”',
+  matchmaker: '“No, dear,” she says, pink. “I want to feel you. Just this once I’m not being sensible.”',
+  icequeen: 'She looks at the packet and sets it aside. “No,” she says. “I want to feel you.”',
+  latebloomer: '“Oh, can we not?” she says, bright-eyed. “I want to feel you. Nobody told me it could be like that.”',
+};
 const kissFirst = x => x.act.mouth === 'kiss' ? 'She breaks the kiss. ' : '';
 // x.hidden: it's off and she doesn't know. Every turn you're inside her she may feel it, sooner if she knows what to look for (a nurse, or somebody you've done it to before) and later if she's lost in it.
 const feelsIt = (n, x) => clamp(0.34 - x.partnerAro / 450 + (n.per === 'nurse' ? 0.15 : 0) + (n.wary ? 0.3 : 0), 0.08, 0.8);
