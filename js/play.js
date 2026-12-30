@@ -76,7 +76,19 @@ function walkInto(S, from, to) {
   if (S.convo) S.convo.lines.unshift(`On the way to the ${PLACES[to].name.toLowerCase()}, you meet ${nm(n)} in the stairwell.`);
   return !!S.convo;
 }
-function arrive(S, loc) { const from = S.loc; if (walkInto(S, from, loc)) return; go(S, loc); const walk = walkLine(from, loc), note = passNote(S); if (walk || note) S.text = [walk, note, ...S.text].filter(Boolean); storyEncounter(S, 'place') || comesOn(S) || approach(S); }
+const HOUR_NOTE = {
+  lobby: ['The void deck is almost empty.', 'A few people cross with breakfast.', 'The stone tables are taken.', 'Neighbours stop to talk.', 'The void deck is louder after dinner.', ''],
+  cafe: ['The kopitiam is still waking up.', 'Breakfast is the whole room.', 'Lunch fills every table.', 'The kopitiam has gone quiet.', '', ''],
+  stairs: ['The stairwell is cool.', 'Footsteps, then quiet.', 'The stairwell holds the afternoon heat.', 'People are coming home.', 'The stairwell is dim.', 'Someone is still awake below.'],
+  corridor: ['The corridor is still.', 'Doors open for work.', 'The corridor is empty.', 'Cooking starts behind the doors.', 'The corridor is busy.', 'Only one light is on.'],
+  playground: ['The playground is wet with dew.', 'A parent crosses with a child.', 'The sand is hot.', 'Children have the swings.', 'The playground is emptying.', ''],
+  supper: ['', '', '', 'The stall is just lighting the wok.', 'The stools are full.', 'The stall is still frying.'],
+  clinic: ['', 'The clinic has just opened.', 'The waiting room is full.', 'The last tickets are being called.', '', ''],
+  rooftop: ['', 'The roof is bright and empty.', 'The roof is too hot to linger.', 'The city is turning gold.', 'The string lights are on.', 'The roof is windy and late.'],
+  bar: ['', '', '', 'The bar is just opening.', 'The bar is loud.', 'The bar is still going.'],
+  gym: ['The gym is already busy.', 'The morning crowd is thinning.', 'The gym is quiet.', 'People come in after work.', 'The gym is busy again.', ''],
+};
+function arrive(S, loc) { const from = S.loc; if (walkInto(S, from, loc)) return; go(S, loc); const walk = walkLine(from, loc), note = passNote(S), hour = HOUR_NOTE[loc] && HOUR_NOTE[loc][S.block]; if (walk || note || hour) S.text = [walk, hour, note, ...S.text].filter(Boolean); storyEncounter(S, 'place') || comesOn(S) || approach(S); }
 function moveTo(S, n, k) {   // the two of you go somewhere else, and she's really there until time moves on
   const c = S.convo, keen = c.near && welcomes(S, n), from = c.from || { at: c.where, loc: S.loc }; S.guest = S.out = null;
   if (k === 'home') { S.loc = 'home'; S.guest = n.id; } else if (k === 'hers') { S.loc = 'apt:' + n.apt; S.out = { id: n.id, to: k }; } else if (PLACES[k]) { S.loc = k; S.out = { id: n.id, to: k }; }

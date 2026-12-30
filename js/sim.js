@@ -226,6 +226,7 @@ function gossip(S, not) {
     if (n.met && n.apt) { const f = friendsOf(S, n)[0]; if (f && !(n.knowFriends || []).includes(f.id)) o.push([{ n, k: 'friend', f }, 1]); }
     if (n.likes.some(k => !n.known.includes(k) && PREFS[k].see === 'look')) o.push([{ n, k: 'like' }, n.g === 'f' ? 2 : 0.3]);
   }
+  if (Math.random() < 0.18) return pick(['“Someone’s been using the stairwell late. Not for the exercise.”', '“The supper stall knows who comes alone, and who doesn’t.”', '“Clinic under the next block has been busy. People count.”', '“Your corridor hears more than the void deck.”']);
   if (!o.length) return 'There’s nothing left to tell. You know everything about everyone.';
   const { n, k, f } = weighted(o), home = n.apt ? ` in ${n.apt}` : '';
   if (k === 'affair') { const a = S.npcs[n.affair]; n.knowAffair = a.knowAffair = true; return isOpen(n) ? `“${nm(n)}${home}? She sees ${nm(a)} on the side, and nobody minds. Very modern.”` : `“You know ${nm(n)}${home}? Watch who comes to the door when she’s alone. It’s ${nm(a)}.”`; }
