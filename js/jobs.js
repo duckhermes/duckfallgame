@@ -38,20 +38,20 @@ const YOUR_JOB = {
   photographer: 'She catches you looking at her the way you look at a shot.',
 };
 const JOB_SEX = {
-  remote: ['She pulls the curtain, because she knows you are usually home at this hour.', 'She says the neighbours will think you are still at your desk.'],
-  bartender: ['She says you smell of the bar, and she does not move away.', 'She keeps her voice low, the way people do after last orders.'],
-  trainer: ['She runs a hand down your arm and tells you to use it.', 'She says you have the stamina for this, and she means to test it.'],
-  handyman: ['She says your hands know what they are doing, and she wants them on her.', 'She glances at the room, then back at you, and lets you put her where you want.'],
-  office: ['She says you both have to be up tomorrow, and she does not care.', 'She loosens the day off her shoulders and pulls you in.'],
-  photographer: ['She holds your eye and asks you to look properly.', 'She turns toward the light and lets you see all of her.'],
+  remote: ['She pulls the curtain. She knows you are usually home at this hour.', '“The neighbours will think you’re still at your desk,” she says.'],
+  bartender: ['“You smell of the bar,” she says, and she does not move away.', 'She keeps her voice low, the way people do after last orders.'],
+  trainer: ['She runs a hand down your arm. “Use it.”', '“You’ve got the stamina for this,” she says. “I mean to test it.”'],
+  handyman: ['“Your hands know what they’re doing,” she says. “I want them on me.”', 'She glances at the room, then back at you, and lets you put her where you want.'],
+  office: ['“We both have to be up tomorrow,” she says. “I don’t care.”', 'She loosens the day off her shoulders and pulls you in.'],
+  photographer: ['She holds your eye. “Look properly.”', 'She turns toward the light and lets you see all of her.'],
 };
 const JOB_SEX_LATER = {
   remote: 'She no longer bothers to whisper. She knows your hours now.',
-  bartender: 'She asks if you are working later, then pulls you back down. She already knows the answer she wants.',
-  trainer: 'She tells you not to go easy. She has learned you can keep going.',
+  bartender: '“Working later?” she asks, then pulls you back down. She already knows the answer she wants.',
+  trainer: '“Don’t go easy,” she says. She has learned you can keep going.',
   handyman: 'She tells you exactly where she wants your hands. She has stopped being shy about it.',
-  office: 'She says next time she wants you before the week swallows you both.',
-  photographer: 'She asks you to stay and look after, the way you did the last time.',
+  office: '“Next time,” she says, “I want you before the week swallows us both.”',
+  photographer: '“Stay,” she says. “Look after, the way you did last time.”',
 };
 const HER_SEX = {
   care: 'She touches you the way she touches a pulse, then forgets to be careful.',
@@ -110,15 +110,15 @@ work = function(S) {
 const startSexJob = startSex;
 startSex = function(S, n, opts) {
   const ok = startSexJob(S, n, opts);
-  if (ok && S.sex && n.g === 'f') { const line = jobSexLine(S, n, S.sex); if (line) S.sex.text.push(line); }
+  if (ok && S.sex && n.g === 'f') { const line = jobSexLine(S, n, S.sex); if (line) { S.sex.text.push(line); S.sex.jobSaid = line; } }
   return ok;
 };
 const sexTurnJob = sexTurn;
 sexTurn = function(S, kind = 'go', arg = '') {
   const ok = sexTurnJob(S, kind, arg);
   if (!ok || !S.sex || S.sex.glow || S.sex.done) return ok;
-  const n = S.npcs[S.sex.id]; if (!n || n.g !== 'f' || S.sex.turn % 4) return ok;
-  const line = jobSexLine(S, n, S.sex); if (line) S.sex.text.push(line);
+  const n = S.npcs[S.sex.id]; if (!n || n.g !== 'f' || S.sex.dazed || S.sex.cameAt === S.sex.turn || S.sex.cameAt === S.sex.turn - 1) return ok;
+  const line = jobSexLine(S, n, S.sex); if (line && S.sex.jobSaid !== line) { S.sex.text.push(line); S.sex.jobSaid = line; }
   S.sex.text = S.sex.text.map(cleanJob).filter(Boolean);
   return ok;
 };

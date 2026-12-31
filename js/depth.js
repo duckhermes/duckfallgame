@@ -15,6 +15,17 @@ const DEPTH_BODY = {
   homely: 'She laughs under her breath, pink, and pulls you in by the shirt.',
   cool: 'She says nothing. Her breathing changes, and her grip tightens.',
 };
+const DEPTH_EARLY = {
+  minah: 'She watches your hands, still deciding how far she wants this to go.',
+  abg: 'She bites her lip and waits to see what you do next.',
+  tai: 'She lets you touch her, and she is still measuring the pace.',
+  church: 'She holds still, shy and curious, and does not pull away.',
+  indo: 'She smiles, careful, and lets the next touch happen.',
+  polite: 'She keeps her composure, and she is still deciding how much to show.',
+  homely: 'She laughs softly, a little nervous, and stays close.',
+  cool: 'She says nothing. She lets the touch land, and waits.',
+};
+const PLEA_ASKED = { breasts: 'grope her breasts', ass: 'hold her ass', light: 'touch her lightly', spank: 'spank her', rub: 'rub between her legs', finger: 'finger her', kiss: 'kiss her', neck: 'kiss her neck', tits: 'suck her nipples', oral: 'go down on her', vaginal: 'put your cock in her', anal: 'fuck her ass', blow: 'let her take your cock in her mouth', grind: 'grind against her', thighs: 'slide between her thighs' };
 const DEPTH_PRIVATE = {
   minah: 'She lowers her voice. “Don’t tell the block. I still text someone in JB at two in the morning. I’m not proud.”',
   abg: 'She touches her lashes and looks away. “None of this is real. The lashes, the nails. Don’t tell anyone.”',
@@ -53,7 +64,7 @@ function bodyLine(S, n, x) {
 function memoryLine(S, n, x) {
   if (x.cameAt === x.turn - 1) return `${n.first} is still shaking from coming, and every touch lands harder.`;
   if (x.firstNight && isIn(x) && !x.saidFirst) { x.saidFirst = true; return `It’s the first time you’ve been inside her, and she takes a moment to get used to you.`; }
-  if (x.posChanged) { x.posChanged = false; return posNow(x); }
+  if (x.posChanged) { x.posChanged = false; const now = posNow(x); if (!(x.text || []).some(t => String(t).includes(now))) return now; }
   if (x.spot) return 'Someone could still hear you from the corridor, and she knows it.';
   return '';
 }
@@ -69,11 +80,12 @@ function turnDepth(S, n, x, kind) {
   if (!n || n.g !== 'f' || x.done || x.fight || x.mount) return '';
   const band = heatBand(x), bits = [];
   if (kind === 'pos' || x.turn <= 1) bits.push(bodyLine(S, n, x));
-  if (isIn(x) && DEPTH_PACE[x.beat || x.pace]) bits.push(DEPTH_PACE[x.beat || x.pace]);
-  if (band === 'early') bits.push('She’s still deciding how much of herself to give this.');
-  if (band === 'after') bits.push(DEPTH_BODY[n.per] || DEPTH_BODY.cool);
-  else if (band === 'hot' || band === 'close') bits.push(DEPTH_BODY[n.per] || DEPTH_BODY.cool);
-  const skill = skillLine(S, n, x); if (skill && x.turn % 2 === 0) bits.push(skill);
+  const beat = x.beat || x.pace;
+  if (isIn(x) && DEPTH_PACE[beat] && x.saidPace !== beat) { x.saidPace = beat; bits.push(DEPTH_PACE[beat]); }
+  if (band === 'early' && !x.saidEarly) { x.saidEarly = true; bits.push(DEPTH_EARLY[n.per] || DEPTH_EARLY.cool); }
+  if (band === 'after' && x.saidAfter !== x.cameAt) { x.saidAfter = x.cameAt; bits.push(DEPTH_BODY[n.per] || DEPTH_BODY.cool); }
+  else if ((band === 'hot' || band === 'close') && x.saidHot !== band) { x.saidHot = band; bits.push(DEPTH_BODY[n.per] || DEPTH_BODY.cool); }
+  const skill = skillLine(S, n, x); if (skill && !x.saidSkill) { x.saidSkill = true; bits.push(skill); }
   const mem = memoryLine(S, n, x); if (mem) bits.push(mem);
   const story = storyLine(S, n, x); if (story && x.turn % 3 === 1) bits.push(story);
   if (x.pair) { const other = S.npcs[x.pair]; if (other) bits.push(`${other.first} is still here, watching, and close enough to touch.`); }
@@ -84,7 +96,10 @@ startSex = function(S, n, opts) {
   const ok = startSexDepth(S, n, opts);
   if (ok && S.sex) {
     S.sex.firstNight = !n.times; S.sex.cameAt = -9; S.sex.posChanged = false; S.sex.didLog = []; S.sex.enjoy = {};
-    if (n.wantNext && ACT_SAID[n.wantNext]) S.sex.text.push(cleanLine(`She still wants what she liked last time: when you ${ACT_SAID[n.wantNext]}.`));
+    if (n.wantNext) {
+      const want = wantAgain(n, n.wantNext);
+      if (want) S.sex.text.push(cleanLine(want));
+    }
   }
   return ok;
 };
@@ -99,7 +114,7 @@ sexTurn = function(S, kind = 'go', arg = '') {
   if (x.orgasms.partner > came) x.cameAt = x.turn;
   if (plea && kind === 'go') {
     const followed = plea.kind === 'act' ? x.act[plea.part] === plea.act : plea.kind === 'pos' ? plea.arg && plea.arg.startsWith(x.pos + '.') : false;
-    if (!followed && x.notedPlea !== plea.key) { x.notedPlea = plea.key; x.text.push(cleanLine(`${n.first} asked for ${plea.label ? plea.label.toLowerCase() : 'something else'}. You didn’t. She notices, and her mouth tightens.`)); }
+    if (!followed && x.notedPlea !== plea.key) { x.notedPlea = plea.key; x.text.push(cleanLine(pleaMiss(n, plea))); }
   }
   if (kind === 'three' && arg === 'focus' && x.pair) x.text.push(cleanLine(`${S.npcs[x.pair].first} was waiting. She moves in as soon as you turn, and the other woman stays against you.`));
   else if (kind === 'go' || kind === 'pos' || kind === 'strip') {
@@ -146,7 +161,7 @@ meet = function(S, n, where, offer) {
   const lines = [];
   if (n.lastTopic && TOPICS[n.lastTopic] && n.tr >= 20) lines.push(`She picks up what you said about ${TOPICS[n.lastTopic][0]}. “You remembered,” she says.`);
   if (n.lastSexDay === S.day - 1 && !n.lastRefused) lines.push(n.lastCame ? `She’s still warm from last night. “I came,” she says, quieter. “I keep thinking about it.”` : 'She looks at you a moment longer than usual. “I didn’t come last night,” she says. “I wanted to.”');
-  if (n.wantNext && ACT_SAID[n.wantNext] && n.lastSexDay) lines.push(`She remembers when you ${ACT_SAID[n.wantNext]}. ${(WANT_NEXT[n.per] || WANT_NEXT.cool)[n.wantNext] || ''}`.trim());
+  if (n.wantNext && n.lastSexDay) { const want = wantAgain(n, n.wantNext); if (want) lines.push(want); }
   if (n.tr >= 55 && !n.toldPrivate && DEPTH_PRIVATE[n.per]) { n.toldPrivate = true; lines.push(DEPTH_PRIVATE[n.per]); }
   if (!lines.length) return;
   n.recallAt = tick(S); S.convo.lines.push(...lines.map(cleanLine));
@@ -191,6 +206,22 @@ const PARTNER_RECALL = {
   homely: { kiss: 'She smiles into the kiss. “Kiss me like that again, dear.”', neck: 'She tips her head. “My neck. You did that, and I liked it.”', tits: 'She holds you to her. “Your mouth on my nipples. Again, dear.”', oral: 'She opens her knees. “Your mouth, dear. I liked that. Again.”', breasts: 'She keeps your hand on her. “Your hands on my breasts. Leave them there.”', ass: 'She pushes back, flushed. “Hold my ass like that again.”', rub: 'She covers your fingers. “Stay on my clit. That was lovely.”', finger: 'She shifts closer. “Your fingers. Again. I liked that.”', vaginal: 'She holds you in. “Inside me. Again. I liked that.”', anal: 'She hides a smile. “My ass. I liked that. Again.”', blow: 'She reaches for you. “I want you in my mouth again.”', spank: 'She laughs softly. “Spank me again. I liked that.”', light: 'She sighs. “Touch me slow again, dear.”', grind: 'She moves with you. “Like that again. I liked it.”', thighs: 'She closes her thighs. “My thighs. Again.”' },
   cool: { kiss: 'She pulls you back into the kiss you gave her earlier.', neck: 'She tips her head and puts your mouth back on her neck.', tits: 'She holds your head to her breast, the way she liked it.', oral: 'She guides your mouth down again, remembering.', breasts: 'She puts your hand back on her breast and holds it there.', ass: 'She pushes her ass back into your hand.', rub: 'She presses your hand back onto her clit.', finger: 'She takes your wrist and puts your fingers back where they were.', vaginal: 'She pulls you back in and holds you there.', anal: 'She pushes back, asking for what she liked.', blow: 'She draws your hips closer and takes you into her mouth again.', spank: 'She puts your hand back on her ass and waits.', light: 'She catches your fingers and slows them down again.', grind: 'She rolls her hips against you the way she did before.', thighs: 'She closes her thighs around you again.' },
 };
+const COOL_WANT = { kiss: 'She looks at your mouth, and waits.', neck: 'She tips her head, offering her neck again.', tits: 'She draws your head toward her breast, and waits.', oral: 'She looks down, then back at you, and waits.', breasts: 'She takes your hand and sets it on her breast.', ass: 'She turns, and waits for your hand.', rub: 'She takes your wrist and holds it low.', finger: 'She opens her hand toward you, and waits.', vaginal: 'She draws you closer, and waits.', anal: 'She looks back at you, and waits.', blow: 'She looks at your cock, and waits.', spank: 'She turns her hip toward your hand.', light: 'She catches your fingers and slows them.', grind: 'She steps in close, and waits.', thighs: 'She presses her thighs together, and waits.' };
+function wantAgain(n, key) {
+  if (!key) return '';
+  if (n.per === 'cool') return COOL_WANT[key] || '';
+  const line = (PARTNER_RECALL[n.per] || PARTNER_RECALL.cool)[key] || '';
+  const said = line.match(/“[^”]+”/g);
+  if (!said) return '';
+  return cleanLine('“' + said.map(s => s.slice(1, -1).replace(/[,\s]+$/, '')).join('. ') + '”');
+}
+function pleaMiss(n, plea) {
+  let want = 'something else';
+  if (plea.kind === 'act') want = PLEA_ASKED[plea.act] || want;
+  else if (plea.kind === 'condom') want = plea.arg === 'new' ? 'put on another condom' : 'talk about a condom';
+  else if (plea.kind === 'pos') want = 'move with her';
+  return `${n.first} asked you to ${want}. You didn’t. She notices, and her mouth tightens.`;
+}
 function recallEncounter(n, x) {
   if (x.dazed || x.edge || x.fight || x.done || x.cameAt === x.turn || x.cameAt === x.turn - 1) return '';
   const acts = (x.didLog || []).filter(k => ACT_SAID[k]);
