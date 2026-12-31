@@ -197,7 +197,7 @@ fightMoves = function(S) {
 };
 sexMoves = function(S) {
   const o = soloSexMoves(S), x = S.sex;
-  if (!x || !x.pair) return o.filter(m => !(m.kind === 'pos' && PAIR_POSE.test(m.arg)));
+  if (!x || !x.pair) return o.filter(m => !(m.kind === 'pos' && POS[m.arg.split('.')[0]] && POS[m.arg.split('.')[0]].pair));
   if (x.fight || x.claim || x.done) return o;
   const other = S.npcs[x.pair];
   return [...o.filter(m => m.kind !== 'move'), { tab: 'more', kind: 'three', arg: 'focus', label: `Turn to ${other.first}`, hint: 'She is still here', lock: '' }, { tab: 'more', kind: 'three', arg: 'finishpair', label: `Finish with ${other.first}`, hint: 'You turn to her first', lock: x.playerAro < SEX_CLOSE ? 'You’re not close yet' : '' }];
