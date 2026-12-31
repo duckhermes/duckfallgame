@@ -1,7 +1,7 @@
 // Threesome positions, and which woman each hand, your mouth, and your cock can reach.
 const REACH = {
   beside: { hand: 'breasts ass light spank pussy hair hold', mouth: 'kiss neck tits oral', cock: 'grind thighs vaginal anal', why: '' },
-  ride: { hand: 'breasts ass light hold hair', mouth: 'kiss neck tits', cock: 'grind thighs vaginal anal', why: 'She’s astride you, facing you. Your mouth can’t get between her legs from here.' },
+  ride: { hand: 'breasts ass light hold hair', mouth: 'kiss neck tits', cock: 'grind thighs vaginal', why: 'She’s astride you, facing you. Your mouth can’t get between her legs, and anal doesn’t fit this way round.' },
   side: { hand: 'breasts ass light spank pussy hair hold', mouth: 'kiss neck tits oral', cock: 'grind', why: 'She’s beside you, not on you. Move her onto you before you go inside her.' },
   head: { hand: 'breasts light hair hold', mouth: 'kiss neck tits', cock: '', why: 'She’s by your head. Your cock can’t reach her from there.' },
   face: { hand: 'ass light spank pussy', mouth: 'oral', cock: '', why: 'She’s on your face. Your cock can’t reach her, and your mouth is already on her.' },
@@ -11,7 +11,7 @@ const REACH = {
   besideher: { hand: 'breasts ass light spank pussy hair hold', mouth: 'kiss neck tits oral', cock: 'grind', why: 'She’s lying beside the other woman. Your cock is with the woman under you.' },
   dog: { hand: 'ass light spank pussy hold', mouth: '', cock: 'grind thighs vaginal anal', why: 'You’re behind her. You can’t kiss her or use your mouth on her from there.' },
   dogside: { hand: 'breasts light hair hold pussy', mouth: 'kiss neck tits', cock: 'grind', why: 'She’s kneeling beside the other woman, not in front of you.' },
-  wall: { hand: 'breasts ass light hold hair', mouth: 'kiss neck', cock: 'grind thighs vaginal anal', why: 'She’s against the wall with you. Your mouth can’t go lower than her neck.' },
+  wall: { hand: 'breasts ass light hold hair', mouth: 'kiss neck', cock: 'grind thighs vaginal', why: 'She’s against the wall, face to face with you. Your mouth can’t go lower than her neck, and anal doesn’t fit from the front.' },
   wallside: { hand: 'breasts ass light spank hair hold', mouth: 'kiss neck', cock: 'grind', why: 'She’s beside the woman against the wall. Your cock is with the woman you’re holding.' },
   lap: { hand: 'breasts ass light hold', mouth: 'kiss neck tits', cock: 'grind thighs vaginal', why: 'She’s in your lap, facing you.' },
   lapside: { hand: 'breasts light hair hold', mouth: 'kiss neck', cock: 'grind', why: 'She’s beside the seat. Your cock is with the woman in your lap.' },
@@ -78,7 +78,7 @@ function pairLock(S, part, act, who) {
   if (act === 'finger' && x.act.cock === 'vaginal' && x.aim && x.aim.cock === who) return `Not while you’re inside ${name}`;
   if (act === 'finger' || act === 'oral') return g.lvl ? hersOn(g.item) : '';
   if (act === 'rub' && g.lvl === 2) return hersOn(g.item);
-  if (act === 'blow' && x.hidden && who === x.id) return 'She’d see there’s no condom';
+  if (act === 'blow' && x.hidden) return `${name} would see there’s no condom`;
   if (act === 'blow') return cockOut(x) ? '' : `Not with your ${x.you.bottom.s} done up`;
   if (act === 'tits') return coverB(w).lvl ? hersOn(coverB(w).item) : '';
   if (act === 'thighs') return !cockOut(x) ? `Not with your ${x.you.bottom.s} done up` : g.lvl === 2 ? hersOn(g.item) : '';
@@ -109,7 +109,18 @@ function withPairTarget(S, id, fn) {
   return out;
 }
 function pairGo(S) {
-  const x = S.sex, lines = []; x.turn++; x.touched = true;
+  const x = S.sex, lines = []; 
+  if (isIn(x)) {
+    const id = x.aim && x.aim.cock || x.id, aro = x.partnerAro;
+    if (id !== x.id) x.partnerAro = x.pairState.aro;
+    const stopped = condomFails(S, S.npcs[id], x) || noticesIt(S, S.npcs[id], x);
+    if (id !== x.id) { x.pairState.aro = x.partnerAro; x.partnerAro = aro; }
+    if (stopped) {
+      if (id !== x.id) x.text = [...(x.text || []), `${nm(S.npcs[x.id])} sees it happen and goes still.`];
+      return true;
+    }
+  }
+  x.turn++; x.touched = true;
   const bump = (id, act) => {
     const g = { p: 0, n: 0 };
     withPairTarget(S, id, n => gain(S, n, x, act, g));
@@ -134,8 +145,8 @@ function pairGo(S) {
     bump(id, x.act.cock);
     x.inside = ['vaginal', 'anal'].includes(x.act.cock) ? x.act.cock : '';
   } else x.inside = '';
-  if (x.partnerAro >= 100) { x.orgasms.partner++; x.partnerAro = 60; lines.push(`${nm(S.npcs[x.id])} comes, shaking against you.`); }
-  if (x.pairState.aro >= 100) { x.pairState.orgasms = (x.pairState.orgasms || 0) + 1; x.pairState.aro = 60; lines.push(`${nm(S.npcs[x.pair])} comes with a sharp breath, still holding on.`); }
+  if (x.partnerAro >= 100) { x.orgasms.partner++; x.partnerAro = 60; lines.push(`${nm(S.npcs[x.id])} comes, thighs shaking, and ${nm(S.npcs[x.pair])} holds her through it.`); }
+  if (x.pairState.aro >= 100) { x.pairState.orgasms = (x.pairState.orgasms || 0) + 1; x.pairState.aro = 60; lines.push(`${nm(S.npcs[x.pair])} comes with a sharp breath, hips jerking, still holding on to you.`); }
   if (!lines.length) lines.push('You hold still for a moment, with both of them against you.');
   lines.push(pairPosText(S));
   if (x.playerAro >= 100) { x.playerAro = 100; x.edge = true; lines.push(pick(EDGE)); }
@@ -198,7 +209,7 @@ sexMoves = function(S) {
   const early = x.playerAro < SEX_CLOSE ? 'You’re not close yet' : '';
   const cockWho = x.aim && x.aim.cock || x.id;
   if (pairTalked(S, cockWho) == null) kept.push({ tab: 'more', kind: 'condom', arg: cockWho === x.id ? 'ask' : `ask:${cockWho}`, label: `Ask ${pairName(S, cockWho)} about a condom`, hint: 'She decides', lock: '' });
-  if (['vaginal', 'anal'].includes(x.act.cock)) kept.push({ tab: 'more', kind: 'cum', arg: 'inside', label: `Finish inside ${pairName(S, cockWho)}`, hint: '', lock: early });
+  if (['vaginal', 'anal'].includes(x.act.cock)) kept.push({ tab: 'more', kind: 'cum', arg: 'inside', label: `Finish inside ${pairName(S, cockWho)}`, hint: x.act.cock === 'anal' ? 'Inside her ass' : 'Inside her pussy', lock: early });
   if (x.act.cock === 'blow') kept.push({ tab: 'more', kind: 'cum', arg: 'mouth', label: `Finish in ${pairName(S, cockWho)}’s mouth`, hint: '', lock: early });
   kept.push({ tab: 'more', kind: 'cum', arg: 'on', label: 'Finish on them', hint: '', lock: early });
   kept.push({ tab: 'more', kind: 'three', arg: 'swap', label: 'Swap who is where', hint: 'They trade places', lock: '' });
@@ -235,7 +246,13 @@ sexTurn = function(S, kind = 'go', arg = '') {
       placeStations(S); x.text = [`They trade places. ${pairPosText(S)}`]; return true;
     }
   }
+  const pairBefore = S.sex && S.sex.pair, creamBefore = S.sex && S.sex.cream;
   const ok = beforePairTurn(S, kind, arg);
+  if (ok && S.sex && S.sex.pair && kind === 'cum' && S.sex.done) {
+    const her = S.npcs[S.sex.id], other = S.npcs[S.sex.pair];
+    if (S.sex.cream && S.sex.cream !== creamBefore) S.sex.text.push(`${nm(other)} watches your come leak out of ${nm(her)}, flushed, and stays close enough to touch.`);
+    else if (S.sex.hidden || S.sex.betrayed) S.sex.text.push(`${nm(other)} saw the condom come off. She looks from ${nm(her)} to you, and waits to see what ${nm(her)} does.`);
+  }
   if (ok && S.sex && S.sex.pair && PAIR[S.sex.pos] && kind !== 'go') S.sex.text = [...(S.sex.text || []), pairPosText(S)];
   return ok;
 };
