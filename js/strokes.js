@@ -20,7 +20,7 @@ const THRUST = {
   indo: ['“Dalam. Kontolmu. Ya, dalam.”', '“Cepat. Ewe aku.”', '“Pelan, tapi keras. Jangan berhenti.”', '“Ewe aku keras dan cepat.”'],
   polite: ['“Your cock is so deep. Keep it there.”', '“Quicker. Fuck me quicker.”', '“Slow, and fuck me firm.”', '“Fuck me harder. Don’t stop.”'],
   homely: ['“All of your cock. I can take it.”', '“Fuck me quicker. I’m ready.”', '“Slow, and fuck me. Don’t spare me.”', '“Fuck me hard and quick. Both.”'],
-  cool: ['“Deep. All of it.”', '“Faster. Fuck me.”', '“Slow. Fuck me hard.”', '“Fuck me harder.”'],
+  cool: ['“Deep. All of it.”', '“Faster. Fuck me.”', '“Slow. Fuck me hard.”', '“Fuck me harder. Stay.”'],
 };
 const MANNER_THRUST = {
   minah: { deep: ['Her grin slips. What’s under it is want, and she laughs anyway.', 'A long moan slides out. She bites her lip and rocks down for more.', 'She goes quiet for one stroke, then laughs because she can’t help it.'], quick: ['She laughs, and it keeps turning into a moan.', 'She bounces with every thrust, hands on her breasts, laughing.', 'Every quick thrust knocks a laugh out of her, shorter each time.'], slowrough: ['She yelps, grins, and braces for another, laughing.', 'Her mouth falls open every time, and she laughs.', 'She jolts, swears, and asks for the next one with her hips.'], quickrough: ['She’s swearing and moaning in one breath, then laughing.', 'She wraps her legs round you and hangs on, laughing.', 'She’s loud and delighted and not trying to hide either.'] },
@@ -144,7 +144,7 @@ const AGAIN = {
   tai: ['“Once more.”', 'She draws you back.'],
   church: ['“Again. Please.”', 'She holds on to you.'],
   indo: ['“Lagi, ya.”', 'She pulls you back to her.'],
-  polite: ['“May I have another?”', 'She pulls you closer.'],
+  polite: ['“May I have another?”', 'She pulls you closer, still smiling.'],
   homely: ['“Again, dear.”', 'She pulls you back, smiling.'],
   cool: ['“Again. Now.”', 'She pulls you back without a word.'],
 };

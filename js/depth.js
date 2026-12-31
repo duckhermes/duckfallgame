@@ -15,6 +15,17 @@ const DEPTH_BODY = {
   homely: 'She laughs under her breath, pink, and pulls you in by the shirt.',
   cool: 'She says nothing. Her breathing changes, and her grip tightens.',
 };
+const DEPTH_EARLY = {
+  minah: 'She watches your hands, still deciding how far she wants this to go.',
+  abg: 'She bites her lip and waits to see what you do next.',
+  tai: 'She lets you touch her, and she is still measuring the pace.',
+  church: 'She holds still, shy and curious, and does not pull away.',
+  indo: 'She smiles, careful, and lets the next touch happen.',
+  polite: 'She keeps her composure, and she is still deciding how much to show.',
+  homely: 'She laughs softly, a little nervous, and stays close.',
+  cool: 'She says nothing. She lets the touch land, and waits.',
+};
+const PLEA_ASKED = { breasts: 'grope her breasts', ass: 'hold her ass', light: 'touch her lightly', spank: 'spank her', rub: 'rub between her legs', finger: 'finger her', kiss: 'kiss her', neck: 'kiss her neck', tits: 'suck her nipples', oral: 'go down on her', vaginal: 'put your cock in her', anal: 'fuck her ass', blow: 'let her take your cock in her mouth', grind: 'grind against her', thighs: 'slide between her thighs' };
 const DEPTH_PRIVATE = {
   minah: 'She lowers her voice. “Don’t tell the block. I still text someone in JB at two in the morning. I’m not proud.”',
   abg: 'She touches her lashes and looks away. “None of this is real. The lashes, the nails. Don’t tell anyone.”',
@@ -53,7 +64,7 @@ function bodyLine(S, n, x) {
 function memoryLine(S, n, x) {
   if (x.cameAt === x.turn - 1) return `${n.first} is still shaking from coming, and every touch lands harder.`;
   if (x.firstNight && isIn(x) && !x.saidFirst) { x.saidFirst = true; return `It’s the first time you’ve been inside her, and she takes a moment to get used to you.`; }
-  if (x.posChanged) { x.posChanged = false; return posNow(x); }
+  if (x.posChanged) { x.posChanged = false; const now = posNow(x); if (!(x.text || []).some(t => String(t).includes(now))) return now; }
   if (x.spot) return 'Someone could still hear you from the corridor, and she knows it.';
   return '';
 }
@@ -69,11 +80,12 @@ function turnDepth(S, n, x, kind) {
   if (!n || n.g !== 'f' || x.done || x.fight || x.mount) return '';
   const band = heatBand(x), bits = [];
   if (kind === 'pos' || x.turn <= 1) bits.push(bodyLine(S, n, x));
-  if (isIn(x) && DEPTH_PACE[x.beat || x.pace]) bits.push(DEPTH_PACE[x.beat || x.pace]);
-  if (band === 'early') bits.push('She’s still deciding how much of herself to give this.');
-  if (band === 'after') bits.push(DEPTH_BODY[n.per] || DEPTH_BODY.cool);
-  else if (band === 'hot' || band === 'close') bits.push(DEPTH_BODY[n.per] || DEPTH_BODY.cool);
-  const skill = skillLine(S, n, x); if (skill && x.turn % 2 === 0) bits.push(skill);
+  const beat = x.beat || x.pace;
+  if (isIn(x) && DEPTH_PACE[beat] && x.saidPace !== beat) { x.saidPace = beat; bits.push(DEPTH_PACE[beat]); }
+  if (band === 'early' && !x.saidEarly) { x.saidEarly = true; bits.push(DEPTH_EARLY[n.per] || DEPTH_EARLY.cool); }
+  if (band === 'after' && x.saidAfter !== x.cameAt) { x.saidAfter = x.cameAt; bits.push(DEPTH_BODY[n.per] || DEPTH_BODY.cool); }
+  else if ((band === 'hot' || band === 'close') && x.saidHot !== band) { x.saidHot = band; bits.push(DEPTH_BODY[n.per] || DEPTH_BODY.cool); }
+  const skill = skillLine(S, n, x); if (skill && !x.saidSkill) { x.saidSkill = true; bits.push(skill); }
   const mem = memoryLine(S, n, x); if (mem) bits.push(mem);
   const story = storyLine(S, n, x); if (story && x.turn % 3 === 1) bits.push(story);
   if (x.pair) { const other = S.npcs[x.pair]; if (other) bits.push(`${other.first} is still here, watching, and close enough to touch.`); }
@@ -84,7 +96,10 @@ startSex = function(S, n, opts) {
   const ok = startSexDepth(S, n, opts);
   if (ok && S.sex) {
     S.sex.firstNight = !n.times; S.sex.cameAt = -9; S.sex.posChanged = false; S.sex.didLog = []; S.sex.enjoy = {};
-    if (n.wantNext && ACT_SAID[n.wantNext]) S.sex.text.push(cleanLine(`She still wants what she liked last time: when you ${ACT_SAID[n.wantNext]}.`));
+    if (n.wantNext) {
+      const want = wantAgain(n, n.wantNext);
+      if (want) S.sex.text.push(cleanLine(want));
+    }
   }
   return ok;
 };
@@ -99,14 +114,13 @@ sexTurn = function(S, kind = 'go', arg = '') {
   if (x.orgasms.partner > came) x.cameAt = x.turn;
   if (plea && kind === 'go') {
     const followed = plea.kind === 'act' ? x.act[plea.part] === plea.act : plea.kind === 'pos' ? plea.arg && plea.arg.startsWith(x.pos + '.') : false;
-    if (!followed && x.notedPlea !== plea.key) { x.notedPlea = plea.key; x.text.push(cleanLine(`${n.first} asked for ${plea.label ? plea.label.toLowerCase() : 'something else'}. You didn’t. She notices, and her mouth tightens.`)); }
+    if (!followed && x.notedPlea !== plea.key) { x.notedPlea = plea.key; x.text.push(cleanLine(pleaMiss(n, plea))); }
   }
   if (kind === 'three' && arg === 'focus' && x.pair) x.text.push(cleanLine(`${S.npcs[x.pair].first} was waiting. She moves in as soon as you turn, and the other woman stays against you.`));
   else if (kind === 'go' || kind === 'pos' || kind === 'strip') {
     noteEncounter(x);
     const extra = turnDepth(S, n, x, kind); if (extra) x.text.push(extra);
     const recall = recallEncounter(n, x); if (recall) x.text.push(recall);
-    const want = wantNow(n, x); if (want) x.text.push(want);
   }
   x.text = x.text.map(cleanLine).filter(Boolean);
   return ok;
@@ -147,7 +161,7 @@ meet = function(S, n, where, offer) {
   const lines = [];
   if (n.lastTopic && TOPICS[n.lastTopic] && n.tr >= 20) lines.push(`She picks up what you said about ${TOPICS[n.lastTopic][0]}. “You remembered,” she says.`);
   if (n.lastSexDay === S.day - 1 && !n.lastRefused) lines.push(n.lastCame ? `She’s still warm from last night. “I came,” she says, quieter. “I keep thinking about it.”` : 'She looks at you a moment longer than usual. “I didn’t come last night,” she says. “I wanted to.”');
-  if (n.wantNext && ACT_SAID[n.wantNext] && n.lastSexDay) lines.push(`She remembers when you ${ACT_SAID[n.wantNext]}. ${(WANT_NEXT[n.per] || WANT_NEXT.cool)[n.wantNext] || ''}`.trim());
+  if (n.wantNext && n.lastSexDay) { const want = wantAgain(n, n.wantNext); if (want) lines.push(want); }
   if (n.tr >= 55 && !n.toldPrivate && DEPTH_PRIVATE[n.per]) { n.toldPrivate = true; lines.push(DEPTH_PRIVATE[n.per]); }
   if (!lines.length) return;
   n.recallAt = tick(S); S.convo.lines.push(...lines.map(cleanLine));
@@ -166,15 +180,14 @@ sendText = function(S, id, tone) {
   return ok;
 };
 const ACT_SAID = { kiss: 'kissed her', neck: 'kissed her neck', tits: 'sucked her nipples', oral: 'went down on her', breasts: 'had your hands on her breasts', ass: 'held her ass', light: 'touched her lightly', spank: 'spanked her', rub: 'rubbed her clit', finger: 'had your fingers in her pussy', vaginal: 'fucked her pussy', anal: 'fucked her ass', blow: 'had her mouth on your cock', grind: 'ground against her', thighs: 'slid between her thighs' };
-const ACT_WANT = { kiss: 'kiss her', neck: 'kiss her neck', tits: 'suck her nipples', oral: 'go down on her', breasts: 'keep your hands on her breasts', ass: 'hold her ass', light: 'touch her lightly', spank: 'spank her', rub: 'rub her clit', finger: 'put your fingers in her pussy', vaginal: 'fuck her pussy', anal: 'fuck her ass', blow: 'let her mouth take your cock', grind: 'grind against her', thighs: 'slide between her thighs' };
 const WANT_NEXT = {
   minah: { oral: '“Next time, your mouth first. I liked that.”', vaginal: '“Next time, put your cock in me sooner. I liked that.”', finger: '“Next time, fingers first. I liked that.”', tits: '“Next time, your mouth on my nipples. I liked that.”', anal: '“Next time, my ass. I liked that, don’t laugh.”', blow: '“Next time, I want your cock in my mouth again.”', rub: '“Next time, stay on my clit. I liked that.”', spank: '“Next time, spank me again. I liked that.”', neck: '“Next time, bite my neck again.”', kiss: '“Next time, kiss me like that again.”', breasts: '“Next time, your hands on my tits. I liked that.”', ass: '“Next time, grab my ass like that again.”', thighs: '“Next time, between my thighs first.”', grind: '“Next time, grind on me like that again.”', light: '“Next time, touch me slow like that again.”' },
   abg: { oral: '“Next time, go down on me first. I liked that.”', vaginal: '“Next time, your cock in me sooner. I liked that.”', finger: '“Next time, fingers. I liked that.”', tits: '“Next time, suck my nipples. I liked that.”', anal: '“Next time, my ass. I liked it.”', blow: '“Next time, I want to suck your cock again.”', rub: '“Next time, rub my clit. I liked that.”', spank: '“Next time, spank me. I liked that.”', neck: '“Next time, my neck. I liked that.”', kiss: '“Next time, kiss me like that.”', breasts: '“Next time, hold my tits. I liked that.”', ass: '“Next time, my ass in your hands.”', thighs: '“Next time, my thighs.”', grind: '“Next time, grind on me.”', light: '“Next time, touch me slow.”' },
-  tai: { oral: '“Next time, your mouth. I want that again.”', vaginal: '“Next time, inside me, and don’t rush it.”', finger: '“Next time, your fingers. I want that again.”', tits: '“Next time, your mouth on my nipples.”', anal: '“Next time, my ass. I want that again.”', blow: '“Next time, I want you in my mouth again.”', rub: '“Next time, stay on my clit.”', spank: '“Next time, spank me harder.”', neck: '“Next time, my neck.”', kiss: '“Next time, kiss me like that.”', breasts: '“Next time, your hands on my breasts.”', ass: '“Next time, hold my ass like that.”', thighs: '“Next time, between my thighs.”', grind: '“Next time, grind against me.”', light: '“Next time, touch me lightly again.”' },
-  church: { oral: '“Next time,” she whispers, “your mouth. I keep thinking about it.”', vaginal: '“Next time, I want you inside me again.”', finger: '“Next time, your fingers. Please.”', tits: '“Next time, your mouth on my nipples.”', anal: '“Next time, if you want, my ass. I liked it.”', blow: '“Next time, I want to take you in my mouth again.”', rub: '“Next time, stay on my clit.”', spank: '“Next time, spank me. I liked it.”', neck: '“Next time, kiss my neck like that.”', kiss: '“Next time, kiss me like that again.”', breasts: '“Next time, your hands on my breasts.”', ass: '“Next time, hold my ass.”', thighs: '“Next time, between my thighs.”', grind: '“Next time, hold me like that.”', light: '“Next time, touch me slowly again.”' },
-  indo: { oral: '“Next time, mulutmu. I liked that.”', vaginal: '“Next time, masuk lagi. I liked that.”', finger: '“Next time, jarimu. I liked that.”', tits: '“Next time, hisap. I liked that.”', anal: '“Next time, my ass. Pelan. I liked that.”', blow: '“Next time, I want your cock in my mouth again.”', rub: '“Next time, my clit. I liked that.”', spank: '“Next time, spank me. I liked that.”', neck: '“Next time, my neck.”', kiss: '“Next time, kiss me like that.”', breasts: '“Next time, your hands. I liked that.”', ass: '“Next time, hold my ass.”', thighs: '“Next time, my thighs.”', grind: '“Next time, like that again.”', light: '“Next time, touch me slow.”' },
-  polite: { oral: '“Next time, your mouth. I liked that very much.”', vaginal: '“Next time, I want you inside me again.”', finger: '“Next time, your fingers. I liked that.”', tits: '“Next time, your mouth on my nipples.”', anal: '“Next time, my ass. I liked that.”', blow: '“Next time, I want you in my mouth again.”', rub: '“Next time, stay on my clit.”', spank: '“Next time, spank me. I liked that.”', neck: '“Next time, my neck.”', kiss: '“Next time, kiss me like that.”', breasts: '“Next time, your hands on my breasts.”', ass: '“Next time, hold my ass.”', thighs: '“Next time, between my thighs.”', grind: '“Next time, like that again.”', light: '“Next time, touch me slowly.”' },
-  homely: { oral: '“Next time, your mouth, dear. I liked that.”', vaginal: '“Next time, inside me. I liked that.”', finger: '“Next time, your fingers. I liked that.”', tits: '“Next time, your mouth on my nipples.”', anal: '“Next time, my ass. I liked that.”', blow: '“Next time, I want you in my mouth again.”', rub: '“Next time, stay on my clit.”', spank: '“Next time, spank me. I liked that.”', neck: '“Next time, my neck.”', kiss: '“Next time, kiss me like that.”', breasts: '“Next time, your hands on my breasts.”', ass: '“Next time, hold my ass.”', thighs: '“Next time, my thighs.”', grind: '“Next time, like that again.”', light: '“Next time, touch me slow.”' },
+  tai: { oral: '“Next time, your mouth. I want that again.”', vaginal: '“Next time, inside me, and don’t rush it.”', finger: '“Next time, your fingers. I want that again.”', tits: '“Next time, your mouth on my nipples.”', anal: '“Next time, my ass. I want that again.”', blow: '“Next time, I want you in my mouth again.”', rub: '“Next time, stay on my clit.”', spank: '“Next time, spank me harder.”', neck: '“Next time, my neck.”', kiss: '“Next time, kiss me like that. I want it.”', breasts: '“Next time, your hands on my breasts.”', ass: '“Next time, hold my ass like that.”', thighs: '“Next time, between my thighs.”', grind: '“Next time, grind against me.”', light: '“Next time, touch me lightly again.”' },
+  church: { oral: '“Next time,” she whispers, “your mouth. I keep thinking about it.”', vaginal: '“Next time, I want you inside me again.”', finger: '“Next time, your fingers. Please.”', tits: '“Next time, your mouth on my nipples. Please.”', anal: '“Next time, if you want, my ass. I liked it.”', blow: '“Next time, I want to take you in my mouth again.”', rub: '“Next time, stay on my clit. Please.”', spank: '“Next time, spank me. I liked it.”', neck: '“Next time, kiss my neck like that.”', kiss: '“Next time, kiss me like that again. Please.”', breasts: '“Next time, your hands on my breasts. Please.”', ass: '“Next time, hold my ass.”', thighs: '“Next time, between my thighs. Please.”', grind: '“Next time, hold me like that.”', light: '“Next time, touch me slowly again.”' },
+  indo: { oral: '“Next time, mulutmu. I liked that.”', vaginal: '“Next time, masuk lagi. I liked that.”', finger: '“Next time, jarimu. I liked that.”', tits: '“Next time, hisap. I liked that.”', anal: '“Next time, my ass. Pelan. I liked that.”', blow: '“Next time, I want your cock in my mouth again. Ya.”', rub: '“Next time, my clit. I liked that.”', spank: '“Next time, spank me. I liked that. Ya.”', neck: '“Next time, my neck. Ya.”', kiss: '“Next time, kiss me like that. Ya.”', breasts: '“Next time, your hands. I liked that.”', ass: '“Next time, hold my ass. Ya.”', thighs: '“Next time, my thighs. Ya.”', grind: '“Next time, like that again.”', light: '“Next time, touch me slow. Ya.”' },
+  polite: { oral: '“Next time, your mouth. I liked that very much.”', vaginal: '“Next time, I want you inside me again, please.”', finger: '“Next time, your fingers. I liked that.”', tits: '“Next time, your mouth on my nipples, please.”', anal: '“Next time, my ass. I liked that.”', blow: '“Next time, I want you in my mouth again, please.”', rub: '“Next time, stay on my clit, please.”', spank: '“Next time, spank me. I liked that, please.”', neck: '“Next time, my neck, please.”', kiss: '“Next time, kiss me like that, please.”', breasts: '“Next time, your hands on my breasts, please.”', ass: '“Next time, hold my ass, please.”', thighs: '“Next time, between my thighs, please.”', grind: '“Next time, like that again, please.”', light: '“Next time, touch me slowly.”' },
+  homely: { oral: '“Next time, your mouth, dear. I liked that.”', vaginal: '“Next time, inside me. I liked that.”', finger: '“Next time, your fingers. I liked that, dear.”', tits: '“Next time, your mouth on my nipples, dear.”', anal: '“Next time, my ass. I liked that, dear.”', blow: '“Next time, I want you in my mouth again, dear.”', rub: '“Next time, stay on my clit, dear.”', spank: '“Next time, spank me. I liked that, dear.”', neck: '“Next time, my neck, dear.”', kiss: '“Next time, kiss me like that, dear.”', breasts: '“Next time, your hands on my breasts, dear.”', ass: '“Next time, hold my ass, dear.”', thighs: '“Next time, my thighs, dear.”', grind: '“Next time, like that again, dear.”', light: '“Next time, touch me slow, dear.”' },
   cool: { oral: '“Next time. Your mouth.”', vaginal: '“Next time. Inside me.”', finger: '“Next time. Your fingers.”', tits: '“Next time. Your mouth on my nipples.”', anal: '“Next time. My ass.”', blow: '“Next time. My mouth on your cock.”', rub: '“Next time. My clit.”', spank: '“Next time. Spank me.”', neck: '“Next time. My neck.”', kiss: '“Next time. Kiss me like that.”', breasts: '“Next time. Your hands.”', ass: '“Next time. My ass, in your hands.”', thighs: '“Next time. My thighs.”', grind: '“Next time. Like that.”', light: '“Next time. Slowly.”' },
 };
 function bestEnjoy(x) { const e = x.enjoy || {}, keys = Object.keys(e).filter(k => ACT_SAID[k]); return keys.sort((a, b) => e[b] - e[a])[0] || ''; }
@@ -183,16 +196,44 @@ function noteEncounter(x) {
   for (const a of Object.values(x.act || {})) if (ACT_SAID[a]) { if (!x.didLog.includes(a)) x.didLog.push(a); x.enjoy[a] = (x.enjoy[a] || 0) + (GAIN[a] ? GAIN[a][1] : 1); }
   if (x.pos && !x.didLog.includes('pos:' + x.pos)) x.didLog.push('pos:' + x.pos);
 }
-function recallEncounter(n, x) {
-  const said = (x.didLog || []).filter(k => ACT_SAID[k]).map(k => ACT_SAID[k]);
-  if (said.length < 2 || x.turn % 3) return '';
-  const best = bestEnjoy(x), pace = FAVE[n.per] && x.beat === FAVE[n.per] ? ` She liked the ${PACES[x.beat][0].toLowerCase()}.` : '';
-  return cleanLine(`So far you have ${andList(said.slice(-4))}.${best ? ` What she liked most was when you ${ACT_SAID[best]}.` : ''}${pace}`);
+const PARTNER_RECALL = {
+  minah: { kiss: 'She catches your mouth. “You kissed me like that earlier. Do it again.”', neck: 'She tips her head. “My neck. You found that earlier, and I want it again.”', tits: 'She pushes her chest into you. “Your mouth on my nipples. Don’t you dare stop.”', oral: 'She opens her thighs. “Your mouth. I keep thinking about it. Go down on me again.”', breasts: 'She covers your hand with hers. “Your hands on my tits. Leave them there.”', ass: 'She pushes back. “Grab my ass like you did just now.”', rub: 'She holds your wrist. “Stay on my clit. That was the bit I liked.”', finger: 'She shifts onto your hand. “Your fingers. Put them back in me.”', vaginal: 'She locks her legs. “Your cock. I liked it in me. Don’t pull out.”', anal: 'She looks back at you. “My ass. Slow, like before.”', blow: 'She reaches down. “I liked your cock in my mouth. Come here.”', spank: 'She arches. “Spank me again. I liked that, don’t pretend you didn’t.”', light: 'She shivers. “Touch me slow again. Like you did earlier.”', grind: 'She rolls her hips. “Grind on me like that again.”', thighs: 'She closes her thighs. “Between my thighs again. I liked that.”' },
+  abg: { kiss: 'She leans in. “Kiss me like that again. Please.”', neck: 'She turns her throat to you. “My neck. You did that, and I liked it.”', tits: 'She holds your head. “Suck my nipples again. I liked that.”', oral: 'She tugs you down. “Go down on me again. I liked your mouth.”', breasts: 'She presses your hand to her chest. “Hold my tits like that again.”', ass: 'She backs into you. “My ass. Your hands. Like just now.”', rub: 'She guides your fingers. “My clit. Stay there. That was good.”', finger: 'She opens for your hand. “Fingers again. I liked that.”', vaginal: 'She pulls you closer. “Your cock in me. Don’t stop. I liked that.”', anal: 'She bites her lip. “My ass. I liked it. Slow.”', blow: 'She licks her lips. “I want your cock in my mouth again.”', spank: 'She presents herself. “Spank me again. I liked it.”', light: 'She sighs. “Touch me slow again. Like before.”', grind: 'She rocks against you. “Grind on me again. Like that.”', thighs: 'She presses her thighs together. “My thighs. Again. I liked that.”' },
+  tai: { kiss: 'She holds your jaw. “Kiss me like that again. I meant it.”', neck: 'She turns her head. “My neck. You found it earlier. Again.”', tits: 'She arches. “Your mouth on my nipples. Again. Don’t rush.”', oral: 'She parts her knees. “Your mouth. I want that again.”', breasts: 'She sets your hand on her breast. “Your hands. Keep them there, like before.”', ass: 'She pushes back into your palm. “Hold my ass like that again.”', rub: 'She stills your hand. “Stay on my clit. That was exact.”', finger: 'She takes your wrist. “Your fingers. Again. Same place.”', vaginal: 'She holds you in. “Inside me. Don’t rush it. I liked that pace.”', anal: 'She looks at you. “My ass. Again. I can take it.”', blow: 'She kneels closer. “I want you in my mouth again.”', spank: 'She steadies herself. “Spank me again. Harder than last time.”', light: 'She catches your fingers. “Touch me lightly again.”', grind: 'She matches you. “Grind against me again. Like that.”', thighs: 'She closes around you. “Between my thighs again.”' },
+  church: { kiss: 'She whispers against your mouth. “Kiss me like that again. I shouldn’t ask.”', neck: 'She bares her throat. “My neck,” she whispers. “You kissed it, and I want that again.”', tits: 'She guides you down. “Your mouth on my nipples. Please. Like before.”', oral: 'She covers her face, then lowers her hand. “Your mouth,” she whispers. “I keep thinking about it.”', breasts: 'She keeps your hand where it is. “Your hands on my breasts. Please leave them there.”', ass: 'She presses back, embarrassed and sure. “Hold my ass like that again.”', rub: 'She holds your wrist and doesn’t move it. “Stay on my clit. Please.”', finger: 'She opens for you. “Your fingers. Again. Please.”', vaginal: 'She pulls you in. “Inside me again. Please. I liked that.”', anal: 'She whispers, “My ass. If you want. I liked it.”', blow: 'She looks up. “I want to take you in my mouth again.”', spank: 'She hides her face. “Spank me again. I liked it.”', light: 'She breathes out. “Touch me slowly again. Like you did.”', grind: 'She holds you close. “Hold me like that again.”', thighs: 'She presses her thighs to you. “Between my thighs again.”' },
+  indo: { kiss: 'She smiles against your mouth. “Kiss me like that again. Sama.”', neck: 'She tips her head. “My neck. Lagi. I liked that.”', tits: 'She holds you there. “Hisap lagi. I liked your mouth.”', oral: 'She opens for you. “Mulutmu. Again. I liked that.”', breasts: 'She covers your hand. “Your hands. Leave them there, seperti tadi.”', ass: 'She pushes back. “Hold my ass again. I liked that.”', rub: 'She keeps your fingers still. “My clit. Stay. Seperti tadi.”', finger: 'She shifts onto your hand. “Jarimu. Again. I liked that.”', vaginal: 'She pulls you in. “Masuk lagi. I liked that.”', anal: 'She breathes out. “My ass. Pelan. Again.”', blow: 'She reaches for you. “Your cock in my mouth again. I liked that.”', spank: 'She looks back. “Spank me again. I liked that.”', light: 'She sighs. “Touch me slow again. Pelan.”', grind: 'She moves with you. “Like that again. Sama.”', thighs: 'She closes her thighs. “My thighs. Again.”' },
+  polite: { kiss: 'She kisses you back. “Kiss me like that again. I’d like that.”', neck: 'She turns her head. “My neck. You did that earlier, and I’d like it again.”', tits: 'She draws you closer. “Your mouth on my nipples. Again, please.”', oral: 'She parts for you. “Your mouth. I liked that very much. Again.”', breasts: 'She leaves your hand where it is. “Your hands on my breasts. Keep them there.”', ass: 'She leans into your palm. “Hold my ass like that again.”', rub: 'She covers your hand. “Stay on my clit. That was the part I liked.”', finger: 'She opens for you. “Your fingers. Again, please.”', vaginal: 'She holds you close. “Inside me again. I liked that.”', anal: 'She meets your eye. “My ass. Again. I liked that.”', blow: 'She lowers her gaze, then looks up. “I want you in my mouth again.”', spank: 'She steadies herself. “Spank me again. I liked that.”', light: 'She relaxes under your hand. “Touch me slowly again.”', grind: 'She moves with you. “Like that again. I liked it.”', thighs: 'She presses close. “Between my thighs again.”' },
+  homely: { kiss: 'She smiles into the kiss. “Kiss me like that again, dear.”', neck: 'She tips her head. “My neck. You did that, and I liked it.”', tits: 'She holds you to her. “Your mouth on my nipples. Again, dear.”', oral: 'She opens her knees. “Your mouth, dear. I liked that. Again.”', breasts: 'She keeps your hand on her. “Your hands on my breasts. Leave them there.”', ass: 'She pushes back, flushed. “Hold my ass like that again.”', rub: 'She covers your fingers. “Stay on my clit. That was lovely.”', finger: 'She shifts closer. “Your fingers. Again. I liked that.”', vaginal: 'She holds you in. “Inside me. Again. I liked that.”', anal: 'She hides a smile. “My ass. I liked that. Again.”', blow: 'She reaches for you. “I want you in my mouth again.”', spank: 'She laughs softly. “Spank me again. I liked that.”', light: 'She sighs. “Touch me slow again, dear.”', grind: 'She moves with you. “Like that again. I liked it.”, warm.', thighs: 'She closes her thighs. “My thighs. Again.”, warm.' },
+  cool: { kiss: 'She pulls you back into the kiss you gave her earlier.', neck: 'She tips her head and puts your mouth back on her neck.', tits: 'She holds your head to her breast, the way she liked it.', oral: 'She guides your mouth down again, remembering.', breasts: 'She puts your hand back on her breast and holds it there.', ass: 'She pushes her ass back into your hand.', rub: 'She presses your hand back onto her clit.', finger: 'She takes your wrist and puts your fingers back where they were.', vaginal: 'She pulls you back in and holds you there.', anal: 'She pushes back, asking for what she liked.', blow: 'She draws your hips closer and takes you into her mouth again.', spank: 'She puts your hand back on her ass and waits.', light: 'She catches your fingers and slows them down again.', grind: 'She rolls her hips against you the way she did before.', thighs: 'She closes her thighs around you again.' },
+};
+const COOL_WANT = { kiss: 'She looks at your mouth, and waits.', neck: 'She tips her head, offering her neck again.', tits: 'She draws your head toward her breast, and waits.', oral: 'She looks down, then back at you, and waits.', breasts: 'She takes your hand and sets it on her breast.', ass: 'She turns, and waits for your hand.', rub: 'She takes your wrist and holds it low.', finger: 'She opens her hand toward you, and waits.', vaginal: 'She draws you closer, and waits.', anal: 'She looks back at you, and waits.', blow: 'She looks at your cock, and waits.', spank: 'She turns her hip toward your hand.', light: 'She catches your fingers and slows them.', grind: 'She steps in close, and waits.', thighs: 'She presses her thighs together, and waits.' };
+function wantAgain(n, key) {
+  if (!key) return '';
+  if (n.per === 'cool') return COOL_WANT[key] || '';
+  const line = (PARTNER_RECALL[n.per] || PARTNER_RECALL.cool)[key] || '';
+  const said = line.match(/“[^”]+”/g);
+  if (!said) return '';
+  return cleanLine('“' + said.map(s => s.slice(1, -1).replace(/[,\s]+$/, '')).join('. ') + '”');
 }
-function wantNow(n, x) {
-  const best = bestEnjoy(x); if (!best || x.partnerAro < 55 || x.saidWant === best) return '';
-  x.saidWant = best; const bank = WANT_NEXT[n.per] || WANT_NEXT.cool;
-  return ACT_WANT[best] ? cleanLine(`She wants you to ${ACT_WANT[best]} again.`) : '';
+function pleaMiss(n, plea) {
+  let want = 'something else';
+  if (plea.kind === 'act') want = PLEA_ASKED[plea.act] || want;
+  else if (plea.kind === 'condom') want = plea.arg === 'new' ? 'put on another condom' : 'talk about a condom';
+  else if (plea.kind === 'pos') want = 'move with her';
+  return `${n.first} asked you to ${want}. You didn’t. She notices, and her mouth tightens.`;
+}
+function recallEncounter(n, x) {
+  if (x.dazed || x.edge || x.fight || x.done || x.cameAt === x.turn || x.cameAt === x.turn - 1) return '';
+  const acts = (x.didLog || []).filter(k => ACT_SAID[k]);
+  if (acts.length < 2 || x.turn < 5 || (x.recalledAt && x.turn - x.recalledAt < 5)) return '';
+  const best = bestEnjoy(x);
+  const key = best && x.recalledKey !== best ? best : acts.find(k => k !== x.recalledKey) || best;
+  const spoken = (x.text || []).some(t => String(t).includes('“'));
+  const bank = spoken ? PARTNER_RECALL.cool : (PARTNER_RECALL[n.per] || PARTNER_RECALL.cool);
+  const line = key && bank[key];
+  if (!line) return '';
+  x.recalledAt = x.turn; x.recalledKey = key;
+  return cleanLine(line);
 }
 function wantLater(n, x) {
   const best = bestEnjoy(x); if (!best) return '';
