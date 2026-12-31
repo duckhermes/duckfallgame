@@ -109,7 +109,7 @@ const POSFEEL = {   // physical reactions that belong to the position, not a gen
 };
 const surfWords = (place, surf) => place === 'minimart' && surf === 'counter' ? { name: 'Shop counter', at: 'on the shop counter', the: 'the shop counter' } : SURF[surf];
 const posText = (t, surf, place) => { const w = surfWords(place, surf); return t.replace('{at}', w.at).replace('{the}', w.the || w.at); };
-const posNow = x => posText(POS[x.pos].now, x.surf, x.place);
+function posNow(x) { return posText(POS[x.pos].now, x.surf, x.place).replaceAll('{focus}', 'she').replaceAll('{pair}', 'the other woman'); }
 
 // ---------- words ----------
 const stageOf = v => v < 35 ? 0 : v < 70 ? 1 : 2;
@@ -169,7 +169,7 @@ function elsewhere(S, n) {   // where she'd rather go: somewhere tucked away tha
   const at = S.convo.where, l = at === 'place' ? ['lift', ...(TOILETS.includes(S.loc) ? ['toilet', 'toilet'] : [])] : [], o = [...l, ...(at === 'place' || at === 'lift' ? emptyNooks(S) : [])].filter(k => willing(S, n, k)); return o.length ? pick(o) : herPlaceFree(S, n) && Math.random() < 0.5 ? 'hers' : 'home';
 }
 function startSex(S, n, opts = {}) {
-  if (!n || !wants(S, n, 'sex')) return false; const priv = isPrivate(S, n), spot = priv ? '' : spotOf(S); if (!priv && !willing(S, n)) return false;
+  if (!n || !wants(S, n, 'sex')) return false; const priv = opts.shared || isPrivate(S, n), spot = priv ? '' : spotOf(S); if (!priv && !willing(S, n)) return false;
   if (!n.skills) n.skills = rollSexSkills(n.lib); if (!S.player.skills) S.player.skills = rollSexSkills(55);   // saves from before skills
   const place = priv ? 'room' : spot, [pos, surf] = openPose(place);
   S.sex = { id: n.id, turn: 0, playerAro: opts.fromKiss ? 25 : 10, partnerAro: opts.fromKiss ? 20 + n.aro * 0.3 : 15, place, spot, pos, surf,
@@ -245,7 +245,7 @@ function actLock(S, part, act) {
   if (act === 'vaginal' || act === 'anal') return x.no.includes(act) ? act === 'vaginal' && x.barred ? 'Put on a condom first' : 'She’s said no to this' : x.strict && x.condom === null ? 'She wants a new condom first' : !cockOut(x) ? mine : g.lvl ? hersOn(g.item) : x.condom === null ? 'Talk about a condom first' : '';
   return '';
 }
-const sexParts = S => S.sex ? Object.keys(PARTS).map(p => ({ part: p, now: S.sex.act[p], list: Object.keys(ACTS[p]).map(a => ({ act: a, label: ACTS[p][a][0], lock: actLock(S, p, a) })).filter(a => a.lock !== null) })) : [];
+function sexParts(S) { return S.sex ? Object.keys(PARTS).map(p => ({ part: p, now: S.sex.act[p], list: Object.keys(ACTS[p]).map(a => ({ act: a, label: ACTS[p][a][0], lock: actLock(S, p, a) })).filter(a => a.lock !== null) })) : []; }
 function sexPick(S, part, act) {
   const x = S.sex; if (!x || x.done || x.mount || !PARTS[part] || actLock(S, part, act) !== '') return false;
   x.act[part] = act; if (act === 'stroke') x.act.cock = 'none'; if (act === 'vaginal') for (const h of ['lh', 'rh']) if (x.act[h] === 'finger') x.act[h] = 'rub'; if (part === 'cock' && act !== 'none') for (const h of ['lh', 'rh']) if (x.act[h] === 'stroke') x.act[h] = 'none'; return true;
