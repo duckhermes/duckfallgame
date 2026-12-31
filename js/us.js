@@ -147,7 +147,7 @@ function comesOn(S) {   // on arriving somewhere, or letting time pass: does som
   if (S.convo || S.show || S.sex || S.scene || !(S.loc === 'home' || PLACES[S.loc])) return false; const where = S.loc === 'home' ? 'home' : 'place', pos = positions(S), here = where === 'home' ? livesHere(S) : whoAt(S, S.loc);
   const l = Object.values(S.npcs).map(n => { const at = here.includes(n), p = pos[n.id], k = at || (n.us && p.k !== 'away' && !p.asleep) ? keenOn(S, n) : 0; return [n, at ? k : k * (isYours(n) ? 0.45 : 0.2)]; }).filter(([n, k]) => k > 0 && dares(S, n, where)); if (!l.length) return false;
   if (Math.random() > Math.min(0.65, 1 - l.reduce((t, [, k]) => t * (1 - k), 1))) return false; const n = weighted(l), before = S.text, first = !n.met, at = here.includes(n); if (!at) { if (where === 'home') S.guest = n.id; else S.out = { id: n.id, to: S.loc }; dirty(); }
-  meet(S, n, where); const opening = [...before, ...(first ? S.convo.lines.slice(0, 1) : [])], how = first ? 'She comes straight up to you. You’ve never spoken to her in your life.' : where === 'home' ? n.apt === S.home ? `${nm(n)} is home.` : `There’s a knock, and it’s ${nm(n)}.` : !at ? `${nm(n)} has come looking for you.` : '';
+  meet(S, n, where); if (S.convo && S.convo.tale) return true; const opening = [...before, ...(first ? S.convo.lines.slice(0, 1) : [])], how = first ? 'She comes straight up to you. You’ve never spoken to her in your life.' : where === 'home' ? n.apt === S.home ? `${nm(n)} is home.` : `There’s a knock, and it’s ${nm(n)}.` : !at ? `${nm(n)} has come looking for you.` : '';
   if (maxed(n) && takeHer(S, n, [...opening, how].filter(Boolean))) return true;
   startsIt(S, n, opening, how); return true;
 }

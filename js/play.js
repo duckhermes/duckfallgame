@@ -304,7 +304,7 @@ function meet(S, n, where, offer) {
   else if (isPrivate(S, n) && wants(S, n, 'sex', true) && (offer || (n.aro > 65 && Math.random() < 0.5))) { S.convo.offer = true; const keen = KEEN_OFFER[n.per]; lines.push(said(!speaks(n) ? keen.quiet : n.times ? keen.again : keen.first)); }
   else if (!first) mayShow(S, n, 0.25);
   const him = introducesHim(S, n); if (him) lines.push(him);
-  const tale = storyMeet(S, n, where); if (tale && !again) lines.push(tale);
+  const tale = again ? '' : storyMeet(S, n, where); if (tale) lines.push(tale);
   const here = where === 'place' && PLACES[S.loc] ? placeChat(S, n) : ''; if (here && !again) lines.push(here);
   if (!again && n.g === 'f' && raining(S) && RAIN_TALK[n.per] && (where === 'place' || where === 'lift')) lines.push(pick(RAIN_TALK[n.per]));
 }
@@ -609,8 +609,8 @@ function doAct(S, a, arg) {
   if (a === 'less' && more) say('You let the kiss be a kiss. She straightens your collar, smiling.');
   if (L.length) { c.lines = L; if (c.beats <= 0) c.lines.push(`${nm(n)} looks at the time. “I should get on.”`); return; }
   if (a === 'no' && c.offer) { c.offer = false; up(n, 'tr', 3); say('“Not tonight,” you tell her. She nods, and kisses your cheek. “Fair enough. Sit with me a bit anyway.”'); c.lines = L; return; }
+  if (a === 'tale' && c.tale) { taleAnswer(S, n, arg); return; }
   if (c.beats <= 0) return;
-  if (a === 'tale') { taleAnswer(S, n, arg); return; }
   if (a === 'topic') {
     used(); const liked = p.topics.includes(arg); say(TOPICS[arg][1 + int(0, 1)]); const quiet = f && CLOSE[n.per].chat, t = other(quiet && !speaks(n) ? quiet : p.talk, n.lastTalk); n.lastTalk = t; say(t);
     up(n, 'tr', liked ? 5 : 3); if (f) charm(S, n, liked ? 3 : 1.5); say(liked ? `${cap(they(n))} could talk about ${TOPICS[arg][0]} all day.` : '');

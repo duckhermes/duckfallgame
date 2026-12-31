@@ -209,11 +209,35 @@ function vBuilding() {
   return `<h2>The building</h2><div class="house">${g}</div><div class="aptinfo">${info}</div><h3>Ways through the block</h3><div class="acts">${['corridor', 'stairs', 'lobby', 'playground', 'supper', 'clinic'].filter(k => PLACES[k].open.includes(S.block)).map(k => btn('go', `${PLACES[k].name}<small>${linked(S.loc === 'home' || S.loc.startsWith('apt:') ? 'home' : S.loc, k) ? 'A short walk' : 'Across the block'}</small>`, k)).join('')}</div>`;
 }
 function ago(t) { const d = S.day - Math.floor(t / 6); const b = BLOCKS[t % 6].toLowerCase(); return d === 0 ? b : d === 1 ? 'yesterday, ' + b : `${d} days ago`; }
+const _nude = {};
+function lowNude(n, w) {
+  const key = JSON.stringify([n.id, n.skin, n.hair, n.cut, n.hairStyle, n.clothColor, n.pubic, n.bust, w]);
+  if (_nude[key]) return _nude[key];
+  const full = createSprite(n, w), c = document.createElement('canvas');
+  c.width = Math.max(16, Math.round(full.width / 2)); c.height = Math.max(24, Math.round(full.height / 2));
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(full, 0, 0, c.width, c.height);
+  return _nude[key] = c.toDataURL();
+}
+function textPic(n, w) { return `<img class="nude" src="${lowNude(n, w)}" alt="Photo from ${esc(n.first)}">`; }
+const inThread = (x, id) => x.from === 'you' ? x.to === id : x.from === id && (!x.to || x.to === 'you');
+function vThread(id) {
+  const n = S.npcs[id]; if (!n) return vPhoneList();
+  const lines = S.msgs.map((x, i) => ({ x, i })).filter(({ x }) => inThread(x, id)).reverse();
+  const body = lines.map(({ x, i }) => `<li class="msg ${x.from === 'you' ? 'mine' : ''} ${x.unread ? 'new' : ''}"><div>${x.from === 'you' ? 'You' : nameBtn(x.from)}<span>${ago(x.t)}</span></div><p>${esc(x.text)}</p>${x.pic && n.g === 'f' ? textPic(n, x.pic) : ''}${x.invite && x.t === tick(S) ? btn('accept', 'Go over', i, 'main') : ''}</li>`).join('');
+  const send = (tone, label, hint) => row('text', label, id + ':' + tone, hint, { cls: tone === 'friendly' ? '' : 'warm', lock: textLock(S, n, tone) });
+  const who = n.g === 'f' ? 'she is' : 'he is';
+  return `<h2>${esc(n.first)}</h2>${btn('thread', 'Back to messages', '', 'quiet')}<ul class="list thread">${body || '<li class="none">No texts yet.</li>'}</ul><div class="rows">${send('friendly', 'Send a friendly text', `Asks how ${who}`)}${n.g === 'f' ? send('flirty', 'Send a flirty text', 'She answers in her own way') + send('sexual', 'Send a sexual text', 'She can say yes, or no') + send('nude', 'Ask for a nude', 'She sends one only if she wants to') : ''}</div>`;
+}
+function vPhoneList() {
+  const ids = [...new Set(S.msgs.map(x => x.from === 'you' ? x.to : x.from).filter(id => id && id !== 'you'))];
+  const m = ids.map(id => { const last = S.msgs.find(x => x.from === id || x.to === id), unread = S.msgs.some(x => x.from === id && x.unread); return `<li class="msg ${unread ? 'new' : ''}"><div>${nameBtn(id)}<span>${last ? ago(last.t) : ''}</span></div><p>${esc(last ? last.text : '')}</p>${btn('thread', 'Open', id)}</li>`; }).join('');
+  return `<ul class="list">${m || '<li class="none">No messages yet. Get a few numbers first.</li>'}</ul>`;
+}
 function vPhone() {
   const c = Object.values(S.npcs).filter(n => n.phone);
-  const m = S.msgs.map((x, i) => `<li class="msg ${x.unread ? 'new' : ''}"><div>${nameBtn(x.from)}<span>${ago(x.t)}</span></div><p>${esc(x.text)}</p>${x.invite && x.t === tick(S) ? btn('accept', 'Go over', i, 'main') : ''}</li>`).join('');
   const tabs = [['msg', 'Messages'], ['con', 'Contacts'], ['news', 'Building news']], at = segOf('phone', tabs);
-  return `<h2>Phone</h2>${seg('phone', tabs)}${at === 'msg' ? `<ul class="list">${m || '<li class="none">No messages yet. Get a few numbers first.</li>'}</ul>` : at === 'con' ? `<ul class="ppl">${c.map(n => { const p = positions(S)[n.id], known = n.knowRoutine || S.set.cheats, go = known && p && p.k === 'place' && PLACES[p.id] && PLACES[p.id].open.includes(S.block); return `<li><div>${nameBtn(n.id, true)}<span>${known ? esc(cap(whereText(S, n))) : 'You don’t know their routine'}</span></div>${go ? btn('go', 'Go there', p.id) : ''}${btn('invite', 'Invite over', n.id)}</li>`; }).join('') || '<li class="none">Nobody yet. Ask for a number while you’re chatting.</li>'}</ul>` : `<ul class="list">${S.news.map(x => `<li><p>${rich(x.text)}</p><span>${ago(x.t)}</span></li>`).join('') || '<li class="none">All quiet. It won’t last.</li>'}</ul>`}`;
+  if (U.thread && at === 'msg') return vThread(U.thread);
+  return `<h2>Phone</h2>${seg('phone', tabs)}${at === 'msg' ? vPhoneList() : at === 'con' ? `<ul class="ppl">${c.map(n => { const p = positions(S)[n.id], known = n.knowRoutine || S.set.cheats, go = known && p && p.k === 'place' && PLACES[p.id] && PLACES[p.id].open.includes(S.block); return `<li><div>${nameBtn(n.id, true)}<span>${known ? esc(cap(whereText(S, n))) : 'You don’t know their routine'}</span></div>${btn('thread', 'Text', n.id)}${go ? btn('go', 'Go there', p.id) : ''}${btn('invite', 'Invite over', n.id)}</li>`; }).join('') || '<li class="none">Nobody yet. Ask for a number while you’re chatting.</li>'}</ul>` : `<ul class="list">${S.news.map(x => `<li><p>${rich(x.text)}</p><span>${ago(x.t)}</span></li>`).join('') || '<li class="none">All quiet. It won’t last.</li>'}</ul>`}`;
 }
 function vPeople() {
   const all = Object.values(S.npcs), q = U.find.trim().toLowerCase(), show = U.who || 'met';
@@ -327,10 +351,10 @@ const A = {
   title() { persist(); U.screen = 'title'; U.sheet = null; }, setup() { U.screen = 'setup'; }, saves() { U.from = U.screen; U.screen = 'saves'; }, scenes() { U.from = U.screen; U.screen = 'scenes'; U.draft = null; }, leave() { U.screen = U.from === 'game' && S ? 'game' : 'title'; },
   async continue() { if (S) { U.screen = 'game'; return; } const b = await Store.newest('auto'); if (b && validGame(b.data)) begin(b.data); else flash('That save couldn’t be opened.'); },
   start() { const s = U.setup; s.player.name = s.player.name.trim() || 'Alex'; const g = newGame(s, Math.floor(Math.random() * 2 ** 31)); begin(g); tell(S, `The keys to ${S.home} are heavier than you expected. The previous tenant left a dead plant, a good view and a note: “The walls are thin. Enjoy.”`, `You have ${money(S.money)}, a job, and fifty letterboxes’ worth of neighbours. Nobody knows you yet.`); Store.put('setup', s); },
-  seg(v) { const [k, t] = v.split(':'); U.seg[k] = t; }, tab(v) { if (v === 'phone' && S.msgs.some(m => m.unread)) U.seg.phone = 'msg'; U.tab = v; U.sheet = null; }, sheet(v) { if (!U.sheet) U.seg.sheet = 'about'; if (U.sheet && U.sheet !== v) U.back.push(U.sheet); U.sheet = v; }, back() { U.sheet = U.back.pop() || null; }, close() { U.sheet = null; U.back = []; },
+  seg(v) { const [k, t] = v.split(':'); U.seg[k] = t; if (k === 'phone') U.thread = ''; }, tab(v) { if (v === 'phone') { if (S.msgs.some(m => m.unread)) U.seg.phone = 'msg'; U.thread = ''; } U.tab = v; U.sheet = null; }, sheet(v) { if (!U.sheet) U.seg.sheet = 'about'; if (U.sheet && U.sheet !== v) U.back.push(U.sheet); U.sheet = v; }, back() { U.sheet = U.back.pop() || null; }, close() { U.sheet = null; U.back = []; },
   go(v) { arrive(S, v); U.tab = 'here'; }, pass() { linger(S); }, look(v) { look(S, v === 'yes'); }, sleep() { sleep(S); }, work() { work(S); }, workout() { workout(S); }, lift() { lift(S); },
   aim(v) { U.aimWho = v; }, talk(v) { U.seg.convo = 'chat'; U.grope = U.lead = U.press = U.ogle = false; U.fold = ''; meet(S, S.npcs[v], S.loc.startsWith('apt:') ? 'apt' : S.loc === 'home' ? 'home' : 'place'); }, do(v) { const i = v.indexOf(':'); if (i > 0) act(S, v.slice(0, i), v.slice(i + 1)); else act(S, v); U.grope = U.lead = U.ogle = false; }, leads() { U.lead = !U.lead; U.grope = U.ogle = false; }, lead(v) { act(S, 'lead', v); U.lead = false; }, gropes() { U.grope = !U.grope; U.lead = U.press = U.ogle = false; }, ogles() { U.ogle = !U.ogle; U.grope = U.lead = U.press = false; }, ogle(v) { act(S, 'ogle', v); U.ogle = false; }, presses() { U.press = !U.press; U.grope = U.lead = U.ogle = false; }, press(v) { act(S, 'press', v); U.press = false; }, grope(v) { act(S, 'grope', v); }, steady(v) { act(S, 'steady', v); }, brink(v) { act(S, 'brink', v); }, quiz(v) { act(S, 'quiz', v); }, tale(v) { act(S, 'tale', v); }, adv(v) { act(S, 'adv', v); }, be(v) { act(S, 'be', v); U.fold = ''; }, dear(v) { act(S, 'dear', v); U.fold = ''; }, unfold(v) { U.fold = U.fold === v ? '' : v; }, asked(v) { act(S, 'asked', v); }, topic(v) { act(S, 'topic', v); }, page() { nextPage(S); }, sex(v) { const i = v.indexOf(':'); sexTurn(S, v.slice(0, i), v.slice(i + 1)); U.part = null; }, part(v) { U.part = U.part === v ? null : v; }, act(v) { sexPick(S, ...v.split(':')); U.part = null; }, surf(v) { U.surf = v; }, role(v) { U.role = v; }, pace(v) { if (S.sex && PACES[v]) S.sex.pace = v; }, endsex() { endSex(S); }, again() { goAgain(S); }, glow(v) { glowTurn(S, v); }, glowpick(v) { glowPick(S, v); }, glowend(v) { glowEnd(S, v); },
-  apt(v) { U.apt = +v; }, knock(v) { knock(S, +v); U.tab = 'here'; }, invite(v) { invite(S, S.npcs[v]); U.tab = 'here'; }, accept(v) { accept(S, +v); U.tab = 'here'; }, who(v) { U.who = v; },
+  apt(v) { U.apt = +v; }, knock(v) { knock(S, +v); U.tab = 'here'; }, invite(v) { invite(S, S.npcs[v]); U.tab = 'here'; }, accept(v) { accept(S, +v); U.tab = 'here'; }, who(v) { U.who = v; }, thread(v) { U.thread = v || ''; U.tab = 'phone'; U.seg.phone = 'msg'; if (v) S.msgs.forEach(m => { if (m.from === v) m.unread = false; }); }, text(v) { const i = v.indexOf(':'), id = v.slice(0, i), tone = v.slice(i + 1), n = S.npcs[id], lock = textLock(S, n, tone); if (lock) flash(lock); else sendText(S, id, tone); U.thread = id; U.tab = 'phone'; U.seg.phone = 'msg'; if (id) S.msgs.forEach(m => { if (m.from === id) m.unread = false; }); },
   meetnow(v) { if (!S.set.cheats || S.scene) return; delete S.talked[v]; meet(S, S.npcs[v], 'place'); U.tab = 'here'; U.sheet = null; U.back = []; }, getphone(v) { S.npcs[v].phone = S.npcs[v].met = true; }, calm1(v) { S.npcs[v].sus = 0; },
   pref(v) { const n = S.npcs[U.sheet]; if (n.likes.includes(v)) { n.likes = n.likes.filter(x => x !== v); n.dislikes.push(v); } else if (n.dislikes.includes(v)) n.dislikes = n.dislikes.filter(x => x !== v); else n.likes.push(v); },
   cheat(v) {
@@ -355,14 +379,13 @@ const A = {
   preview() { const d = U.draft, w = d.who.split(':'), all = Object.values(S.npcs).filter(n => n.g === 'f'); const n = (w[0] === 'n' && S.npcs[w[2]]) || all.find(n => w[0] === 'p' && n.per === w[1]) || all.find(n => n.rel) || all[0]; if (!n) return flash('There’s nobody to preview it with.'); U.preview = fillScene(d.text || SLOTS[d.slot].text, S, n); },
 };
 const LEAVES = ['go', 'knock', 'invite', 'accept', 'meetnow'];   // would walk out of a scene halfway
-const STAY = ['seg', 'unfold', 'gropes', 'ogles', 'presses', 'leads', 'part', 'act', 'surf', 'role', 'pace', 'apt', 'pref', 'who', 'getphone', 'calm1', 'cheat', 'save', 'copy', 'export', 'tag', 'preview', 'toss', 'sheet', 'close', 'back'];
+const STAY = ['seg', 'unfold', 'gropes', 'ogles', 'presses', 'leads', 'part', 'act', 'surf', 'role', 'pace', 'apt', 'pref', 'who', 'getphone', 'calm1', 'cheat', 'save', 'copy', 'export', 'tag', 'preview', 'toss', 'sheet', 'close', 'back', 'text', 'thread'];
 document.addEventListener('click', async e => {
   const sm = e.target.closest('summary'); if (sm && sm.parentNode.dataset.d) U.open[sm.parentNode.dataset.d] = !sm.parentNode.open;
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a; if (!Object.hasOwn(A, a)) return;
   if (LEAVES.includes(a) && (S.scene || S.sex || S.show)) { flash('Finish the scene first.'); render(); return; }
   if (a !== 'toss') U.sure = false; await A[a](b.dataset.v);
-  if (S && U.tab === 'phone' && U.screen === 'game' && a === 'tab') { render(true); S.msgs.forEach(m => { m.unread = false; }); persist(); return; }
-  if (S && U.screen === 'game') persist(); render(!STAY.includes(a)); if (a === 'apt') $('.aptinfo').scrollIntoView({ block: 'nearest' }); if (a === 'sheet' && $('.sheet')) $('.sheet').scrollTop = 0;
+  if (S && U.screen === 'game') persist(); render(!STAY.includes(a)); if (a === 'apt') $('.aptinfo').scrollIntoView({ block: 'nearest' }); if (a === 'sheet' && $('.sheet')) $('.sheet').scrollTop = 0; if ((a === 'text' || a === 'thread') && $('.thread')) $('.thread').lastElementChild?.scrollIntoView({ block: 'nearest' });
 });
 
 // Bound fields. Paths start at U.setup, U.draft, S or a character; numbers are clamped to their adult limits here.

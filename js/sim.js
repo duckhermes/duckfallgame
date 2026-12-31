@@ -153,7 +153,7 @@ function risk(S, n, v) {
   up(p, 'sus', v * (together ? 5 : 1) * P[p.per].sus);
 }
 function news(S, text) { S.news.unshift({ t: tick(S), text }); S.news.length = Math.min(S.news.length, 60); }
-function message(S, n, text, invite) { S.msgs.unshift({ t: tick(S), from: n.id, text, invite, unread: true }); S.msgs.length = Math.min(S.msgs.length, 80); }
+function message(S, n, text, invite) { S.msgs.unshift({ t: tick(S), from: n.id, to: 'you', text, invite, unread: true }); S.msgs.length = Math.min(S.msgs.length, 120); }
 
 function discover(S, p, n) {   // p finds out that n, their partner, has someone else
   const w = { row: 35, breakup: 30, forgive: 22, open: 8 };
