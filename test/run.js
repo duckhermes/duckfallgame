@@ -475,4 +475,10 @@ console.log('  24 random games:', JSON.stringify(st));
 { const S = G.newGame(G.defaultSetup(), 3), n = all(S).find(n => n.g === 'f' && !n.rel && !G.kinOf(n).length); Object.assign(n, { met: true, kissed: true, att: 100, tr: 100, lib: 80, aro: 100, dom: 80, noDay: 0 }); S.player.dom = 40; S.loc = 'home'; S.guest = n.id; S.convo = { id: n.id, where: 'home', beats: 6, lines: [], topics: [] }; ok(G.startSex(S, n), 'sex starts'); S.sex.partnerAro = 100; S.sex.peaked = true; ok(!G.leads(S, n), 'at 100 she wins the check'); ok(G.sexTurn(S, 'go') && S.sex.fight && /undefined|NaN|\{/.test(S.sex.text.join(' ')) === false, S.sex.text.join(' ')); const times = n.times; G.endSex(S); ok(!S.sex && n.times === times, 'stop still ends it');
   S.sex = null; S.player.dom = 90; n.dom = 40; n.aro = 100; n.noDay = 0; S.convo = { id: n.id, where: 'home', beats: 6, lines: [], topics: [] }; ok(G.startSex(S, n)); S.sex.partnerAro = 70; S.sex.peaked = false; ok(G.sexTurn(S, 'go') && !S.sex.fight, 'a lower dominance does not force the fight');
   n.age = 17; ok(!G.wants(S, n, 'sex'), 'still adult only'); n.age = 32; }
+{ const s = G.defaultSetup(); s.job = 'handyman'; const S = G.newGame(s, 21); S.block = 1; let seen = '';
+  for (let i = 0; i < 40 && !seen; i++) { S.convo = null; S.scene = null; S.sex = null; S.block = 1; G.work(S); if (S.convo && S.npcs[S.convo.id].g === 'f') seen = S.convo.lines.join(' '); }
+  ok(seen && /tap|aircon|light|washing machine|door|shelf|shower|window/.test(seen) && !/undefined|NaN|\{|  |\.\./.test(seen), seen || 'no handyman scene');
+  const n = S.convo && S.npcs[S.convo.id]; ok(n && S.loc === 'apt:' + n.apt && S.convo.where === 'apt', 'the handyman is in her flat');
+  for (const job of Object.keys(G.JOBS)) { const t = G.defaultSetup(); t.job = job; const g = G.newGame(t, 8); g.block = G.JOBS[job].blocks[0]; g.convo = null; G.work(g); if (g.convo && g.npcs[g.convo.id].g === 'f') ok(!/undefined|NaN|\{/.test(g.convo.lines.join(' ')), job + ' ' + g.convo.lines.join(' ')); }
+}
 console.log('All checks passed.');
