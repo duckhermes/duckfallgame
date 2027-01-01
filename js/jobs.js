@@ -97,11 +97,71 @@ act = function(S, a, arg) {
     const line = jobTalk(S, n); if (line) S.convo.lines.push(line);
   }
 };
+const jobPick = (S, n, list, salt) => list[Math.floor(hash(S.seed, n.id, S.day, salt) * list.length)];
+const HANDY = [
+  n => `The kitchen tap in ${n.apt} has been dripping into a bowl. You shut the stopcock, change the washer, and the drip stops. Water ticks once in the pipe, then nothing.`,
+  n => `Her aircon is dripping down the wall of ${n.apt}. You clear the tray, wipe the stain, and the unit breathes cold again.`,
+  n => `The bedroom light in ${n.apt} flickers when the door moves. You find the loose fitting, tighten it, and the room stays lit.`,
+  n => `The washing machine in ${n.apt} has stopped mid-cycle, drum full. You clear the filter, run it through, and the water finally leaves.`,
+  n => `Her front door in ${n.apt} catches and will not lock. You plane the edge, reset the latch, and the key turns cleanly.`,
+  n => `A shelf in ${n.apt} has pulled out of the wall. You find the stud, set new plugs, and the shelf sits level.`,
+  n => `The shower in ${n.apt} sprays sideways. You free the head, reseat the washer, and the water falls straight.`,
+  n => `The window by her bed in ${n.apt} sticks in the heat. You ease the runner, wax the track, and it slides shut.`,
+];
+const HANDY_SEE = {
+  minah: 'She leans in the doorway with a cup, watching your hands. “Wah. Fast. I thought I had to call the office.”',
+  abg: 'She sits on the counter and kicks one heel. “Okay, handyman. Show off a bit. I am watching.”',
+  tai: 'She stands back and lets you work. “Do it properly. I will know if you rush.”',
+  church: 'She hovers, then steps closer to see. “Thank you for coming. I did not want to bother anyone.”',
+  indo: 'She holds the torch for you, close enough that her shoulder touches your arm. “Di situ. Yes.”',
+  polite: 'She offers you water and keeps out of the way, then comes back to check the finished work.',
+  homely: 'She talks the whole time, passes you the wrong screwdriver, laughs, and finds the right one.',
+  cool: 'She watches without filling the quiet. When you finish, she tests it herself and nods.',
+};
+const JOB_SCENE = {
+  remote: [
+    'From the table by the window you see her cross the corridor, and the afternoon stops being only work.',
+    'Your call ends. She is still outside your door, as if she heard the last of it.',
+    'You shut the laptop. The building has been moving around you all day, and she is the part you noticed.',
+  ],
+  bartender: [
+    'Last of the rush, and she is still at the bar with a glass she has not finished.',
+    'You set her drink down. She keeps your hand there a moment longer than the order needed.',
+    'The bar thins out. She waits until you look up, then tells you what she actually came in for.',
+  ],
+  trainer: [
+    'You finish her set. She stays on the bench, breathing hard, and does not reach for her towel yet.',
+    'The gym is nearly empty. She asks you to spot her again, and stands closer than the lift needs.',
+    'You correct her stance with a hand at her hip. She lets it stay there after the rep is done.',
+  ],
+  office: [
+    'The meeting ends. She catches you by the lift and says the useful part after everyone else has gone.',
+    'You both leave at the same time. In the lobby she drops the work voice.',
+    'She brings you a coffee you did not ask for, and stays while you drink it.',
+  ],
+  photographer: [
+    'The light goes. She is still in the frame, and she does not step out of it when you lower the camera.',
+    'You show her the shot. She looks at your hands on the camera, then at you.',
+    'She asks for one more, then another, and the session stops being only work.',
+  ],
+};
+function jobScene(S, n) {
+  const job = S.setup.job;
+  if (job === 'handyman') {
+    const bits = [jobPick(S, n, HANDY, 'handy')(n), HANDY_SEE[n.per] || HANDY_SEE.cool];
+    if (familyIn(S, n)) bits.push('Someone else is home, and she keeps the talk ordinary while they can hear.');
+    return cleanJob(bits.join(' '));
+  }
+  const bank = JOB_SCENE[job];
+  return bank ? cleanJob(jobPick(S, n, bank, 'jobscene')) : '';
+}
 const workJob = work;
 work = function(S) {
   workJob(S);
   if (!S.convo) return;
   const n = S.npcs[S.convo.id]; if (!n || n.g !== 'f') return;
+  if (S.setup.job === 'handyman' && n.apt) { S.loc = 'apt:' + n.apt; S.convo.where = 'apt'; S.convo.lines = S.convo.lines.map(t => t.replace(/A leaking tap in \d+\. You fix it in ten minutes and take twenty\.\s*/, '')); }
+  const scene = jobScene(S, n); if (scene && !S.convo.lines.includes(scene)) S.convo.lines.unshift(scene);
   const line = jobTalk(S, n); if (line && !S.convo.lines.includes(line)) S.convo.lines.push(line);
   if (S.setup.job === 'trainer' && n.g === 'f') { heat(S, n, 3); charm(S, n, 1); }
   if (S.setup.job === 'photographer' && n.exhib >= 40) charm(S, n, 2);
