@@ -434,13 +434,53 @@ function sexReact(n, x) {   // something to end on that fits what's happening: s
 }
 
 // ---------- a turn ----------
+const CONDOM_ON = {
+  minah: 'She taps the packet against your chest. “Condom first, lah. Then you can have me.”',
+  abg: 'She holds the packet up between two fingers. “Put it on. I’m not doing this bare.”',
+  tai: 'She doesn’t smile. “Condom. I won’t go on without one.”',
+  church: 'She looks at the packet, then at you, and her voice stays small. “Please. I need you to wear one.”',
+  indo: 'She presses the packet into your hand. “Pakai dulu. I won’t open my legs without it.”',
+  polite: 'She sets the packet on your palm. “I’d like you to wear one, please.”',
+  homely: 'She finds one in the drawer and holds it out. “On. I’m not taking the risk.”',
+  cool: 'She puts the packet on your stomach and waits. She doesn’t have to say it twice.',
+};
+const CONDOM_BARE_NO = {
+  minah: 'You say you’d rather skip it. She closes her knees. “Then not inside, lah. Hands, mouth, whatever. Not my pussy.”',
+  abg: 'You say you’d rather skip it. She shakes her head. “Nope. No condom, no fucking me.”',
+  tai: 'You say you’d rather skip it. “Then you don’t get inside me,” she says. “Ask for something else.”',
+  church: 'You say you’d rather skip it. She draws back, flushed. “Then please don’t come inside me. I can’t.”',
+  indo: 'You say you’d rather skip it. She shakes her head. “Tidak. Bukan di dalam.”',
+  polite: 'You say you’d rather skip it. “Then not in me,” she says. “I’m sorry. That’s the line.”',
+  homely: 'You say you’d rather skip it. She covers herself with one hand. “Then keep it out of me.”',
+  cool: 'You say you’d rather skip it. She shakes her head once and closes her thighs.',
+};
+const CONDOM_BARE_YES = {
+  minah: 'You say you’d rather skip it. She bites her lip, then pulls you in. “Okay. Bare. Don’t make me regret it.”',
+  abg: 'You say you’d rather skip it. She grins, already wet. “Fine. Raw. Just this time.”',
+  tai: 'You say you’d rather skip it. She considers you, then opens her legs. “Bare, then. Don’t waste it.”',
+  church: 'You say you’d rather skip it. She hesitates, pink, then whispers, “All right. Just tonight.”',
+  indo: 'You say you’d rather skip it. She exhales. “Sekali ini. Bare.”',
+  polite: 'You say you’d rather skip it. She thinks, then nods. “All right. Without one. Be careful with me.”',
+  homely: 'You say you’d rather skip it. She laughs under her breath and pulls you down. “Go on, then. Bare.”',
+  cool: 'You say you’d rather skip it. She looks at you, then draws you in without the packet.',
+};
+const CONDOM_NEW = {
+  minah: 'You tear open another and roll it on. She watches, impatient. “Good. Inside. Now.”',
+  abg: 'You roll on a fresh one. She hooks a finger in your waistband. “Okay. Again.”',
+  tai: 'You put on another. She checks the rim with one finger and pulls you back.',
+  church: 'You roll on another. She lets out a breath. “Thank you. Come back to me.”',
+  indo: 'You put on another. She nods. “Lagi. Come here.”',
+  polite: 'You roll on another. “Good,” she says, and opens for you again.',
+  homely: 'You put on a fresh one. She pats the bed. “Right. Back in.”',
+  cool: 'You roll on another. She checks it, then draws you down.',
+};
 function condomTalk(S, n, x, arg) {
-  if (arg === 'new') { x.condom = true; return `You tear open another and roll it on while she watches. ${speaks(n) ? '“Good,” she says. “Now, where were we?”' : 'She checks it with her own hand, slowly, and then she nods.'}`; }
+  if (arg === 'new') { x.condom = true; return CONDOM_NEW[n.per] || CONDOM_NEW.cool; }
   if (arg === 'wear') { x.condom = true; if (x.barred) { x.no = x.no.filter(a => a !== 'vaginal'); x.barred = false; } return `You find a condom after all, and roll it on. ${said(sayAs(WORN, n))}`; }
   if (arg === 'sneak') { x.condom = false; x.hidden = true; return isIn(x) ? 'You draw all the way back, and slip the condom off where she can’t see. When you push into her again there’s nothing between you. You don’t tell her.' : 'You look away for a second, and roll the condom off where she can’t see. You don’t tell her.'; }
-  if (arg === 'ask') { x.condom = !!n.wary || n.lib < 70 && n.per !== 'minah' && n.per !== 'abg' && Math.random() > 0.35; x.covered = !x.condom; return x.condom ? pick(['“Put one on,” she says. “I’m not risking it.”', 'She looks at you. “Condom. Non-negotiable.” She tears the packet open herself.']) : said(NOCONDOM[n.per] || 'She shakes her head. “No need. I want to feel you.”'); }
-  x.condom = false; if (n.per === 'church' || n.per === 'tai' || (n.lib < 50 && Math.random() > 0.4)) { x.no.push('vaginal'); x.barred = true; return 'You tell her you’d rather not use one. “Then not in my pussy,” she says. “Anything else, ask me.”'; }
-  return 'You tell her you’d rather not use one. She thinks about it, then nods. “Okay. Just this once.”';
+  if (arg === 'ask') { x.condom = !!n.wary || n.lib < 70 && n.per !== 'minah' && n.per !== 'abg' && Math.random() > 0.35; x.covered = !x.condom; return x.condom ? (CONDOM_ON[n.per] || CONDOM_ON.cool) : said(NOCONDOM[n.per] || NOCONDOM.cool); }
+  x.condom = false; if (n.per === 'church' || n.per === 'tai' || (n.lib < 50 && Math.random() > 0.4)) { x.no.push('vaginal'); x.barred = true; return CONDOM_BARE_NO[n.per] || CONDOM_BARE_NO.cool; }
+  return CONDOM_BARE_YES[n.per] || CONDOM_BARE_YES.cool;
 }
 function after(S, n, x, plain) {   // the first is just the first; after that she says, or shows, what it's doing to her
   const k = x.orgasms.partner; if (k < 2) return plain && ' ' + plain; const t = spent(S, n, x, x.act.cock === 'blow', true);

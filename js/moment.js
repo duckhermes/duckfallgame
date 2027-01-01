@@ -170,23 +170,23 @@ const SNEAK = {
   cool: [['“You took it off.” She gets you out of her and stands. “We’re done.” She dresses without looking at you.', 'She feels the bare heat and pulls away. “No. Stop.” She covers herself and the night is over.', '“Out,” she says. “You don’t get to hide that.” She gets free and turns her back.'], ['“You took it off.” She pulls you back down. “I’m angry. Don’t stop.” She feels you bare and keeps you inside.', 'She feels you bare and holds your hip. “You should have said.” She keeps you moving anyway.', '“No condom.” She doesn’t stop you. Her jaw is tight, and she stays open.'], ['She feels the leak. “You came in me. No condom.” She looks at you. “Say so next time.”', '“I felt it after,” she says. “Don’t hide it again.” Come is on her thigh, and she doesn’t look away.', 'She sits up, quiet and cross. “Next time, tell me.”'], ['She feels it. “Gone,” she says. She doesn’t move. She’s deciding.', 'She goes still. “No condom.” Her thighs tense round you.', '“Bare,” she says. She can feel the difference, and she waits.'], ['“Bare is fine. I felt it.” She keeps you in. “Say so first.”', 'She breathes out. “I liked it. Tell me first.” Come is warm inside her.', '“Leaking,” she says. “Not angry. Ask next time.” She stays close.']],
 };
 const WORN = {
-  minah: ['“Mm, good,” she says, watching you roll it on. “Now get back in here.”', 'She watches, then grins. “Okay. Covered. Come.”', '“Good boy,” she laughs. “Now don’t make me wait.”'],
-  abg: ['“Okay, good,” she says, watching you roll it on. “Now come back.”', 'She nods. “Condom. Good. Come here.”', '“Okay,” she says. “Now come back, please.”'],
-  tai: '“Good,” she says. “That’s all I asked.” She pulls you back to her.',
-  church: 'She watches you do it, and you see her shoulders come down. “Thank you,” she says. “Come here.”',
-  indo: 'She watches you put it on. Her shoulders drop. “Terima kasih,” she says. “Come here.”',
-  polite: '“There,” she says, running a finger along it to check. “Was that so hard? Don’t answer that.”',
-  homely: 'She watches you put it on, relieved. “Thank you, dear. Come here.”',
-  cool: 'She checks it with two fingers, slowly, and nods, and opens to you.', charming: '“There,” she says, running a finger along it to check. “Was that so hard? Don’t answer that.”', funny: '“Mm, good,” she says, watching you roll it on. “Now get back in here.”', gentle: 'She watches you do it, and you see her shoulders come down. “Thank you,” she says. “Come here.”', confident: '“Good,” she says. “That’s all I asked.” She pulls you back to her.', mysterious: 'She checks it with two fingers, slowly, and nods, and opens to you.' };
+  minah: ['She watches the latex go on and grins. “Now fuck me before I change my mind.”', '“Covered,” she says. “Good. Come here, lah.”', 'She pats the condom once. “Okay. Inside.”'],
+  abg: ['She nods at it. “Better. Now get back in me.”', '“Fine,” she says. “Condom’s on. Don’t tease.”', 'She tugs you down by the wrist. “Okay. Go.”'],
+  tai: 'She checks the base, satisfied. “That’s what I wanted. Continue.”',
+  church: 'Her shoulders drop when she sees it on. “Thank you,” she whispers. “You can come back inside.”',
+  indo: 'She watches, then exhales. “Sudah. Come back.”',
+  polite: 'She runs one finger along it to be sure. “Thank you. You can go on.”',
+  homely: 'She watches you roll it down and pats your hip. “Right. Where were we.”',
+  cool: 'She checks the condom with two fingers, nods, and opens her thighs.', charming: 'She smiles and waits until the condom is seated. “Now you may.”', funny: 'She laughs when it snaps into place. “Very responsible. Now come here.”', gentle: 'She watches quietly, then draws you back with a hand on your neck.', confident: 'She looks, approves, and pulls you in by the hip.', mysterious: 'She says nothing. She tests the condom, then guides you back.' };
 const NOCONDOM = {
-  minah: ['“No condom,” she says. “I want to feel you. Come.”', '“No need,” she says. “I want you bare.”', 'She shakes her head. “Condom no. I want to feel you.”'],
-  abg: ['“No,” she says, shaking her head. “I want to feel you. Please.”', '“No condom,” she says. “I want you like this.”', 'She pushes the packet away. “Feel me. Please.”'],
-  tai: '“No,” she says. “I want to feel you. Nothing between us.”',
-  church: 'She hesitates, then shakes her head. “No,” she whispers. “I want to feel you.”',
-  indo: '“No,” she says softly. “I want to feel you. Just you.”',
-  polite: '“I’d rather not,” she says. “I want to feel you. If that’s all right.”',
-  homely: '“No, dear,” she says. “I want to feel you. It’s been so long.”',
-  cool: 'She shakes her head. “No,” she says. “I want to feel you.”',
+  minah: ['She pushes the packet off the bed. “Bare, lah. I want your skin.”', '“Skip it,” she says. “I want to feel the heat of you.”', 'She shakes her head. “No rubber. Just you.”'],
+  abg: ['She knocks the packet aside. “I want you raw.”', '“No,” she says. “Bare. Please.”', 'She leaves the condom where it is. “Like this.”'],
+  tai: '“Leave it,” she says. “I want nothing between us.”',
+  church: 'She hesitates, then whispers, “Not tonight. I want to feel you bare.”',
+  indo: '“Jangan pakai,” she says softly. “I want you bare.”',
+  polite: '“I’d rather go without,” she says. “If you want that too.”',
+  homely: 'She shakes her head. “Not tonight. I want you bare against me.”',
+  cool: 'She moves the packet out of reach and opens her hand to you.',
 };
 const kissFirst = x => x.act.mouth === 'kiss' ? 'She breaks the kiss. ' : '';
 // x.hidden: it's off and she doesn't know. Every turn you're inside her she may feel it, sooner if she knows what to look for (a nurse, or somebody you've done it to before) and later if she's lost in it.
