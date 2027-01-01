@@ -233,7 +233,7 @@ sexTurn = function(S, kind = 'go', arg = '') {
     }
     if (kind === 'condom' && String(arg).startsWith('ask:')) {
       const id = arg.slice(4); if (id !== x.pair) return false;
-      x.pairState.condom = true; x.condom = true; x.text = [`You ask ${nm(S.npcs[id])} about a condom. She nods. “Yes. Put it on.”`]; return true;
+      x.pairState.condom = true; x.condom = true; const mate = S.npcs[id]; x.text = [`You ask ${nm(mate)} about a condom. ${(typeof CONDOM_ON !== 'undefined' && CONDOM_ON[mate.per]) || 'She nods, and waits while you put it on.'}`]; return true;
     }
     if (kind === 'cum' && x.aim && x.aim.cock === x.pair) {
       const id = x.pair, wear = x.wear, aro = x.partnerAro, org = x.orgasms.partner, no = x.no, entered = x.entered, squirts = x.squirts, cream = x.cream, condom = x.condom, told = x.told, strict = x.strict, barred = x.barred, hidden = x.hidden, st = x.pairState;
