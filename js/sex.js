@@ -181,7 +181,19 @@ function startSex(S, n, opts = {}) {
 const cockOut = x => !on(x.you.bottom);
 const isIn = x => x.act.cock === 'vaginal' || x.act.cock === 'anal';
 // Who gets their way when both reach for something.
-function leads(S, n) { const l = S.sex && S.sex.lead; if (l && !(l === 'her' && pliable(S, n))) return Math.random() < (l === 'you' ? 0.92 : 0.12); const win = Math.random() < clamp(0.5 + ((S.player.dom ?? 50) - n.dom) / 100 + (pliable(S, n) ? 0.4 : 0), 0.1, 0.95); if (win) S.player.dom = Math.min(100, (S.player.dom ?? 50) + 0.3); return win; }
+const rushPeak = (S, n) => n.aro >= 100 || !!(S.sex && S.sex.id === n.id && (S.sex.peaked || S.sex.partnerAro >= FULL));
+const rushCharge = (S, n) => rushPeak(S, n) && n.dom > (S.player.dom ?? 50) && !pliable(S, n);
+function leads(S, n) { if (rushCharge(S, n)) return false; const l = S.sex && S.sex.lead; if (l && !(l === 'her' && pliable(S, n))) return Math.random() < (l === 'you' ? 0.92 : 0.12); const win = Math.random() < clamp(0.5 + ((S.player.dom ?? 50) - n.dom) / 100 + (pliable(S, n) ? 0.4 : 0), 0.1, 0.95); if (win) S.player.dom = Math.min(100, (S.player.dom ?? 50) + 0.3); return win; }
+const RUSH = {
+  minah: 'She laughs once, then the laugh drops. She gets a fist in your shirt and pulls, done waiting.',
+  abg: 'Her grin goes sharp. She hooks a leg round you and shoves, meaning to have you under her.',
+  tai: 'She stops playing. Both hands lock on you, and she turns the two of you hard.',
+  church: 'Her breath breaks. She catches your wrists anyway, flushed and no longer asking.',
+  indo: 'She whispers your name, then pushes you down with more strength than the whisper promised.',
+  polite: 'The careful smile goes. She takes your shoulder and moves you, firm and sudden.',
+  homely: 'She huffs, pink and worked up, and puts her weight into you until you have to push back.',
+  cool: 'She doesn’t speak. She gets a grip on you and forces the turn.',
+};
 
 // The struggle. x.fight is on until somebody has won two rounds; whoever wins leads for a while, and if it's you, x.claim lets you say what you want.
 const forceful = (n, heat) => n.dom >= 60 && heat >= 60;
@@ -487,7 +499,7 @@ function sexTurn(S, kind = 'go', arg = '') {
   if (act && kind !== 'cum') { you.push(...yourTurn(S, n, x, g, skip)); if (!you.length) you.push('You hold still for a moment, and just look at her.'); }
   if (soften) you.push(aloud(x, soften));
   if (kind !== 'cum') { const m = kind === 'go' ? herMove(S, n, x) : ''; if (m) her.push(m); else her.push(...herTurn(S, n, x, g, fresh, arg === 'self')); }
-  if (kind !== 'hold') x.playerAro += g.p * 0.45; x.partnerAro += g.n * 0.45 * (0.85 + (S.player.sex ?? 20) / 250); x.playerAro = clamp(x.playerAro, 0, x.calm ? 99 : 100); x.partnerAro = clamp(x.partnerAro, 0, 100);
+  if (kind !== 'hold') x.playerAro += g.p * 0.45; x.partnerAro += g.n * 0.45 * (0.85 + (S.player.sex ?? 20) / 250); x.playerAro = clamp(x.playerAro, 0, x.calm ? 99 : 100); x.partnerAro = clamp(x.partnerAro, 0, 100); if (x.partnerAro >= FULL) x.peaked = true;
   const joy = act && kind !== 'cum' && x.partnerAro < FULL && x.movedAt !== x.turn ? (x.orgasms.partner > 1 && Math.random() < (x.orgasms.partner > EUPHORIC ? 0.6 : 0.3) && aloud(x, spent(S, n, x, mouthBusy(x) || x.spoke))) || enjoy(S, n, x) : ''; let last = [];
   const came = aloud(x, climax(S, n, x)); if (x.dazed) { x.spoke = true; if (x.moan.includes('“')) x.moan = unsaid(x, sayAs(MANNER_THRUST, n)[x.beat] || []); } if (came) end.push(came); else if (squirts(n) && x.partnerAro >= 85 && Math.random() < 0.4) end.push(pick(SURF[x.surf].kind === 'flat' || POS[x.pos].down ? PRESSURE.slice(0, 2) : PRESSURE));
   else if (x.playerAro < 100 && kind !== 'pos' && kind !== 'cum' && !x.fight && !x.mount && x.movedAt !== x.turn) { const t = aloud(x, partnerTalk(S, n, x) || loveTalk(n, x)) || (Math.random() < (sexTier(S) > 1 ? 0.35 : 0.5) ? sexReact(n, x) : ''); if (t) end.push(t); }
@@ -496,7 +508,9 @@ function sexTurn(S, kind = 'go', arg = '') {
   if (x.spot && x.seen && !x.done) { const t = crowdTurn(S, n, x); if (t) around = t; if (x.caught) x.plea = x.fight = x.mount = null; }
   else if (x.spot && !x.done && !S.convo.watched && Math.random() < (NOOKS[x.spot] || [0, 0.2])[1] * (isIn(x) && /rough/.test(x.pace) ? 0.5 : 0.35)) { end.push(walkIn(S, n, x.spot)); if (S.convo.watched) x.partnerAro = Math.min(100, x.partnerAro + 10); if (S.convo.caught) { x.done = x.caught = true; x.fight = x.mount = null; } }
   const late = climax(S, n, x); if (late) end.push(late);
-  if (x.done) x.edge = false; x.text = [you.join(' '), x.moan, her.join(' '), joy, end.join(' '), around, ...last].filter(Boolean); return true;
+  if (x.done) x.edge = false; x.text = [you.join(' '), x.moan, her.join(' '), joy, end.join(' '), around, ...last].filter(Boolean);
+  if (!x.done && !x.fight && !x.claim && !x.mount && !x.edge && !x.rushed && rushCharge(S, n)) { x.rushed = true; startFight(S, n); x.text.push(RUSH[n.per] || RUSH.cool); }
+  return true;
 }
 function finish(S, n, x, where) {   // [what you do, then how she takes it]
   const c = cockWord(S), b = coverB(x.wear), g = coverG(x.wear), pos = POS[x.pos], hot = x.partnerAro; where = where || (isIn(x) ? 'inside' : x.act.cock === 'blow' ? 'mouth' : 'on'); const w = wish(S, n, x, where), hole = x.act.cock === 'anal' ? 'ass' : 'pussy';

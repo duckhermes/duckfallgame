@@ -35,10 +35,10 @@ function takeHer(S, n, lead = []) {   // she takes the lead. The player can stil
 }
 function herAsk(S, n, boost = 0) {   // puts a question to the player: c.ask, answered with act 'asked'
   const c = S.convo; if (!c || n.g !== 'f' || c.beats <= 0 || c.more || c.offer || c.ask || S.show || S.sex || S.scene || S.did['a' + n.id] || n.noDay >= S.day || (withPartner(S, n) && !(maxed(n) && risksIt(S, n))) || (c.where === 'apt' && familyIn(S, n) && !maxed(n))) return;
-  if (maxed(n) && Math.random() < 0.7 && takeHer(S, n)) return;
+  if (maxed(n) && (n.dom > (S.player.dom ?? 50) || Math.random() < 0.7) && takeHer(S, n)) return;
   const step = wouldAsk(S, n, 0.35); if (step) { c.ask = step; c.lines.push(proposes(S, n, step)); return; } if (Math.random() > forward(n) + boost) return;
   const priv = isPrivate(S, n), spot = spotOf(S), k = n.kissed && n.aro >= 45 && wants(S, n, 'sex', true) && (priv || spot) ? priv || willing(S, n) ? 'sex' : elsewhere(S, n) : !n.kissed && wants(S, n, 'kiss', true) ? 'kiss' : !c.near && (priv || nook(S, n)) && wants(S, n, 'touch', true) ? 'close' : ''; if (!k) return;
-  c.ask = k; c.force = k !== 'close' && !pliable(S, n) && forceful(n, n.aro) && Math.random() < 0.75; const v = P[n.per].vibe; c.lines.push(!c.force ? askLine(n, k) : k === 'kiss' || k === 'sex' ? said(sayAs(FORCE, n)[k]) : `${said(sayAs(FORCE, n).go)} She’s heading for ${TO[k]}.`);
+  c.ask = k; c.force = k !== 'close' && !pliable(S, n) && ((n.aro >= 100 && n.dom > (S.player.dom ?? 50)) || (forceful(n, n.aro) && Math.random() < 0.75)); const v = P[n.per].vibe; c.lines.push(!c.force ? askLine(n, k) : k === 'kiss' || k === 'sex' ? said(sayAs(FORCE, n)[k]) : `${said(sayAs(FORCE, n).go)} She’s heading for ${TO[k]}.`);
 }
 function approach(S) {   // someone who's been thinking about you comes over
   if (PLACES[S.loc] && !S.convo && !S.show) { const hot = whoAt(S, S.loc).filter(n => n.g === 'f' && n.met && n.exhib >= KINKY && n.aro > 80 && n.noDay < S.day && !withPartner(S, n) && !S.did['x' + n.id]); if (hot.length && Math.random() < 0.45) { const n = pick(hot); S.did['x' + n.id] = 1; n.knowExhib = true; meet(S, n, 'place'); S.convo.lines.push(pick(FLASH[n.per])); heat(S, n, 4); if (n.exhib >= 75 && n.att >= 30) S.convo.more = true; return; } }
