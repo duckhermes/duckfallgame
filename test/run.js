@@ -451,5 +451,16 @@ console.log('  24 random games:', JSON.stringify(st));
   S.sex = S.scene = S.convo = null; S.did = {}; S.loc = 'home'; S.guest = girl.id; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] };
   ok(G.startSex(S, girl), 'sex with an adult daughter'); ok(S.sex.text.some(l => l.includes(mum.first)) && !/undefined|NaN|\{|  |\.\./.test(S.sex.text.join(' ')), S.sex.text.join(' '));
   girl.age = 17; S.sex = S.scene = null; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] }; ok(!G.startSex(S, girl), 'no sex under 21'); girl.age = mum.age - 20;
+  for (const p of G.WOMEN) {
+    girl.per = mum.per = p.id; girl.times = mum.times = 1; girl.kinAfter = mum.kinAfter = false; mum.met = girl.met = true;
+    S.convo = null; S.guest = girl.id; G.meet(S, girl, 'home'); ok(S.convo.lines.some(l => l.includes(mum.first)) && !/undefined|NaN|\{|  |\.\./.test(S.convo.lines.join(' ')), p.id + ' daughter after');
+    S.convo = null; S.guest = mum.id; G.meet(S, mum, 'home'); ok(S.convo.lines.some(l => l.includes(girl.first)) && !/undefined|NaN|\{|  |\.\./.test(S.convo.lines.join(' ')), p.id + ' mother after');
+  }
+  for (const n of [girl, mum]) Object.assign(n, { met: true, kissed: true, att: 100, tr: 100, aro: 100, lib: 95, exhib: 80, voy: 70, dom: 35, noDay: 0, times: 0 });
+  S.sex = S.scene = S.convo = null; S.loc = 'home'; S.guest = girl.id; S.guest2 = mum.id; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] };
+  ok(G.threeLock(S, girl) === '', G.threeLock(S, girl));
+  const asked = G.askThree(S, girl); ok(S.sex && S.sex.pair === mum.id && asked.join(' ').includes(mum.first) && !/undefined|NaN|\{|  |\.\./.test(asked.join(' ')), asked.join(' '));
+  ok(S.sex.text.some(l => l.includes(girl.first) && l.includes(mum.first)), S.sex.text.join(' '));
+  girl.age = 17; S.sex = null; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] }; ok(/Adults only/.test(G.threeLock(S, girl)), G.threeLock(S, girl)); girl.age = mum.age - 20;
 }
 console.log('All checks passed.');
