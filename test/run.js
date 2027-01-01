@@ -462,5 +462,14 @@ console.log('  24 random games:', JSON.stringify(st));
   const asked = G.askThree(S, girl); ok(S.sex && S.sex.pair === mum.id && asked.join(' ').includes(mum.first) && !/undefined|NaN|\{|  |\.\./.test(asked.join(' ')), asked.join(' '));
   ok(S.sex.text.some(l => l.includes(girl.first) && l.includes(mum.first)), S.sex.text.join(' '));
   girl.age = 17; S.sex = null; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] }; ok(/Adults only/.test(G.threeLock(S, girl)), G.threeLock(S, girl)); girl.age = mum.age - 20;
+  for (let i = 0; i < 36; i++) { const p = G.positions(S); if (p[mum.id].k === 'home' && p[mum.id].apt === mum.apt && !p[mum.id].asleep && p[girl.id].k !== 'home') break; G.advance(S, 1); }
+  Object.assign(girl, { met: true, kissed: true, att: 100, tr: 100, lib: 80, aro: 90, noDay: 0, per: 'minah' });
+  S.sex = S.scene = S.convo = null; S.did = {}; S.loc = 'home'; S.guest = girl.id; S.guest2 = null; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] };
+  ok(G.positions(S)[mum.id].apt !== S.home, 'the mother is not in your flat');
+  ok(G.startSex(S, girl), 'solo sex with the daughter');
+  const alone = S.sex.text.join(' ');
+  ok(!alone.includes(mum.first + ' is home') && !/in the flat|Quiet/.test(alone) && !/the other woman/.test(alone) && !G.POS[S.sex.pos].pair, alone);
+  ok(!G.sexMoves(S).some(m => m.kind === 'pos' && G.POS[m.arg.split('.')[0]].pair), 'solo sex offers no pair position');
+  G.setPos(S, 'share', 'bed'); ok(!G.POS[S.sex.pos].pair && !/the other woman|\{pair\}/.test(S.sex.text.join(' ')), S.sex.pos);
 }
 console.log('All checks passed.');

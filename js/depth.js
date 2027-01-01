@@ -116,7 +116,7 @@ sexTurn = function(S, kind = 'go', arg = '') {
     const followed = plea.kind === 'act' ? x.act[plea.part] === plea.act : plea.kind === 'pos' ? plea.arg && plea.arg.startsWith(x.pos + '.') : false;
     if (!followed && x.notedPlea !== plea.key) { x.notedPlea = plea.key; x.text.push(cleanLine(pleaMiss(n, plea))); }
   }
-  if (kind === 'three' && arg === 'focus' && x.pair) x.text.push(cleanLine(`${S.npcs[x.pair].first} was waiting. She moves in as soon as you turn, and the other woman stays against you.`));
+  if (kind === 'three' && arg === 'focus' && x.pair) x.text.push(cleanLine(`${S.npcs[x.pair].first} was waiting. She moves in as soon as you turn, and ${S.npcs[x.id].first} stays against you.`));
   else if (kind === 'go' || kind === 'pos' || kind === 'strip') {
     noteEncounter(x);
     const extra = turnDepth(S, n, x, kind); if (extra) x.text.push(extra);

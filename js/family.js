@@ -15,27 +15,35 @@ function adultPair(S, a, b) {
   const mum = adultMum(S, a); if (mum && mum.id === b.id) return true;
   const girl = adultGirl(S, a); return !!(girl && girl.id === b.id);
 }
-const mumHome = (S, mum) => { const p = positions(S)[mum.id]; return p && p.k === 'home' && p.apt === mum.apt && !p.asleep; };
+function kinHere(S, other) {
+  if (!other) return false;
+  const p = positions(S)[other.id]; if (!p || p.asleep) return false;
+  const where = S.convo && S.convo.where;
+  if (where === 'home') return p.k === 'home' && p.apt === S.home;
+  if (where === 'apt') return p.k === 'home' && p.apt === +String(S.loc).slice(4);
+  const place = where === 'place' ? S.loc : where;
+  return !!place && p.k === 'place' && p.id === place;
+}
 
 const DAUGHTER_MEET = {
-  minah: mum => `She glances toward the other room, then smiles. “My mother is ${mum.first}. She’ll ask who you are. She always does.”`,
-  abg: mum => `She tips her head at the flat. “That’s my mum, ${mum.first}. Don’t be weird if she comes out, okay?”`,
-  tai: mum => `She doesn’t lower her voice. “My mother is ${mum.first}. She lives here. You’ll meet her.”`,
-  church: mum => `She folds her hands, then unfolds them. “My mother is ${mum.first}. She likes to know who comes to the door.”`,
-  indo: mum => `She looks down the hall. “Ibuku, ${mum.first}, ada di rumah. She likes to meet people properly.”`,
-  polite: mum => `She straightens, polite. “My mother is ${mum.first}. She should be home later. I’ll introduce you.”`,
-  homely: mum => `She jerks a thumb behind her. “Mum’s ${mum.first}. She’ll offer you a drink whether you want one or not.”`,
-  cool: mum => `She nods once toward the flat. “My mother. ${mum.first}. She’s in, or she isn’t.”`,
+  minah: (mum, here) => here ? `She glances toward the other room, then smiles. “My mother is ${mum.first}. She’ll ask who you are. She always does.”` : `She smiles. “My mother is ${mum.first}. She lives with me.”`,
+  abg: (mum, here) => here ? `She tips her head at the flat. “That’s my mum, ${mum.first}. Don’t be weird if she comes out, okay?”` : `She shrugs. “My mum is ${mum.first}. She’s not here right now.”`,
+  tai: (mum, here) => here ? `She doesn’t lower her voice. “My mother is ${mum.first}. She lives here. You’ll meet her.”` : `She says it plainly. “My mother is ${mum.first}. She isn’t here.”`,
+  church: (mum, here) => here ? `She folds her hands, then unfolds them. “My mother is ${mum.first}. She likes to know who comes to the door.”` : `She folds her hands. “My mother is ${mum.first}. She isn’t with me today.”`,
+  indo: (mum, here) => here ? `She looks down the hall. “Ibuku, ${mum.first}, ada di rumah. She likes to meet people properly.”` : `She nods. “Ibuku is ${mum.first}. She isn’t here.”`,
+  polite: (mum, here) => here ? `She straightens, polite. “My mother is ${mum.first}. She should be home later. I’ll introduce you.”` : `She straightens, polite. “My mother is ${mum.first}. I’ll introduce you another time.”`,
+  homely: (mum, here) => here ? `She jerks a thumb behind her. “Mum’s ${mum.first}. She’ll offer you a drink whether you want one or not.”` : `She grins. “Mum’s ${mum.first}. She’s out.”`,
+  cool: (mum, here) => here ? `She nods once toward the flat. “My mother. ${mum.first}. She’s in.”` : `She nods once. “My mother. ${mum.first}. Not here.”`,
 };
 const MOTHER_MEET = {
-  minah: girl => `She smiles, proud and a bit tired. “My daughter is ${girl.first}. She’s grown, and she still leaves her shoes in the hall.”`,
-  abg: girl => `She laughs. “${girl.first} is my girl. She’s grown, and she still raids the fridge.”`,
-  tai: girl => `She says it plainly. “My daughter is ${girl.first}. She lives here. She’s an adult, and she makes her own choices.”`,
-  church: girl => `She softens. “My daughter is ${girl.first}. She’s grown. I still pray she comes home safe.”`,
-  indo: girl => `She touches her chest. “Anak saya, ${girl.first}. She is grown. She still eats if I cook.”`,
-  polite: girl => `She inclines her head. “My daughter is ${girl.first}. She’s an adult. She keeps her own hours.”`,
-  homely: girl => `She grins. “${girl.first} is mine. She’s a grown woman, and she still shouts when the kettle’s boiled.”`,
-  cool: girl => `She doesn’t dress it up. “My daughter. ${girl.first}. She lives here. She’s grown.”`,
+  minah: (girl, here) => here ? `She smiles, proud and a bit tired. “My daughter is ${girl.first}. She’s grown, and she still leaves her shoes in the hall.”` : `She smiles. “My daughter is ${girl.first}. She’s grown. She’s out just now.”`,
+  abg: (girl, here) => here ? `She laughs. “${girl.first} is my girl. She’s grown, and she still raids the fridge.”` : `She laughs. “${girl.first} is my girl. She’s grown, and she’s out.”`,
+  tai: (girl, here) => here ? `She says it plainly. “My daughter is ${girl.first}. She lives here. She’s an adult, and she makes her own choices.”` : `She says it plainly. “My daughter is ${girl.first}. She’s an adult. She isn’t here.”`,
+  church: (girl, here) => here ? `She softens. “My daughter is ${girl.first}. She’s grown. I still pray she comes home safe.”` : `She softens. “My daughter is ${girl.first}. She’s grown, and she’s out.”`,
+  indo: (girl, here) => here ? `She touches her chest. “Anak saya, ${girl.first}. She is grown. She still eats if I cook.”` : `She touches her chest. “Anak saya, ${girl.first}. She is grown. She is out.”`,
+  polite: (girl, here) => here ? `She inclines her head. “My daughter is ${girl.first}. She’s an adult. She keeps her own hours.”` : `She inclines her head. “My daughter is ${girl.first}. She’s an adult. She isn’t in.”`,
+  homely: (girl, here) => here ? `She grins. “${girl.first} is mine. She’s a grown woman, and she still shouts when the kettle’s boiled.”` : `She grins. “${girl.first} is mine. She’s grown, and she’s out.”`,
+  cool: (girl, here) => here ? `She doesn’t dress it up. “My daughter. ${girl.first}. She lives here. She’s grown.”` : `She doesn’t dress it up. “My daughter. ${girl.first}. She’s grown. She’s out.”`,
 };
 const DAUGHTER_AFTER = {
   minah: mum => `She watches your face. “${mum.first} asked who you were,” she says. “I told her you live downstairs. That was all.”`,
@@ -59,13 +67,13 @@ const MOTHER_AFTER = {
 };
 const DAUGHTER_SEX = {
   minah: (mum, home) => home ? `She keeps her mouth close to your ear. “${mum.first} is home. Quiet,” she whispers, and her thighs still tighten around you.` : `She laughs under her breath. “${mum.first} thinks I’m out,” she says, and pulls you in by the waist.`,
-  abg: (mum, home) => home ? `She bites her lip hard. “My mum is in the flat,” she breathes, and her hips still roll up to meet you.` : `She grins, flushed. “Mum’s not here. Don’t you dare be gentle just because it’s her flat.”`,
+  abg: (mum, home) => home ? `She bites her lip hard. “${mum.first} is in the flat,” she breathes, and her hips still roll up to meet you.` : `She grins, flushed. “${mum.first} isn’t here. Don’t be gentle.”`,
   tai: (mum, home) => home ? `She doesn’t look at the door. “${mum.first} is home. I know. I’m still here.” Her hand stays on the back of your neck.` : `She holds your gaze. “My mother is out. I asked you in. That’s the whole of it.”`,
   church: (mum, home) => home ? `She covers her mouth, eyes wet. “My mother is home,” she whispers, and still opens her knees for you.` : `She whispers a prayer that breaks. “${mum.first} mustn’t hear about this,” she says, and her hands shake on your shoulders.`,
   indo: (mum, home) => home ? `She presses her face to your neck. “Ibu di rumah,” she whispers, and her breath comes short and hot.` : `She exhales. “Ibu keluar. She won’t be back soon.” Her fingers hook in your shirt.`,
   polite: (mum, home) => home ? `The polite smile slips. “My mother is home,” she says softly, and she still draws you down onto her.` : `She speaks carefully. “My mother is out. I’d like this to stay between us.” Then she kisses you, no longer careful.`,
   homely: (mum, home) => home ? `She keeps her voice down. “Mum’s home,” she whispers, and her hand slides down your back.` : `She tugs you closer. “Mum’s out. We’ve got the place. Come here.”`,
-  cool: (mum, home) => home ? `She says almost nothing. Her eyes flick to the door, then back, and she pulls you in anyway.` : `She leaves the bedroom door half open. “She’s out,” she says, and lies back.`,
+  cool: (mum, home) => home ? `She says almost nothing. Her eyes flick to the door, then back, and she pulls you in anyway.` : `She glances once at the door. “${mum.first} is out,” she says, and pulls you in.`,
 };
 const DAUGHTER_MID = {
   minah: 'She turns her face into the pillow, then looks back at you, flushed, and hooks a leg over yours.',
@@ -128,20 +136,20 @@ function kinShareLine(who, mate, yes) {
 }
 function kinMeetLine(S, n) {
   const mum = adultMum(S, n), girl = adultGirl(S, n);
-  if (mum && !n.kinMet) { n.kinMet = true; return cleanKinLine((DAUGHTER_MEET[n.per] || DAUGHTER_MEET.cool)(mum)); }
-  if (girl && !n.kinMet) { n.kinMet = true; return cleanKinLine((MOTHER_MEET[n.per] || MOTHER_MEET.cool)(girl)); }
+  if (mum && !n.kinMet) { n.kinMet = true; return cleanKinLine((DAUGHTER_MEET[n.per] || DAUGHTER_MEET.cool)(mum, kinHere(S, mum))); }
+  if (girl && !n.kinMet) { n.kinMet = true; return cleanKinLine((MOTHER_MEET[n.per] || MOTHER_MEET.cool)(girl, kinHere(S, girl))); }
   if (mum && mum.met && n.times && !n.kinAfter) { n.kinAfter = true; return cleanKinLine((DAUGHTER_AFTER[n.per] || DAUGHTER_AFTER.cool)(mum)); }
   if (girl && girl.met && n.times && !n.kinAfter) { n.kinAfter = true; return cleanKinLine((MOTHER_AFTER[n.per] || MOTHER_AFTER.cool)(girl)); }
   return '';
 }
 function daughterStart(S, n) {
   const mum = adultMum(S, n); if (!mum) return '';
-  const home = mumHome(S, mum) || familyIn(S, n);
+  const home = kinHere(S, mum);
   return cleanKinLine((DAUGHTER_SEX[n.per] || DAUGHTER_SEX.cool)(mum, home));
 }
 function motherStart(S, n) {
   const girl = adultGirl(S, n); if (!girl) return '';
-  const home = mumHome(S, girl) || familyIn(S, n);
+  const home = kinHere(S, girl);
   return cleanKinLine((MOTHER_SEX[n.per] || MOTHER_SEX.cool)(girl, home));
 }
 function kinThreeLine(S, x) {

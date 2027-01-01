@@ -251,12 +251,12 @@ function sexPick(S, part, act) {
   x.act[part] = act; if (act === 'stroke') x.act.cock = 'none'; if (act === 'vaginal') for (const h of ['lh', 'rh']) if (x.act[h] === 'finger') x.act[h] = 'rub'; if (part === 'cock' && act !== 'none') for (const h of ['lh', 'rh']) if (x.act[h] === 'stroke') x.act[h] = 'none'; return true;
 }
 function settle(S) { const x = S.sex, pos = POS[x.pos]; for (const p in PARTS) if (actLock(S, p, x.act[p]) !== '') x.act[p] = p !== 'mouth' && p !== 'cock' && pos.hands ? pos.hands[0] : 'none'; }
-function setPos(S, pos, surf) { const x = S.sex, [k, s] = fitPos(x.place, pos, surf); x.shifted = k !== pos || s !== surf; Object.assign(x, { pos: k, surf: s, held: '', holder: '' }); settle(S); }
+function setPos(S, pos, surf) { const x = S.sex; if (!x.pair && POS[pos] && POS[pos].pair) pos = 'mission'; const [k, s] = fitPos(x.place, pos, surf); x.shifted = k !== pos || s !== surf; Object.assign(x, { pos: k, surf: s, held: '', holder: '' }); settle(S); }
 function fitPos(place, pos, surf) {   // a position only stands if the surface can hold it
   const surfs = SURFACES[place] || SURFACES.room, ok = (k, s) => POS[k] && surfs.includes(s) && SURF[s].kind === POS[k].kind && !(SURF[s].no || []).includes(k);
   if (ok(pos, surf)) return [pos, surf];
   const s = surfs.find(s => ok(pos, s)) || surfs.find(s => SURF[s].kind === 'flat') || surfs.find(s => SURF[s].kind === 'wall') || surfs[0];
-  const k = ok(pos, s) ? pos : Object.keys(POS).find(k => ok(k, s) && !POS[k].up && !POS[k].down) || Object.keys(POS).find(k => ok(k, s));
+  const k = ok(pos, s) ? pos : Object.keys(POS).find(k => ok(k, s) && !POS[k].pair && !POS[k].up && !POS[k].down) || Object.keys(POS).find(k => ok(k, s) && !POS[k].pair);
   return [k, s];
 }
 function openPose(place) {   // where a session starts: the bed at home, otherwise the first surface that fits
@@ -467,7 +467,7 @@ function sexTurn(S, kind = 'go', arg = '') {
   if (kind === 'move') {
     const ok = arg === 'home' || arg === 'hers' || willing(S, n, arg) || n.exhib >= 40;
     if (!ok) { x.text = [`You ask if she’d rather go to ${TO[arg] || arg}. She shakes her head. “Not there.”`]; return true; }
-    const spot = arg === 'home' || arg === 'hers' ? '' : arg; x.spot = spot; x.place = spot || 'room'; x.surf = SURFACES[x.place][0]; x.pos = Object.keys(POS).find(k => POS[k].kind === SURF[x.surf].kind && !POS[k].up) || x.pos; settle(S);
+    const spot = arg === 'home' || arg === 'hers' ? '' : arg; x.spot = spot; x.place = spot || 'room'; x.surf = SURFACES[x.place][0]; x.pos = Object.keys(POS).find(k => POS[k].kind === SURF[x.surf].kind && !POS[k].up && !POS[k].pair) || x.pos; settle(S);
     if (arg === 'home') { S.loc = 'home'; S.guest = n.id; S.convo.where = 'home'; } else if (arg === 'hers') { S.convo.where = 'apt'; } else { S.convo.where = arg === 'lift' || arg === 'toilet' ? arg : 'place'; if (PLACES[arg]) S.loc = arg; }
     const [k, s] = openPose(x.place); setPos(S, k, s); x.crowd = []; x.seen = false; x.text = [`You ask her to move. She nods. You put yourselves in order enough to cross the building, and nothing that was still on comes off. ${posNow(x)} ${undressedDesc(n, x.wear)}`]; return true;
   }
