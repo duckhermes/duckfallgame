@@ -1,6 +1,6 @@
 // node test/run.js : checks the generator and rules, then plays random games.
 const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert');
-const src = ['names', 'people', 'gen', 'clothes', 'sprites', 'scenes', 'heat', 'strokes', 'moment', 'lines', 'moresex', 'tease', 'glow', 'sex', 'mount', 'sim', 'story', 'social', 'us', 'nose', 'ogle', 'play', 'three', 'pairsex', 'phone', 'depth', 'jobs'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
+const src = ['names', 'people', 'gen', 'clothes', 'sprites', 'scenes', 'heat', 'strokes', 'moment', 'lines', 'moresex', 'tease', 'glow', 'sex', 'mount', 'sim', 'story', 'social', 'us', 'nose', 'ogle', 'play', 'three', 'pairsex', 'phone', 'depth', 'jobs', 'family'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
 const G = vm.runInNewContext(src + '\n;({said,P,WOMEN,MEN,PREFS,COUNTRIES,WEALTH,JOBS,BODY,PLACES,ADULT,NAMES,defaultSetup,newGame,positions,advance,meet,act,wants,givesIn,nextPage,go,work,lift,knock,answerDoor,whoAt,invite,accept,sleep,pass,discover,startSex,sexTurn,sexMoves,sexParts,sexPick,actLock,setPos,leads,endSex,outfitFor,outfitText,STYLES,STYLE_OF,CUT,PASTELS,PASTEL,SKIN,HAIR_TONE,HAIR,spriteDesc,undressedDesc,patchOf,PATCH,bustMap,nipples,POS,POSFEEL,SURF,SURFACES,EXPOSED,exposure,STANCE,fitPos,openPose,strokeText,POSE_SAY,undressedDesc,PLACE_TALK,ASK,PLEA,ENJOY,willing,climax,GUSH,SPILL,SQUIRTER,squirts,RESPITE,AGAIN,RAPTURE,entered,PACES,FAVE,THRUST,SIZED,MANNER_THRUST,STROKE,FIRST_KISS,sizeOf,chooseScene,startFight,fightMoves,fightOdds,FORCE,TACTICS,FIGHT_BEAT,WEAKNESS,pleaOpen,elsewhere,dare,herAsk,forward,arrive,enjoy,coverB,coverG,fullName,react,prefMult,ageRange,isKin,kinOf,ageLimits,tick,rentDue,look,linger,KINKS,KINKY,SHOW,CLOSE,CAUGHT,NOOKS,openness,anytime,ANYTIME,EASY,GROPE,GROPES,doOgle,ogleReact,OGLE,NOCONDOM,KEEN_OFFER,TOUCHED,underWays,touchLabel,pressLabel,BRAZEN,ONSHOW,REBUFF,MASO,PRIM,HUSH,LIGHT,MORE,SMACK,masochist,repressed,pliable,YIELDS,PRESS,welcomes,blush,LIMIT,FLUSTER,NERVES,FOLLOW,GOING,TO,placed,askLine,invites,joins,moveTo,herPlaceFree,isPrivate,MELTS,KEEN,LINGER,voices,goingLine,ARRIVE,GOING,LINKS,linked,walkLine,PLACE_CHAT,HOUR_NOTE,raining,RAIN_TALK,rainNote,pregNote,childNote,conceive,maybeConceive,pregDay,PREG_LEN,TALK,NEARLY,MAIN_TALK,MAIN_NEARLY,MAIN_THRUST,MAIN_SEX,FINALE,CREAM,CREAMED,FINISH,PARTNER,wish,wishSaid,goAgain,condomFails,compares,partnerTalk,GAIN,dirty,NOSE,HUSHED,HIM,SLY,SLEEPY,SECRET,KNOWN,STEPS_IN,BACK_TO_HIM,BUZZ,GLARING,himHere,eyes,nerve,poise,risksIt,quizMoves,hisTurn,foundOut,steadies,coversUp,withPartner,US,KINDS,YES_TO,NO_TO,NOT_SO_FAST,PARTING,VOWS,DEAR,DEARLY,FWB_HI,LOVETALK,LOVE_NOTES,COMES_ON,readyFor,nextStep,wouldAsk,proposes,become,youAsk,endThings,dearOnes,dearTurn,rankOf,isYours,keenOn,comesOn,startsIt,takeAdvance,maxed,takeHer,hersTo,TAKEN,livesHere,link,AFTERGLOW,AFTERPLAY,TENDER,PILLOW,NOT_YET,glowTurn,glowMoves,glowPick,glowEnd,againLock,startGlow,SNEAK,WORN,noticesIt,feelsIt,minds,neverAngry,mellow,BRUSH,strapX,ALONE,EDGY,HERS,TOUCH,TOLL,WARDROBE,garment,neckline,cleavage,bareAt,middle,friendsOf,tieOf,bond,canPair,startAffair,endAffair,startDating,splitUp,moveIn,socialDay,pastText,insight,history,confess,settlePast,compatible,BLUSH,PRESSED:PRESS,HEARD,BURST,RESISTED,weakSpot,flow,placeLine,nerves,odd,steadies,answersBack,whereAmI,PLACE_TALK,conceive,placeMains,storyMeet,pregNote,storyEncounter,taleChoices,shareScore,threeLock,askThree,startThree,threeOther,pairOdds,focusPair,setLib:l=>{LIB=l},sendText,textLock,picWear,picCaption,picState,flushTexts,maybeHerText})', { console, Math });
 const all = S => Object.values(S.npcs), ok = (n, m) => assert(n, m);
 
@@ -439,4 +439,37 @@ for (let g = 0; g < 24; g++) {
   n.age = 17; n.textAt = -1; n.textNo = 0; const before = S.msgs.length; ok(!G.sendText(S, n.id, 'nude') && S.msgs.length === before, 'no nude from anyone under 21'); n.age = 28;
   if (man) { wake(man); man.textAt = -1; ok(G.sendText(S, man.id, 'friendly'), 'men get friendly texts'); man.textAt = -1; ok(!G.sendText(S, man.id, 'sexual'), 'and not sexual ones'); }
 }
-console.log('  24 random games:', JSON.stringify(st)); console.log('All checks passed.');
+console.log('  24 random games:', JSON.stringify(st));
+{ const pairs = grown => { let n = 0; for (let i = 0; i < 30; i++) { const s = G.defaultSetup(); s.grown = grown; const S = G.newGame(s, 900 + i); for (const w of all(S)) if (w.g === 'f' && G.kinOf(w).some(k => k.as === 'child' && S.npcs[k.id] && S.npcs[k.id].g === 'f' && S.npcs[k.id].age >= G.ADULT)) n++; } return n; };
+  const few = pairs(20), many = pairs(100); ok(many > few && many >= 30, `adult daughters ${few} then ${many}`);
+  const S = G.newGame(G.defaultSetup(), 12), girl = all(S).find(n => n.g === 'f' && n.age >= G.ADULT && G.kinOf(n).some(k => k.as === 'parent' && S.npcs[k.id].g === 'f'));
+  ok(girl, 'an adult daughter lives here'); const mum = S.npcs[G.kinOf(girl).find(k => k.as === 'parent' && S.npcs[k.id].g === 'f').id];
+  ok(mum.age >= G.ADULT && girl.age >= G.ADULT && mum.age - girl.age >= 20, 'both adults');
+  S.loc = 'home'; S.guest = girl.id; girl.met = false; G.meet(S, girl, 'home'); ok(S.convo.lines.some(l => l.includes(mum.first)) && !/undefined|NaN|\{/.test(S.convo.lines.join(' ')), S.convo.lines.join(' '));
+  S.convo = null; S.guest = mum.id; mum.met = false; G.meet(S, mum, 'home'); ok(S.convo.lines.some(l => l.includes(girl.first)) && !/undefined|NaN|\{/.test(S.convo.lines.join(' ')), S.convo.lines.join(' '));
+  Object.assign(girl, { met: true, kissed: true, att: 100, tr: 100, lib: 80, aro: 90, noDay: 0, per: 'minah' });
+  S.sex = S.scene = S.convo = null; S.did = {}; S.loc = 'home'; S.guest = girl.id; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] };
+  ok(G.startSex(S, girl), 'sex with an adult daughter'); ok(S.sex.text.some(l => l.includes(mum.first)) && !/undefined|NaN|\{|  |\.\./.test(S.sex.text.join(' ')), S.sex.text.join(' '));
+  girl.age = 17; S.sex = S.scene = null; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] }; ok(!G.startSex(S, girl), 'no sex under 21'); girl.age = mum.age - 20;
+  for (const p of G.WOMEN) {
+    girl.per = mum.per = p.id; girl.times = mum.times = 1; girl.kinAfter = mum.kinAfter = false; mum.met = girl.met = true;
+    S.convo = null; S.guest = girl.id; G.meet(S, girl, 'home'); ok(S.convo.lines.some(l => l.includes(mum.first)) && !/undefined|NaN|\{|  |\.\./.test(S.convo.lines.join(' ')), p.id + ' daughter after');
+    S.convo = null; S.guest = mum.id; G.meet(S, mum, 'home'); ok(S.convo.lines.some(l => l.includes(girl.first)) && !/undefined|NaN|\{|  |\.\./.test(S.convo.lines.join(' ')), p.id + ' mother after');
+  }
+  for (const n of [girl, mum]) Object.assign(n, { met: true, kissed: true, att: 100, tr: 100, aro: 100, lib: 95, exhib: 80, voy: 70, dom: 35, noDay: 0, times: 0 });
+  S.sex = S.scene = S.convo = null; S.loc = 'home'; S.guest = girl.id; S.guest2 = mum.id; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] };
+  ok(G.threeLock(S, girl) === '', G.threeLock(S, girl));
+  const asked = G.askThree(S, girl); ok(S.sex && S.sex.pair === mum.id && asked.join(' ').includes(mum.first) && !/undefined|NaN|\{|  |\.\./.test(asked.join(' ')), asked.join(' '));
+  ok(S.sex.text.some(l => l.includes(girl.first) && l.includes(mum.first)), S.sex.text.join(' '));
+  girl.age = 17; S.sex = null; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] }; ok(/Adults only/.test(G.threeLock(S, girl)), G.threeLock(S, girl)); girl.age = mum.age - 20;
+  for (let i = 0; i < 36; i++) { const p = G.positions(S); if (p[mum.id].k === 'home' && p[mum.id].apt === mum.apt && !p[mum.id].asleep && p[girl.id].k !== 'home') break; G.advance(S, 1); }
+  Object.assign(girl, { met: true, kissed: true, att: 100, tr: 100, lib: 80, aro: 90, noDay: 0, per: 'minah' });
+  S.sex = S.scene = S.convo = null; S.did = {}; S.loc = 'home'; S.guest = girl.id; S.guest2 = null; S.convo = { id: girl.id, where: 'home', beats: 6, lines: [], topics: [] };
+  ok(G.positions(S)[mum.id].apt !== S.home, 'the mother is not in your flat');
+  ok(G.startSex(S, girl), 'solo sex with the daughter');
+  const alone = S.sex.text.join(' ');
+  ok(!alone.includes(mum.first + ' is home') && !/in the flat|Quiet/.test(alone) && !/the other woman/.test(alone) && !G.POS[S.sex.pos].pair, alone);
+  ok(!G.sexMoves(S).some(m => m.kind === 'pos' && G.POS[m.arg.split('.')[0]].pair), 'solo sex offers no pair position');
+  G.setPos(S, 'share', 'bed'); ok(!G.POS[S.sex.pos].pair && !/the other woman|\{pair\}/.test(S.sex.text.join(' ')), S.sex.pos);
+}
+console.log('All checks passed.');

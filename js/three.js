@@ -40,26 +40,35 @@ function womenHere(S) {
   else if (c.where === 'place' || c.where === 'lift' || c.where === 'toilet') for (const n of whoAt(S, c.where === 'place' ? S.loc : c.where)) ids.add(n.id);
   return [...ids].map(id => S.npcs[id]).filter(n => n && n.g === 'f' && n.age >= ADULT && S.player.age >= ADULT);
 }
+const kinShare = (S, a, b) => typeof adultPair === 'function' && adultPair(S, a, b);
 function threeOther(S, n) {
-  const open = womenHere(S).filter(o => o.id !== n.id && !isKin(n, o));
+  const here = womenHere(S).filter(o => o.id !== n.id);
+  const kin = here.find(o => kinShare(S, n, o));
+  if (kin) return kin;
+  const open = here.filter(o => !isKin(n, o));
   return open.sort((a, b) => shareScore(S, b, n) - shareScore(S, a, n))[0] || null;
 }
 function threePrivate(S, a, b) {
   const c = S.convo; if (!c || !a || !b || !['home', 'apt'].includes(c.where)) return false;
   if (withPartner(S, a) || withPartner(S, b)) return false;
-  if (c.where === 'apt' && (familyIn(S, a) || familyIn(S, b))) return false;
+  if (c.where === 'apt' && !kinShare(S, a, b) && (familyIn(S, a) || familyIn(S, b))) return false;
+  if (c.where === 'apt' && kinShare(S, a, b)) {
+    const apt = +String(S.loc).slice(4), awakeKin = n => kinOf(n).some(k => k.id !== a.id && k.id !== b.id && positions(S)[k.id] && positions(S)[k.id].k === 'home' && positions(S)[k.id].apt === apt && !positions(S)[k.id].asleep);
+    if (awakeKin(a) || awakeKin(b)) return false;
+  }
   const awake = c.where === 'home' ? whoHome(S, S.home).filter(o => !positions(S)[o.id].asleep) : whoHome(S, +String(S.loc).slice(4)).filter(o => !positions(S)[o.id].asleep);
   return awake.every(o => o.id === a.id || o.id === b.id);
 }
 function shareScore(S, a, b) {
   const tie = (tieOf(S, a, b) || { v: 0 }).v;
-  return a.lib * 0.18 + a.aro * 0.2 + a.att * 0.14 + a.tr * 0.16 + (a.exhib || 0) * 0.06 + (a.voy || 0) * 0.12 + tie * 0.28 - a.dom * 0.08 - (a.rel && !isOpen(a) ? a.loy * 0.22 : 0) - (PRIM.includes(a.per) ? 8 : 0);
+  return a.lib * 0.18 + a.aro * 0.2 + a.att * 0.14 + a.tr * 0.16 + (a.exhib || 0) * 0.06 + (a.voy || 0) * 0.12 + tie * 0.28 - a.dom * 0.08 - (a.rel && !isOpen(a) ? a.loy * 0.22 : 0) - (PRIM.includes(a.per) ? 8 : 0) + (kinShare(S, a, b) ? 8 : 0);
 }
 function threeLock(S, n) {
   if (!n || n.g !== 'f' || n.age < ADULT || S.player.age < ADULT) return 'Adults only';
   const other = threeOther(S, n);
   if (!other) return 'No other woman is here';
-  if (isKin(n, other)) return 'They are family';
+  if (isKin(n, other) && !kinShare(S, n, other)) return 'They are family';
+  if (other.age < ADULT) return 'Adults only';
   if (!n.kissed || !other.kissed) return 'You need to have kissed both of them';
   if (!wants(S, n, 'sex') || !wants(S, other, 'sex')) return 'Both of them have to want you first';
   if (!threePrivate(S, n, other)) return 'Only with the two of them, somewhere private';
@@ -74,7 +83,7 @@ function threeRow(S, n) {
 function inviteOther(S, n) {
   const c = S.convo; if (!c || c.where !== 'home') return ['Not from here.'];
   if (!n.kissed || !wants(S, n, 'sex')) return [`${nm(n)} shakes her head. “Not if you’re already thinking about someone else.”`];
-  const cand = Object.values(S.npcs).filter(o => o.g === 'f' && o.age >= ADULT && o.id !== n.id && o.met && o.kissed && o.noDay < S.day && !isKin(n, o) && wants(S, o, 'sex') && shareScore(S, n, o) >= SHARE_AT && shareScore(S, o, n) >= SHARE_AT).sort((a, b) => shareScore(S, b, n) + shareScore(S, n, b) - shareScore(S, a, n) - shareScore(S, n, a))[0];
+  const cand = Object.values(S.npcs).filter(o => o.g === 'f' && o.age >= ADULT && o.id !== n.id && o.met && o.kissed && o.noDay < S.day && (!isKin(n, o) || kinShare(S, n, o)) && wants(S, o, 'sex') && shareScore(S, n, o) >= SHARE_AT && shareScore(S, o, n) >= SHARE_AT).sort((a, b) => shareScore(S, b, n) + shareScore(S, n, b) - shareScore(S, a, n) - shareScore(S, n, a))[0];
   if (!cand) return [`${nm(n)} considers it. “Nobody else I’d want in this room,” she says.`];
   const p = positions(S)[cand.id];
   if (!p || p.asleep) return [`${nm(cand)} isn’t free to come over.`];
@@ -87,7 +96,8 @@ function askThree(S, n) {
   const other = threeOther(S, n), lock = threeLock(S, n);
   if (lock) return [lock + '.'];
   const aYes = shareScore(S, n, other) >= SHARE_AT, bYes = shareScore(S, other, n) >= SHARE_AT;
-  const lines = ['You ask if the three of you can share the bed.', shareLine(n, aYes), `${nm(other)} hears it. ${shareLine(other, bYes)}`];
+  const saidShare = (who, mate, yes) => (typeof kinShareLine === 'function' && kinShareLine(who, mate, yes)) || shareLine(who, yes);
+  const lines = ['You ask if the three of you can share the bed.', saidShare(n, other, aYes), `${nm(other)} hears it. ${saidShare(other, n, bYes)}`];
   if (!aYes) { n.noDay = S.day; lines.push(`${nm(n)} steps back. She won’t share today.`); return lines; }
   if (!bYes) { other.noDay = S.day; lines.push(`${nm(other)} leaves the two of you. She won’t share today.`); if (S.guest2 === other.id) S.guest2 = null; else if (S.guest === other.id) S.guest = null; return lines; }
   if (!startThree(S, n, other)) return [...lines, 'The moment passes.'];

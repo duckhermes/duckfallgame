@@ -239,7 +239,37 @@ function newGame(setup, seed) {
   const S = { v: 1, seed, setup, day: 1, block: 1, money: 0, owed: 0, npcs: ctx.npcs, apts, home: mine.no, player: { g: 'm', vibe: setup.player.manner, ...setup.player, age: Math.max(ADULT, setup.player.age), skills: rollSexSkills(55), dom: setup.player.dom ?? 50, sex: setup.player.sex ?? 20 },
     loc: 'home', guest: null, msgs: [], news: [], text: [], talked: {}, did: {}, set: { numbers: false, cheats: false }, convo: null, scene: null };
   S.money = rentDue(S); settlePast(S); placeMains(S);
+  const kept = _seed; seatAdultDaughters(S);
+  for (const n of Object.values(S.npcs)) if (!Number.isFinite(n.past)) { n.past = rollPast(n); history(n); }
+  keepFamilyAges(S); _seed = kept;
   return S;
+}
+function familyCtx(S) {
+  const ids = Object.values(S.npcs).map(n => +String(n.id).slice(1)).filter(Number.isFinite);
+  return { setup: S.setup, npcs: S.npcs, next: (ids.length ? Math.max(...ids) : 0) + 1, firsts: new Set([S.player.name, ...Object.values(S.npcs).map(n => n.first)]), fulls: new Set(Object.values(S.npcs).map(n => n.first + n.last)), used: {} };
+}
+function seatAdultDaughters(S) {   // older mothers with room, so a grown daughter can live at home
+  const want = clamp(S.setup.grown ?? 60, 0, 100); if (!want) return;
+  const ctx = familyCtx(S), [lo, , hi] = ageRange(S.setup.age.f);
+  for (const a of S.apts) {
+    if (a.you || a.res.length >= a.size + 1 || !chance(want / 100)) continue;
+    const people = a.res.map(id => S.npcs[id]);
+    const mother = people.find(n => n && n.g === 'f' && n.age >= Math.max(ADULT + GAP, lo + GAP) && !kinAs(n, 'child').length);
+    if (!mother) continue;
+    const father = people.find(n => n && n.g === 'm' && mother.rel && mother.rel.id === n.id);
+    if (people.some(n => n.id !== mother.id && (!father || n.id !== father.id))) continue;
+    const from = Math.max(ADULT, lo), to = Math.min(mother.age - GAP, hi, 34); if (to < from) continue;
+    const parents = father ? [mother, father] : [mother], dad = father || mother;
+    const c = makePerson(ctx, 'f', { age: int(from, to), stat: 'single', culture: dad.culture, foreign: dad.foreign, last: dad.culture === 'malay' && dad.g === 'm' ? dad.first : dad.last });
+    c.apt = a.no; c.kin = parents.map(p => ({ id: p.id, as: 'parent' }));
+    for (const p of parents) (p.kin = p.kin || []).push({ id: c.id, as: 'child' });
+    a.res.push(c.id);
+  }
+}
+function keepFamilyAges(S) {
+  for (const n of Object.values(S.npcs)) for (const id of kinAs(n, 'child')) {
+    const c = S.npcs[id]; if (c && n.age - c.age < GAP) n.age = Math.min(80, c.age + GAP);
+  }
 }
 const roundMoney = (v, base) => { const st = base >= 100000 ? 5000 : base >= 10000 ? 500 : base >= 1000 ? 50 : 5; return Math.round(v / st) * st; };
 function baseRent(s) { const b = COUNTRIES[s.country].rent * WEALTH[s.wealth].rent; return roundMoney(b, b); }
