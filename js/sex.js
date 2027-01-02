@@ -478,7 +478,7 @@ function condomTalk(S, n, x, arg) {
   if (arg === 'new') { x.condom = true; return CONDOM_NEW[n.per] || CONDOM_NEW.cool; }
   if (arg === 'wear') { x.condom = true; if (x.barred) { x.no = x.no.filter(a => a !== 'vaginal'); x.barred = false; } return `You find a condom after all, and roll it on. ${said(sayAs(WORN, n))}`; }
   if (arg === 'sneak') { x.condom = false; x.hidden = true; return isIn(x) ? 'You draw all the way back, and slip the condom off where she can’t see. When you push into her again there’s nothing between you. You don’t tell her.' : 'You look away for a second, and roll the condom off where she can’t see. You don’t tell her.'; }
-  if (arg === 'ask') { x.condom = !!n.wary || n.lib < 70 && n.per !== 'minah' && n.per !== 'abg' && Math.random() > 0.35; x.covered = !x.condom; return x.condom ? (CONDOM_ON[n.per] || CONDOM_ON.cool) : said(NOCONDOM[n.per] || NOCONDOM.cool); }
+  if (arg === 'ask') { x.condom = !!n.wary || n.lib < 70 && n.per !== 'minah' && n.per !== 'abg' && Math.random() > 0.35; x.covered = !x.condom; const line = x.condom ? (CONDOM_ON[n.per] || CONDOM_ON.cool) : said(NOCONDOM[n.per] || NOCONDOM.cool); const body = x.condom ? wantHold(n, x) : ''; return [line, body].filter(Boolean).join(' '); }
   x.condom = false; if (n.per === 'church' || n.per === 'tai' || (n.lib < 50 && Math.random() > 0.4)) { x.no.push('vaginal'); x.barred = true; return CONDOM_BARE_NO[n.per] || CONDOM_BARE_NO.cool; }
   return CONDOM_BARE_YES[n.per] || CONDOM_BARE_YES.cool;
 }

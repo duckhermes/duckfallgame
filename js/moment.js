@@ -145,7 +145,9 @@ function takesIt(S, n, x, where, w, hot, together) {   // how she is about it af
   const heated = () => { if (!cream || !masochist(n) || x.partnerAro >= 100) return ''; x.partnerAro = Math.min(100, x.partnerAro + 16); n.aro = Math.min(100, (n.aro || 0) + 16); return said(sayAs(CREAM, n).heat); };
   if (cross) { x.cross = true; return [cream && w === 'no' ? said(sayAs(CREAM, n).mad) : where === 'mouth' ? said(f.mouth[2]) : said(FINALE[n.per].cross), heated()].filter(Boolean); }
   if (asked) out.push(said(sayAs(CREAM, n).held)); else out.push(where === 'mouth' ? n.lib >= 55 ? 'She swallows, and licks her lips.' : 'She takes it, and wipes her chin, laughing.' : x.dazed ? pick(DAZED) : w === 'torn' ? said(f.thrilled) : !x.orgasms.partner ? said(f.left) : pick(f.glad));
-  if (cream && !asked && !x.dazed) out.push(said(sayAs(CREAM, n).filled)); const heat = heated(); if (heat) out.push(heat);
+  if (cream && !asked && !x.dazed) out.push(said(sayAs(CREAM, n).filled));
+  if (cream && !x.dazed) { const hold = wantHold(n, x); if (hold) out.push(hold); }
+  const heat = heated(); if (heat) out.push(heat);
   if (x.dazed) { if ((x.round || 1) < 4 && Math.random() < 0.1 + n.lib / 250) { x.again = true; out.push('She hasn’t any words. She gets a hand round the back of your neck instead, and pulls. She wants more.'); } return out; }
   const him = compares(S, n, x) || (secretly(n) && Math.random() < 0.75 ? aboutHim(S, n, said(sayAs(PARTNER, n)[where === 'inside' && !x.condom && x.act.cock === 'vaginal' && !safely(n, x) ? 'bare' : 'after'])) : ''); if (him) out.push(him);
   if ((x.round || 1) < 4 && Math.random() < 0.1 + n.lib / 250 + (x.orgasms.partner ? 0 : 0.35) + (n.dom - 50) / 300) { x.again = true; out.push(said(FINALE[n.per].again)); } return out;
@@ -189,6 +191,56 @@ const NOCONDOM = {
   cool: 'She moves the packet out of reach and opens her hand to you.',
 };
 const kissFirst = x => x.act.mouth === 'kiss' ? 'She breaks the kiss. ' : '';
+function holdKind(x) {
+  const p = POS[x.pos] || {};
+  if (p.down || x.pos === 'knees') return 'mouth';
+  if (['doggy', 'low', 'prone', 'behind', 'squatwall', 'bent', 'kneelwall'].includes(x.pos)) return 'back';
+  if (['lifted', 'leg', 'lotus', 'sides'].includes(x.pos)) return 'wrap';
+  if (p.role === 'bottom') return 'ride';
+  return 'lock';
+}
+const WANT_HOLD = {
+  church: {
+    lock: 'Her legs lock round you anyway, heels tight at your back, and she does not let you ease out.',
+    back: 'Her hips push back onto you anyway, and her thighs shake, even while her breath catches on a protest.',
+    ride: 'She sinks down and stays seated on you, thighs clamped, even while she whispers that you should be careful.',
+    wrap: 'Her legs tighten round your waist, and she holds you there, flushed and unwilling to let the space open.',
+    mouth: 'Her hand stays on your thigh. She does not pull away, even while she whispers please.',
+  },
+  indo: {
+    lock: 'Kakinya mengunci di pinggangmu. She holds you in, even while she asks you to be careful.',
+    back: 'She pushes her hips back onto you, and stays there, even while she whispers jangan.',
+    ride: 'She settles her weight on you and does not lift off, thighs tight, even while she asks you to wait.',
+    wrap: 'Her legs stay locked round you. She holds on, even while her voice stays small.',
+    mouth: 'Her fingers stay on your hip. She does not draw back.',
+  },
+  polite: {
+    lock: 'Her legs close round you anyway, and she keeps you there, even while she asks you to be careful.',
+    back: 'She presses back onto you and stays, even while she says you really should stop.',
+    ride: 'She stays down on you, thighs firm, even while she asks you to slow down.',
+    wrap: 'She keeps her legs round you and does not open them, even while she asks you to be sensible.',
+    mouth: 'Her hand stays on you. She does not move it away.',
+  },
+  tai: {
+    lock: 'Her legs lock round you. She does not let you pull out, whatever she just said.',
+    back: 'She drives her hips back and holds you there. Her body does not follow the refusal.',
+    ride: 'She stays seated on you, thighs tight, and does not lift off.',
+    wrap: 'Her legs stay locked round your waist. She keeps you exactly where you are.',
+    mouth: 'Her hand stays on your hip. She does not let go.',
+  },
+  cool: {
+    lock: 'Her legs lock round you. She says nothing, and she does not let you go.',
+    back: 'She pushes back onto you and stays there, silent, thighs shaking.',
+    ride: 'She stays down on you. Her thighs clamp, and she does not lift away.',
+    wrap: 'Her legs stay locked round you. She holds on without a word.',
+    mouth: 'Her hand stays on your thigh. She does not take it back.',
+  },
+};
+function wantHold(n, x) {
+  if (!n || !PRIM.includes(n.per) || !x) return '';
+  const bank = WANT_HOLD[n.per]; if (!bank) return '';
+  return bank[holdKind(x)] || '';
+}
 // x.hidden: it's off and she doesn't know. Every turn you're inside her she may feel it, sooner if she knows what to look for (a nurse, or somebody you've done it to before) and later if she's lost in it.
 const feelsIt = (n, x) => clamp(0.34 - x.partnerAro / 450 + (n.per === 'cool' ? 0.15 : 0) + (n.wary ? 0.3 : 0), 0.08, 0.8);
 function betrayed(S, n, x) { x.hidden = false; x.cross = true; x.betrayed = true; n.wary = true; x.plea = null; }
